@@ -689,7 +689,7 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
  const i=t.indexOf(Math.min(...t));slots[i].classList.add('nx');slots[i].querySelector('span').insertAdjacentHTML('beforeend',' <span class="pill">Next</span>');}
 
 // timetable
-const WIX_LIVE=false; // set to true once the Wix booking site is published
+const WIX_LIVE=true; // Wix booking site published 16 Dec 2026
 const BKB='https://amsunn.wixsite.com/my-site-1';
 if(WIX_LIVE)document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);
 const BKS={'Pyramid Power':'pyramid-power',"Women's Strength & Bone Health":'women-s-strength-bone-health','Lunch Express':'lunch-express','Free 30-minute taster':'free-30-min-trial-class','Calisthenics':'calisthenics','Mobility & Core':'mobility-core','Strongman':'strongman','Iso-Strength':'iso-strength','Functional HIIT':'functional-hiit','HIIT – partner format':'hiit-partner-format'};
