@@ -319,7 +319,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <li><a href="#story">Our story</a></li>
     <li><a href="#contact">Contact</a></li>
    </ul></nav>
-   <a class="btn o" href="https://wa.me/23059347110">Book a free trial</a>
+   <a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/free-30-min-trial-class">Book a free trial</a>
   </div>
  </div>
 </header>
@@ -333,7 +333,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <h1 id="h-hero"><span>Lift, </span><span>Swing </span><span>and Breathe</span></h1>
   <p>Strong body. Calm mind. Wild setting. Train by the Black River Gorges, and your first 30-minute class is on us until 5 January.</p>
   <div class="btns">
-   <a class="btn m" href="https://wa.me/23059347110">Book my free 30-min trial</a>
+   <a class="btn m" href="https://amsunn.wixsite.com/my-site-1/service-page/free-30-min-trial-class">Book my free 30-min trial</a>
    <a class="btn g" href="https://wa.me/23059347110">WhatsApp +230 5934 7110</a>
   </div>
  </div></div>
@@ -470,7 +470,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap tt">
   <div>
    <h2 id="h-tt">No excuses: there’s a class for your day</h2>
-   <p class="lead">Open Monday to Saturday, 06:00 to 21:30. Each day's main class runs three times: early morning, after work and evening.</p>
+   <p class="lead">Classes Monday to Saturday, 06:45 to 19:00. Each day's main class runs three times: early morning, after work and evening.</p>
   </div>
   <div>
    <div class="days" role="group" aria-label="Choose a day" id="days"></div>
@@ -481,7 +481,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap">
   <div class="ttnote">
    <p>Want your own crew or a one-to-one? Weekday slots at 08:00, 11:00 and 20:00, plus Saturday late morning and evening. Book with the coach.</p>
-   <a class="btn o" href="https://wa.me/23059347110">Book a class</a>
+   <a class="btn o" href="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
   </div>
  </div>
 </section>
@@ -493,7 +493,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <ol class="steps">
    <li><h3>Chat with a coach</h3><p>Tell us your goals, your experience and your injuries. We’ll point you to the right class.</p></li>
    <li><h3>Join an intro session</h3><p>Your free 30-minute trial group class: learn the moves, meet the crew and feel what expert coaching is like.</p></li>
-   <li><h3>Pick a pack and book</h3><p>No lock-in. Grab a drop-in or a class pack and book in our app.</p></li>
+   <li><h3>Pick a pack and book</h3><p>No lock-in. Grab a drop-in or a class pack and book online.</p></li>
   </ol>
   <div class="cards2">
    <div class="box"><h3>Live nearby? Try a free 30-minute class</h3><p>West Coast locals: your first 30-minute group class is free until 5 January. Limited spots, first come, first served.</p></div>
@@ -506,16 +506,16 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <section id="schedule" class="pk" aria-labelledby="h-pk">
  <div class="wrap">
   <h2 id="h-pk">No contracts. No lock-in. Just train.</h2>
-  <p class="lead">Pay for the classes you take. Nothing else. Book in our in-house app: first come, first served.</p>
+  <p class="lead">Pay for the classes you take. Nothing else. Book online: first come, first served.</p>
   <table>
    <thead><tr><th>Package</th><th>How it works</th><th>Price</th></tr></thead>
    <tbody>
-    <tr><th>Drop-in class</th><td>Show up when it suits you. One class, zero commitment.</td><td>[PRICE]</td></tr>
-    <tr><th>Class packs</th><td>Grab 10, 20 or 30 classes. Use them at your own pace.</td><td class="pr"><span><strong>10 classes:</strong> [PRICE]</span><span><strong>20 classes:</strong> [PRICE]</span><span><strong>30 classes:</strong> [PRICE]</span></td></tr>
+    <tr><th>Drop-in class</th><td>Show up when it suits you. One class, zero commitment.</td><td>Rs 700</td></tr>
+    <tr><th>Class packs</th><td>Grab 10, 20 or 30 classes. Use them at your own pace.</td><td class="pr"><span><strong>10 classes:</strong> Rs 6,000 (Rs 600 a class, use within 2 months)</span><span><strong>20 classes:</strong> Rs 11,000 (Rs 550 a class, use within 3 months)</span><span><strong>30 classes:</strong> Rs 15,000 (Rs 500 a class, use within 4 months)</span></td></tr>
     <tr><th>Your own group</th><td>Train with your friends, colleagues or family. Your group, your time slot, regular sessions.</td><td><a href="https://wa.me/23059347110">Speak with the coach</a></td></tr>
    </tbody>
   </table>
-  <p class="app">Download the booking app: [APP LINK]</p>
+  <p class="app"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/book-online">Book a class or buy a pack</a></p>
   <div class="plan">
    <h3>Plan your pack</h3>
    <div>
@@ -689,12 +689,15 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
  const i=t.indexOf(Math.min(...t));slots[i].classList.add('nx');slots[i].querySelector('span').insertAdjacentHTML('beforeend',' <span class="pill">Next</span>');}
 
 // timetable
+const BKB='https://amsunn.wixsite.com/my-site-1';
+const BKS={'Pyramid Power':'pyramid-power',"Women's Strength & Bone Health":'women-s-strength-bone-health','Lunch Express':'lunch-express','Free 30-minute taster':'free-30-min-trial-class','Calisthenics':'calisthenics','Mobility & Core':'mobility-core','Strongman':'strongman','Iso-Strength':'iso-strength','Functional HIIT':'functional-hiit','HIIT – partner format':'hiit-partner-format'};
+const BK=n=>BKS[n]?BKB+'/booking-calendar/'+BKS[n]:'';
 const TT={
- 1:[['06:30','Pyramid Power','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:30','Pyramid Power','High intensity'],['18:45','Pyramid Power','High intensity']],
- 2:[['06:30','Calisthenics','Skill and strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:30','Calisthenics','Skill and strength'],['18:45','Calisthenics','Skill and strength']],
- 3:[['06:30','Mobility & Core','Low intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:30','Strongman','Heavy, low volume'],['18:45','Strongman','Heavy, low volume']],
- 4:[['06:30','Iso-Strength','Controlled strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:30','Iso-Strength','Controlled strength'],['18:45','Iso-Strength','Controlled strength']],
- 5:[['06:30','Functional HIIT','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['17:30','Functional HIIT','High intensity'],['18:45','Functional HIIT','High intensity']],
+ 1:[['06:45','Pyramid Power','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:00','Pyramid Power','High intensity'],['18:00','Pyramid Power','High intensity']],
+ 2:[['06:45','Calisthenics','Skill and strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:00','Calisthenics','Skill and strength'],['18:00','Calisthenics','Skill and strength']],
+ 3:[['06:45','Mobility & Core','Low intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:00','Strongman','Heavy, low volume'],['18:00','Strongman','Heavy, low volume']],
+ 4:[['06:45','Iso-Strength','Controlled strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:00','Iso-Strength','Controlled strength'],['18:00','Iso-Strength','Controlled strength']],
+ 5:[['06:45','Functional HIIT','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['17:00','Functional HIIT','High intensity'],['18:00','Functional HIIT','High intensity']],
  6:[['07:00','HIIT – partner format','Community class'],['08:15','HIIT – partner format','Community class'],['09:30','Free 30-minute taster','Visitors welcome','Free'],['10:00',"Women's Strength & Bone Health",'Beginner to moderate'],['16:00','Competition prep','By invitation'],['17:30','Mobility & Core','Low intensity']]
 };
 const now=mu();const today=now.day;
@@ -706,7 +709,7 @@ const drawTT=()=>{
  let next=-1;if(sel===today)next=list.findIndex(r=>{const [h,m]=r[0].split(':').map(Number);return h*60+m>nm});
  $('#dayinfo').textContent=(sel===today?'Today, ':'')+DAYS[sel]+': '+list.length+' sessions';
  $('#sess').setAttribute('aria-label',DAYS[sel]+' sessions');
- $('#sess').innerHTML=list.map((r,i)=>`<li class="${r[3]?'free':''}"><span class="t">${esc(r[0])}</span><span class="k">${esc(r[1])}</span>${r[3]?`<span class="pill">${esc(r[3])}</span>`:(i===next?'<span class="pill">Next</span>':'')}<span class="d">${esc(r[2])}</span></li>`).join('');
+ $('#sess').innerHTML=list.map((r,i)=>`<li class="${r[3]?'free':''}"><span class="t">${esc(r[0])}</span>${BK(r[1])?`<a class="k" href="${BK(r[1])}">${esc(r[1])}</a>`:`<span class="k">${esc(r[1])}</span>`}${r[3]?`<span class="pill">${esc(r[3])}</span>`:(i===next?'<span class="pill">Next</span>':'')}<span class="d">${esc(r[2])}</span></li>`).join('');
 };
 days.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.d;days.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTT()});
 drawTT();
