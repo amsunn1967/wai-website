@@ -319,7 +319,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <li><a href="#story">Our story</a></li>
     <li><a href="#contact">Contact</a></li>
    </ul></nav>
-   <a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/free-30-min-trial-class">Book a free trial</a>
+   <a class="btn o" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/service-page/free-30-min-trial-class">Book a free trial</a>
   </div>
  </div>
 </header>
@@ -333,7 +333,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <h1 id="h-hero"><span>Lift, </span><span>Swing </span><span>and Breathe</span></h1>
   <p>Strong body. Calm mind. Wild setting. Train by the Black River Gorges, and your first 30-minute class is on us until 5 January.</p>
   <div class="btns">
-   <a class="btn m" href="https://amsunn.wixsite.com/my-site-1/service-page/free-30-min-trial-class">Book my free 30-min trial</a>
+   <a class="btn m" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/service-page/free-30-min-trial-class">Book my free 30-min trial</a>
    <a class="btn g" href="https://wa.me/23059347110">WhatsApp +230 5934 7110</a>
   </div>
  </div></div>
@@ -481,7 +481,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap">
   <div class="ttnote">
    <p>Want your own crew or a one-to-one? Weekday slots at 08:00, 11:00 and 20:00, plus Saturday late morning and evening. Book with the coach.</p>
-   <a class="btn o" href="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
+   <a class="btn o" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
   </div>
  </div>
 </section>
@@ -515,7 +515,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <tr><th>Your own group</th><td>Train with your friends, colleagues or family. Your group, your time slot, regular sessions.</td><td><a href="https://wa.me/23059347110">Speak with the coach</a></td></tr>
    </tbody>
   </table>
-  <p class="app"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/book-online">Book a class or buy a pack</a></p>
+  <p class="app"><a class="btn o" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class or buy a pack</a></p>
   <div class="plan">
    <h3>Plan your pack</h3>
    <div>
@@ -689,9 +689,11 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
  const i=t.indexOf(Math.min(...t));slots[i].classList.add('nx');slots[i].querySelector('span').insertAdjacentHTML('beforeend',' <span class="pill">Next</span>');}
 
 // timetable
+const WIX_LIVE=false; // set to true once the Wix booking site is published
 const BKB='https://amsunn.wixsite.com/my-site-1';
+if(WIX_LIVE)document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);
 const BKS={'Pyramid Power':'pyramid-power',"Women's Strength & Bone Health":'women-s-strength-bone-health','Lunch Express':'lunch-express','Free 30-minute taster':'free-30-min-trial-class','Calisthenics':'calisthenics','Mobility & Core':'mobility-core','Strongman':'strongman','Iso-Strength':'iso-strength','Functional HIIT':'functional-hiit','HIIT – partner format':'hiit-partner-format'};
-const BK=n=>BKS[n]?BKB+'/booking-calendar/'+BKS[n]:'';
+const BK=n=>WIX_LIVE&&BKS[n]?BKB+'/booking-calendar/'+BKS[n]:'';
 const TT={
  1:[['06:45','Pyramid Power','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:00','Pyramid Power','High intensity'],['18:00','Pyramid Power','High intensity']],
  2:[['06:45','Calisthenics','Skill and strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:00','Calisthenics','Skill and strength'],['18:00','Calisthenics','Skill and strength']],
