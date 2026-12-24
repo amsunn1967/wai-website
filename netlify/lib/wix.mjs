@@ -68,6 +68,7 @@ export async function listSlots() {
       serviceId: service.id,
       name: service.name,
       slug: service.mainSlug?.name || '',
+      space: slot.location?.name || '', // the Wix location the session is in
       start: slot.localStartDate,
       end: slot.localEndDate,
       total: slot.totalCapacity,

@@ -15,6 +15,8 @@ const timeOf = s => s.start.slice(11, 16);
 const minutes = s => Math.round((Date.parse(s.end + 'Z') - Date.parse(s.start + 'Z')) / 6e4);
 const price = s => (s.price ? 'Rs ' + s.price.toLocaleString('en-US') : 'Free');
 const longDate = d => { const x = new Date(d + 'T00:00Z'); return `${DAY_LONG[x.getUTCDay()]} ${x.getUTCDate()} ${MONTH[x.getUTCMonth()]}`; };
+// Two classes can run at the same time in different spaces, so name the space once there is more than one.
+const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
 const placesText = n => (n === 1 ? '1 place left' : `${n} places left`);
 
 let slots = null;      // null until the live places have loaded
@@ -75,11 +77,11 @@ function drawDay() {
   main.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
   main.querySelector('#bk-day').innerHTML = `<p class="bk-soft">${longDate(day)}, Mauritius time</p><ul class="bk-list">${shown().filter(s => dateOf(s) === day).map(s => {
     const label = s.state === 'full' ? 'Full' : s.state === 'closed' ? 'Closed' : `${s.left} of ${s.total} left`;
-    return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${minutes(s)} min, ${price(s)}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></button></li>`;
+    return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${esc([space(s), `${minutes(s)} min`, price(s)].filter(Boolean).join(', '))}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></button></li>`;
   }).join('')}</ul>`;
 }
 
-const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s))} at ${timeOf(s)}, ${minutes(s)} min`;
+const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s))} at ${timeOf(s)}, ${minutes(s)} min${space(s) ? `<br>${esc(space(s))}` : ''}`;
 
 function showForm() {
   const max = Math.min(chosen.perBooking, chosen.left);
