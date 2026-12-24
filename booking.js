@@ -77,7 +77,7 @@ function drawDay() {
   main.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
   main.querySelector('#bk-day').innerHTML = `<p class="bk-soft">${longDate(day)}, Mauritius time</p><ul class="bk-list">${shown().filter(s => dateOf(s) === day).map(s => {
     const label = s.state === 'full' ? 'Full' : s.state === 'closed' ? 'Closed' : `${s.left} of ${s.total} left`;
-    return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${esc([space(s), `${minutes(s)} min`, price(s)].filter(Boolean).join(', '))}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></button></li>`;
+    return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${space(s) ? `${esc(space(s))}<br>` : ''}${minutes(s)} min, ${price(s)}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></button></li>`;
   }).join('')}</ul>`;
 }
 
