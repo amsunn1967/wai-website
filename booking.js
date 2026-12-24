@@ -5,7 +5,6 @@
 {
 const WIX = 'https://amsunn.wixsite.com/my-site-1';
 const WHATSAPP = 'https://wa.me/23059347110';
-const MAX_PLACES = 4;
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -83,7 +82,7 @@ function drawDay() {
 const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s))} at ${timeOf(s)}, ${minutes(s)} min`;
 
 function showForm() {
-  const max = Math.min(MAX_PLACES, chosen.left);
+  const max = Math.min(chosen.perBooking, chosen.left);
   const field = (id, label, type, auto) => `<div><label for="bk-${id}">${label}</label><input id="bk-${id}" name="${id}" type="${type}" autocomplete="${auto}" value="${esc(details[id])}" aria-describedby="bk-${id}-err" required><p class="bk-err" id="bk-${id}-err"></p></div>`;
   screen('Your details',
     `${pick(chosen)}<br>${price(chosen)}${chosen.price ? ' per person, pay at the studio' : ''}. ${placesText(chosen.left)}.</div>
@@ -91,7 +90,9 @@ function showForm() {
      ${field('name', 'Full name', 'text', 'name')}
      ${field('email', 'Email', 'email', 'email')}
      ${field('phone', 'Phone or WhatsApp', 'tel', 'tel')}
-     <div><label for="bk-places">Number of people</label><select id="bk-places" name="places">${Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join('')}</select></div>
+     ${max > 1
+       ? `<div><label for="bk-places">Number of people</label><select id="bk-places" name="places">${Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join('')}</select></div>`
+       : '<input type="hidden" name="places" value="1"><p class="bk-soft">One person per booking.</p>'}
      <div class="bk-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
      <p class="bk-err" role="alert" id="bk-form-err"></p>
      <button class="btn o" type="submit">Confirm booking</button>

@@ -62,6 +62,7 @@ export async function listSlots() {
     if (!service || !eventId || slot.nonBookableReasons?.eventCancelled || slot.bookingPolicyViolations?.bookOnlineDisabled) return [];
     const left = Math.max(0, slot.bookableCapacity ?? slot.remainingCapacity ?? 0);
     const price = service.payment?.fixed?.price;
+    const policy = service.bookingPolicy?.participantsPolicy;
     return [{
       id: eventId,
       serviceId: service.id,
@@ -71,6 +72,8 @@ export async function listSlots() {
       end: slot.localEndDate,
       total: slot.totalCapacity,
       left,
+      // Wix's booking policy: how many people one booking may include
+      perBooking: policy?.enabled ? policy.maxParticipantsPerBooking : 1,
       price: price ? Number(price.value) : 0,
       state: left === 0 ? 'full' : slot.bookable ? 'open' : 'closed',
     }];

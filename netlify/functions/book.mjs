@@ -2,7 +2,6 @@
 // the places are checked here, and Wix checks them again when it confirms.
 import { configured, json, listSlots, wix, WixError } from '../lib/wix.mjs';
 
-const MAX_PLACES = 4;
 const FULL = new Set(['SESSION_CAPACITY_EXCEEDED', 'SLOT_NOT_AVAILABLE']);
 const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
@@ -21,12 +20,13 @@ export default async req => {
   if (name.length < 2) fields.push('name');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.push('email');
   if (!/^\+?[\d\s().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) fields.push('phone');
-  if (!Number.isInteger(places) || places < 1 || places > MAX_PLACES) fields.push('places');
+  if (!Number.isInteger(places) || places < 1) fields.push('places');
   if (fields.length) return json({ error: 'invalid', fields }, 400);
 
   try {
     const slot = (await listSlots()).find(s => s.id === input.id);
     if (!slot || slot.state === 'closed') return json({ error: 'closed' }, 409);
+    if (places > slot.perBooking) return json({ error: 'invalid', fields: ['places'] }, 400);
     if (slot.left < places) return json({ error: 'full', left: slot.left }, 409);
 
     const [firstName, ...rest] = name.split(/\s+/);
@@ -38,6 +38,7 @@ export default async req => {
         totalParticipants: places,
         selectedPaymentOption: 'OFFLINE',
       },
+      sendSmsReminder: false, // SMS is a paid Wix extra
       // A free class has no payment option to match, so Wix shouldn't reject on that.
       flowControlSettings: { skipSelectedPaymentOptionValidation: true },
     });
