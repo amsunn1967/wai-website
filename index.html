@@ -86,11 +86,12 @@ nav a{text-decoration:none}nav a:hover{color:var(--teal)}
 .trial .bot p{margin:0;color:var(--soft);font-size:15px}
 @media(max-width:760px){.trial .top{grid-template-columns:1fr}.slots{grid-template-columns:1fr}}
 
-/* zone tiles */
+/* zone pictures: one row, swiped sideways */
 .zones-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
 .zones-head p{margin:0}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.tile{position:relative;display:block;aspect-ratio:3/4;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:var(--deep)}
+.tiles{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.zones-head+.railbar{margin-top:0}
+.tile{position:relative;display:block;flex:0 0 46%;scroll-snap-align:start;aspect-ratio:4/3;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:var(--deep)}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .tile:hover img{transform:scale(1.05)}
 .tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,26,26,0) 40%,rgba(26,26,26,.88) 100%)}
@@ -100,8 +101,8 @@ nav a{text-decoration:none}nav a:hover{color:var(--teal)}
 .tile p{margin:0;font-size:15px;color:#e0e0e0}
 .tile .go{display:inline-block;margin-top:12px;font-weight:600;font-size:15px;border-bottom:2px solid var(--orange)}
 .note{font-size:14px;color:var(--soft);margin-top:14px}
-@media(max-width:960px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.tile{aspect-ratio:4/3}.tiles{grid-template-columns:1fr}}
+@media(max-width:760px){.tile{flex-basis:84%}}
+@media(max-width:480px){.tile{aspect-ratio:1}}
 
 /* zone details */
 .zone{border-top:1px solid var(--line)}
@@ -165,7 +166,8 @@ nav a{text-decoration:none}nav a:hover{color:var(--teal)}
 .railbar{display:flex;justify-content:space-between;align-items:center;margin:44px 0 14px}
 .railbar p{margin:0;font-weight:600;color:var(--soft)}
 .arw{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:20px;cursor:pointer;margin-left:8px}
-.arw:hover{background:var(--ink);color:var(--bg)}
+.arw:disabled{opacity:.35;cursor:default}
+.arw:hover:not(:disabled){background:var(--ink);color:var(--bg)}
 .rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin;overscroll-behavior-x:contain}
 .rail>article{flex:0 0 min(360px,84%);scroll-snap-align:start;background:var(--panel);border-radius:18px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s,border-color .3s}
 .rail>article.on{border-color:var(--teal);box-shadow:0 14px 36px rgba(26,26,26,.14);transform:translateY(-4px)}
@@ -375,10 +377,14 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="zones-head">
    <div>
     <h2 id="h-space">One space, four zones</h2>
-    <p class="lead">One space in nature, a stone’s throw from the Black River Gorges, chosen for you. Train surrounded by nature and fresh air, and let the sounds of the gorges help reset your nervous system. Click to explore the zones.</p>
+    <p class="lead">One space in nature, a stone’s throw from the Black River Gorges, chosen for you. Train surrounded by nature and fresh air, and let the sounds of the gorges help reset your nervous system. Tap a picture to explore its zone.</p>
    </div>
   </div>
-  <div class="tiles">
+  <div class="railbar">
+   <p>Swipe to see all 4 zones</p>
+   <div><button class="arw" type="button" id="zprev" aria-label="Previous zone">&#8592;</button><button class="arw" type="button" id="znext" aria-label="Next zone">&#8594;</button></div>
+  </div>
+  <div class="tiles" id="zones">
    <a class="tile" href="#training-space"><img src="images/outdoor-studio-grass.jpg" alt="The WAI outdoor studio by the Black River Gorges"><div class="t"><span class="n">Zone 1</span><h3>WAI Outdoor Studio</h3><p>Kettlebells, weights and functional strength</p><span class="go">Explore</span></div></a>
    <a class="tile" href="#anamore"><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore multipurpose studio"><div class="t"><span class="n">Zone 2</span><h3>Anamore Multipurpose Studio</h3><p>Meditation, Yoga, Pilates, Dance and much more</p><span class="go">Explore</span></div></a>
    <a class="tile" href="#ceiling-rig"><img src="images/ceiling-rig.jpg" alt="Illustration of suspension straps and bungee cords hanging from a ceiling rig"><div class="t"><span class="n">Zone 3</span><h3>Ceiling Rig</h3><p>TRX, bungee and more</p><span class="go">Explore</span></div></a>
@@ -831,6 +837,12 @@ $('#goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  rows.forEach((r,i)=>r.classList.toggle('hi',on&&i===+b.dataset.r))});
 
 
+// zone pictures: the arrows move one picture along and switch off at each end
+const zones=$('#zones'),zstep=d=>zones.scrollBy({left:d*(zones.children[1].offsetLeft-zones.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+const zends=()=>{$('#zprev').disabled=zones.scrollLeft<4;$('#znext').disabled=zones.scrollLeft+zones.clientWidth>zones.scrollWidth-4};
+$('#zprev').addEventListener('click',()=>zstep(-1));$('#znext').addEventListener('click',()=>zstep(1));
+zones.addEventListener('scroll',zends);addEventListener('resize',zends);zends();
+
 // training types + kettlebell rack
 const TR=[
  {kg:4,t:'Silver Gen',tg:'Mobility and strength for seniors',o:'Strong at every age. Flowing mobility and strength work to fight sarcopenia (age-related muscle loss) and extend your healthspan: stay active, independent and strong for longer.',c:'Balance drills, mobility flows and light bells, progressed at your own pace so each week feels a little easier.'},
@@ -870,7 +882,7 @@ let st;rail.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{c
 setActive(0);
 
 // reveal on scroll
-const revs=[...document.querySelectorAll('section h2, .tile, .box, .steps li, .rail, .rack')];
+const revs=[...document.querySelectorAll('section h2, .tiles, .box, .steps li, .rail, .rack')];
 if('IntersectionObserver' in window){const ioR=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');ioR.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
  revs.forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');ioR.observe(el)}});}
 
