@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wellness Athletics Integrated – Home</title>
-<meta name="claude:search" content="Website for a strength and wellness training space with several zones: a multipurpose studio, a training platform with a ceiling rig, and a monkey bar space. Visitors click photo tiles to explore each zone, then read about types of training, the weekly timetable, class packages and the meaning of the name. Light teal and orange fitness studio style with photos, like a gym or boutique studio site.">
-<meta name="description" content="Wellness Athletics Integrated: one training space on Route des Gorges, Petite Rivière Noire, with the Anamore multipurpose studio, the WAI training space and a monkey bar space.">
+<meta name="claude:search" content="Website for a strength and wellness training space with three zones: a training platform with a ceiling rig, a multipurpose studio, and a monkey bar space. Visitors swipe through a card for each zone, then read about types of training, the weekly timetable, class packages and the meaning of the name. Light teal and orange fitness studio style with photos, like a gym or boutique studio site.">
+<meta name="description" content="Wellness Athletics Integrated: one training space on Route des Gorges, Petite Rivière Noire, with three zones: the WAI Platform, Anamore Studio and a Monkey Bar space.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hammersmith+One&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -105,8 +105,6 @@ nav a[aria-current]{color:light-dark(#036a73,#4fc3cd);font-weight:600}
 .fold .box,.fold .ev li,.fold .mvp{background:var(--bg)}
 .card .fold{padding:0 18px}.card .fold[open]{padding-bottom:16px}.card .fold>summary{min-height:56px;font-size:19px}
 .fold.dk{background:none;border-color:rgba(255,255,255,.2);margin-top:28px}.fold.dk>summary small{color:#c9c9c9}.fold.dk .plan{margin-top:8px}.fold.dk>summary:after{color:var(--orange)}
-[data-zone][hidden]{display:none}
-.tile[aria-current]{outline:4px solid var(--orange);outline-offset:-4px}
 
 /* numbered section heading, sections that melt into each other */
 .sh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,2.4vw,32px);align-items:start;margin-bottom:clamp(32px,4.5vw,56px)}
@@ -122,25 +120,21 @@ section.zone{border-top:0}
 .nxt a:hover{color:light-dark(#036a73,#4fc3cd)}
 .soft blockquote{background:var(--panel)}
 section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inherit}.pkc{background:#1A1A1A;color:#f2f2f2;border-radius:24px;padding:clamp(28px,5vw,64px) clamp(20px,5vw,64px)}
-.zone h3.zh{font:400 clamp(28px,3.6vw,42px)/1.1 var(--hf)}
 
 /* zone pictures: one row, swiped sideways */
 .zones-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
 .zones-head p{margin:0}
 .tiles{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin;overscroll-behavior-x:contain}
 .zones-head+.railbar{margin-top:0}
-.tile{position:relative;display:block;flex:0 0 46%;scroll-snap-align:start;aspect-ratio:4/3;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:var(--deep)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.tile:hover img{transform:scale(1.05)}
-.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,26,26,0) 40%,rgba(26,26,26,.88) 100%)}
-.tile .t{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px}
-.tile .n{display:inline-block;background:var(--mint);color:var(--deep);font-weight:700;font-size:14px;border-radius:99px;padding:2px 10px;margin-bottom:10px}
-.tile h3{font-size:clamp(20px,1.9vw,24px);margin:0 0 4px}
-.tile p{margin:0;font-size:15px;color:#e0e0e0}
-.tile .go{display:inline-block;margin-top:12px;font-weight:600;font-size:15px;border-bottom:2px solid var(--orange)}
+.zc{flex:0 0 min(500px,84%);scroll-snap-align:start;scroll-margin-top:96px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.zc>img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.zc .bx{padding:22px 24px 26px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.zc .n{background:var(--mint);color:var(--deep);border-radius:99px;padding:2px 10px;margin-bottom:12px}
+.zc h3{font-size:clamp(24px,2.2vw,30px);margin:0 0 10px}
+.zc p{margin:0 0 14px;color:var(--soft)}.zc .ld{color:var(--ink);font-weight:600}
+.zc .btns{margin-top:auto;padding-top:8px}
+#platform,#ceiling-rig{scroll-margin-top:96px}
 .note{font-size:14px;color:var(--soft);margin-top:14px}
-@media(max-width:760px){.tile{flex-basis:84%}}
-@media(max-width:480px){.tile{aspect-ratio:1}}
 
 /* zone details */
 .zone{border-top:1px solid var(--line)}
@@ -149,8 +143,6 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .split.rev>figure{order:2}
 .split figure{margin:0;border-radius:18px;overflow:hidden;aspect-ratio:4/3}
 .split figure img{width:100%;height:100%;object-fit:cover}
-.zn{font-weight:700;color:var(--teal);font-size:15px;margin-bottom:10px;display:block}
-.alt .zn{color:light-dark(#036a73,var(--mint))}
 .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
 .cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
 .box{background:var(--panel);border-radius:16px;padding:26px;border:1px solid var(--line)}
@@ -158,13 +150,7 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .box dl{margin:14px 0 0;display:grid;gap:8px;font-size:15px}
 .box dl div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding-top:8px}
 .box dt{font-weight:600}.box dd{margin:0;color:var(--soft)}
-.sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
-.sub .box{scroll-margin-top:96px}
-.sub .box h3{display:flex;gap:10px;align-items:center}
-.sub .box h3 .n{background:var(--mint);color:var(--deep);border-radius:99px;font-size:14px;padding:2px 10px}
-.rental{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
-.rental .box{background:transparent}
-@media(max-width:860px){.split,.cards3,.cards2,.sub,.rental{grid-template-columns:1fr}.split.rev>figure{order:0}}
+@media(max-width:860px){.split,.cards3,.cards2{grid-template-columns:1fr}.split.rev>figure{order:0}}
 
 .kit{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.kit li{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:500}
 /* programmes */
@@ -240,7 +226,6 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .slot .btn.g{padding:0 14px;text-align:center;line-height:1.2}@media(max-width:600px){.slot .btn.g{width:82px;padding:4px 6px;white-space:normal}.slot a.k{overflow-wrap:break-word}}@media(max-width:359px){.slot li{grid-template-columns:4.1em minmax(0,1fr)}.slot .btn,.slot .btn.g{grid-column:2;justify-self:start;width:auto;padding:0 18px;min-height:44px}}
 .rent{margin:22px 0 0;padding:16px 20px;border-radius:12px;background:var(--pale);font-size:16px}
 .gr a small{display:block;font-weight:500;font-size:12px;opacity:.85}
-.ztx{max-width:760px}
 
 /* steps */
 .steps{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
@@ -399,7 +384,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 @media(max-width:760px){footer .cols{grid-template-columns:1fr 1fr}}
 
 /* brand: accent text and display numerals */
-.zn,.tile .n,.sub .box h3 .n,.rail .kg,.rail .tg,figcaption,footer h2,thead th,.facts span,.tag span,.railbar p{font-family:Montserrat,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
+.zc .n,.rail .kg,.rail .tg,figcaption,footer h2,thead th,.facts span,.tag span,.railbar p{font-family:Montserrat,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
 .sess .t,.now b,.out b,.rail .ph .big,.steps li:before,footer .brand{font-family:var(--hf);font-weight:400}
 .btn{font-weight:600}
 </style>
@@ -578,77 +563,41 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <p class="wrap nxt"><a href="#space">Now see where you’ll train <span aria-hidden="true">&#8595;</span></a></p>
 </section>
 
-<!-- ONE SPACE, FOUR ZONES -->
+<!-- ONE SPACE, THREE ZONES -->
 <section id="space" class="sec" aria-labelledby="h-space">
  <div class="wrap sh">
   <span class="bn" aria-hidden="true">3</span>
-  <div><h2 id="h-space">WAI: one space, four zones</h2>
+  <div><h2 id="h-space">WAI: one space, three zones</h2>
   <p>One space in nature, a stone’s throw from the Black River Gorges, chosen for you. Train surrounded by nature and fresh air, and let the sounds of the gorges help reset your nervous system.</p></div>
  </div>
  <div class="wrap">
   <div class="railbar" style="margin-top:0">
-   <p>Swipe to see all 4 zones. Tap one to open it below.</p>
+   <p>Swipe to see all 3 zones</p>
    <div><button class="arw" type="button" id="zprev" aria-label="Previous zone">&#8592;</button><button class="arw" type="button" id="znext" aria-label="Next zone">&#8594;</button></div>
   </div>
   <div class="tiles" id="zones">
-   <a class="tile" href="#training-space"><img src="images/outdoor-studio-grass.jpg" alt="The WAI outdoor studio by the Black River Gorges"><div class="t"><span class="n">Zone 1</span><h3>WAI Outdoor Studio</h3><p>Kettlebells, weights and functional strength</p><span class="go">Explore</span></div></a>
-   <a class="tile" href="#anamore"><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore multipurpose studio"><div class="t"><span class="n">Zone 2</span><h3>Anamore Multipurpose Studio</h3><p>Meditation, Yoga, Pilates, Dance and much more</p><span class="go">Explore</span></div></a>
-   <a class="tile" href="#ceiling-rig"><img src="images/ceiling-rig.jpg" alt="Illustration of suspension straps and bungee cords hanging from a ceiling rig"><div class="t"><span class="n">Zone 3</span><h3>Ceiling Rig</h3><p>TRX, bungee and more</p><span class="go">Explore</span></div></a>
-   <a class="tile" href="#monkey-bars"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass"><div class="t"><span class="n">Zone 4</span><h3>Monkey Bar Space</h3><p>Hang, swing, climb</p><span class="go">Explore</span></div></a>
+   <article class="zc" id="training-space" aria-labelledby="h-wai"><img src="images/outdoor-studio-grass.jpg" alt="The WAI Platform by the Black River Gorges, with straps and rings hanging from the roof frame">
+    <div class="bx"><span class="n">Zone 1</span><h3 id="h-wai">WAI Platform</h3>
+     <p class="ld">Strength, smart lifting, isometrics and specialised sessions. Coached, for every stage of life.</p>
+     <p id="platform">Under your feet, a cushioned platform built to take a beating: kettlebells, heavy lifts and floor work. <span id="ceiling-rig">Above your head, ceiling anchor points for rings, TRX, suspension and bungee training. Strap in.</span></p>
+     <p>Open air. Trees. Mountains. Your body works hard while your nervous system lets go. You leave stronger, and calmer.</p>
+     <div class="btns"><a class="btn o" href="#wai-classes">See the WAI classes</a></div></div></article>
+   <article class="zc" id="anamore" aria-labelledby="h-anamore"><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore multipurpose studio">
+    <div class="bx"><span class="n">Zone 2</span><h3 id="h-anamore">Anamore Studio</h3>
+     <p class="ld">Slow down to go deeper. A calm, multipurpose studio for meditation, yoga, Pilates and dance.</p>
+     <p>Pilates with Mathilde is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
+     <p>Are you a professional? Rent the studio for your own classes, workshops or retreats. <a href="https://wa.me/23059347110">Message us for dates and rates</a>.</p>
+     <div class="btns"><a class="btn o" href="#ana-classes">See the studio classes</a></div></div></article>
+   <article class="zc" id="monkey-bars" aria-labelledby="h-monkey"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass">
+    <div class="bx"><span class="n">Zone 3</span><h3 id="h-monkey">Monkey Bar</h3>
+     <p class="ld">Get off the ground. Hang, swing, climb and master your own bodyweight.</p>
+     <ul class="kit"><li>Monkey bar ladder</li><li>Pull-up bars</li><li>Dip bars</li><li>Gymnastic rings</li><li>Climbing rope</li><li>Rope ladder</li><li>Wall ladder</li></ul>
+     <div class="btns"><a class="btn o" href="#timetable">See the timetable</a></div></div></article>
   </div>
-  <p class="note">Ceiling rig and monkey bar images are AI illustrations for now, to be replaced with real photos.</p>
+  <p class="note">The monkey bar image is an AI illustration for now, to be replaced with a real photo.</p>
  </div>
-</section>
-
-<!-- ZONES 1 + 3: WAI OUTDOOR STUDIO -->
-<section id="training-space" data-zone class="zone alt soft" aria-labelledby="h-wai">
- <div class="wrap">
-  <div class="ztx">
-    <span class="zn">Zones 1 and 3</span>
-    <h3 class="zh" id="h-wai">WAI Outdoor Studio</h3>
-    <p class="lead">Strength, smart lifting, isometrics and specialised sessions. Coached, for every stage of life.</p>
-    <p>Open air. Trees. Mountains. Here your body works hard while your nervous system lets go. You leave stronger, and calmer.</p>
-    <div class="btns"><a class="btn o" href="#wai-classes">See the WAI classes</a></div>
-  </div>
-  <div class="sub">
-   <article class="box" id="platform"><h3><span class="n">Zone 1</span>Cushioned platform</h3><p>Built to take a beating: kettlebells, heavy lifts and floor work.</p></article>
-   <article class="box" id="ceiling-rig"><h3><span class="n">Zone 3</span>Ceiling rig</h3><p>Strap in: ceiling anchor points for TRX, suspension and bungee training.</p></article>
-  </div>
- </div>
-</section>
-
-<!-- ZONE 2: ANAMORE -->
-<section id="anamore" data-zone class="zone" aria-labelledby="h-anamore">
- <div class="wrap">
-  <div class="ztx">
-    <span class="zn">Zone 2</span>
-    <h3 class="zh" id="h-anamore">Anamore multipurpose studio</h3>
-    <p class="lead">Slow down to go deeper. A calm studio for meditation, yoga, Pilates and dance, also open to professionals for rental.</p>
-    <h3>Yoga, Pilates and meditation</h3>
-    <p>Pilates with Mathilde is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. <a href="#ana-classes">See the studio classes</a> or <a href="#timetable" data-studio>the studio timetable</a>.</p>
-    <div class="btns"><a class="btn o" href="https://wa.me/23059347110">Ask about Anamore</a></div>
-  </div>
-  <div class="rental">
-   <div class="box"><h3>Studio rental</h3><p>Run your own classes, workshops or retreats in Anamore. Message us for dates and rates.</p><a class="btn g" href="https://wa.me/23059347110">Enquire about rental</a></div>
-   <div class="box"><h3>Where to find it</h3><p>On the same site as the WAI training studio: Route des Gorges, Petite Rivière Noire, Mauritius.</p><a class="btn g" href="#contact">Directions and contact</a></div>
-  </div>
- </div>
-</section>
-
-<!-- ZONE 4: MONKEY BARS -->
-<section id="monkey-bars" data-zone class="zone alt soft" aria-labelledby="h-monkey">
- <div class="wrap">
-  <div class="ztx">
-    <span class="zn">Zone 4</span>
-    <h3 class="zh" id="h-monkey">Monkey Bar Space</h3>
-    <p class="lead">Get off the ground. Hang, swing, climb and master your own bodyweight.</p>
-    <ul class="kit"><li>Monkey bar ladder</li><li>Pull-up bars</li><li>Dip bars</li><li>Gymnastic rings</li><li>Climbing rope</li><li>Rope ladder</li><li>Wall ladder</li></ul>
-    <div class="btns"><a class="btn o" href="#timetable">See the timetable</a></div>
-  </div>
- </div>
-</section>
-
  <p class="wrap nxt"><a href="#programmes">The space is set. Here’s the science behind the training <span aria-hidden="true">&#8595;</span></a></p>
+</section>
 
 <!-- TYPES OF TRAINING -->
 <section id="programmes" class="sec" aria-labelledby="h-prog">
@@ -1042,13 +991,9 @@ $('#goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  rows.forEach((r,i)=>r.classList.toggle('hi',on&&i===+b.dataset.r))});
 
 
-// links into folded parts open them first; one zone shows at a time
-const zs=[...document.querySelectorAll('[data-zone]')],tiles=[...document.querySelectorAll('.tile')];
-const showZone=(z,t)=>{zs.forEach(x=>x.hidden=x!==z);tiles.forEach(x=>x===t?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'))};
-showZone(zs[0],tiles[0]);
+// links into folded parts open them first, and bring the right card into view in the swipe rows
 const reveal=hash=>{const t=hash.length>1&&document.getElementById(hash.slice(1));if(!t)return;
- const z=t.closest('[data-zone]');if(z)showZone(z,tiles.find(x=>x.hash===hash)||tiles.find(x=>x.hash==='#'+z.id));
- const cd=t.closest('.cl');if(cd)cd.parentElement.scrollLeft=cd.offsetLeft-cd.parentElement.children[0].offsetLeft;
+ const cd=t.closest('.cl,.zc');if(cd)cd.parentElement.scrollLeft=cd.offsetLeft-cd.parentElement.children[0].offsetLeft;
  for(let d=t.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return t};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a)reveal(a.hash)});
 addEventListener('hashchange',()=>{const t=reveal(location.hash);if(t)t.scrollIntoView()});
