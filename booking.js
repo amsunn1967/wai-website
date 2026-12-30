@@ -51,7 +51,9 @@ function screen(heading, html, canGoBack = false) {
   title.focus();
 }
 
-const shown = () => slots.filter(s => !slug || s.slug === slug);
+// All classes: the next two weeks. One class: every date we have, so a single class weeks away can be booked.
+const soon = () => new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+const shown = () => slots.filter(s => (slug ? s.slug === slug : dateOf(s) <= soon()));
 
 function showClasses(message = '') {
   chosen = null;
@@ -67,7 +69,7 @@ function showClasses(message = '') {
           const x = new Date(d + 'T00:00Z');
           return `<button type="button" data-day="${d}" aria-label="${longDate(d)}" aria-pressed="${d === day}">${DAY[x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTH[x.getUTCMonth()].slice(0, 3)}</button>`;
         }).join('')}</div><div id="bk-day"></div>`
-      : '<p>No dates in the next two weeks.</p>') +
+      : `<p>No dates ${slug ? 'yet' : 'in the next two weeks'}.</p>`) +
     `<p class="bk-soft bk-foot">Pay at the studio. Have a WAI Platform class pack, or want one? <a href="${WIX}/book-online" data-direct>Use the pack booking page</a>.</p>`);
   if (list.length) {
     drawDay();
@@ -189,7 +191,7 @@ async function open(classSlug = '') {
 // Keep the buttons as plain links unless live places are available.
 const fromHash = () => {
   if (location.hash !== '#book' || box.open) return;
-  if (slots?.length) open();
+  if (slots?.some(s => dateOf(s) <= soon())) open();
   else location.replace('#timetable'); // no window to show: go to the class picker and timetable
 };
 const ready = load().catch(() => {}).then(fromHash);
@@ -198,7 +200,7 @@ document.addEventListener('click', e => {
   const link = e.target.closest?.('a');
   if (!slots || !link || !link.href.startsWith(WIX) || 'direct' in link.dataset || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const wanted = link.href.match(/\/(?:service-page|booking-calendar)\/([^/?#]+)/)?.[1];
-  if (!slots.some(s => !wanted || s.slug === wanted)) return;
+  if (!slots.some(s => (wanted ? s.slug === wanted : dateOf(s) <= soon()))) return;
   e.preventDefault();
   open(wanted);
 });
