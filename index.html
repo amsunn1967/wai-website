@@ -342,6 +342,7 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 @media(max-width:860px){.cls{grid-template-columns:1fr}}
 @media(max-width:480px){.cl dl div{grid-template-columns:1fr;gap:2px}}
 
+#bw{margin:0;min-height:158px}#bw span{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:10px;background:var(--pale);font-size:15px}
 /* community */
 .com{margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
 .src{font-size:14px;color:var(--soft)}.src a{font-weight:600}
@@ -438,16 +439,15 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  </div></div>
 </section>
 
-<!-- BOOK: pick a class, a day and a time; the button opens WhatsApp with the message written -->
+<!-- BOOK: pick a class; the button opens its Wix page -->
 <section class="bookc" id="booking" aria-labelledby="h-book">
  <div class="wrap"><div class="card">
   <h2 id="h-book">Book your class</h2>
   <div class="bkg">
    <fieldset><legend>Which class?</legend><div class="chips" id="bc"></div></fieldset>
-   <fieldset><legend>Which day?</legend><div class="chips" id="bd"></div></fieldset>
-   <fieldset><legend>What time?</legend><div class="chips" id="bt"></div></fieldset>
+   <div class="when" id="bw"></div>
   </div>
-  <div class="bkf"><p role="status" id="bs"></p><a class="btn o" id="bgo" href="https://wa.me/23059347110">Book on WhatsApp</a></div>
+  <div class="bkf"><p role="status" id="bs"></p><a class="btn o" id="bgo" href="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a></div>
  </div></div>
 </section>
 
@@ -487,7 +487,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <p id="dayinfo" style="color:var(--soft);font-size:15px"></p>
    <table class="wk" id="sess"></table>
    <p id="studioask" hidden style="margin-top:16px"><a class="btn g" href="https://wa.me/23059347110">Ask about yoga and meditation</a></p>
-   <p id="prestart" style="font-size:15px" hidden>Want to train now? <a href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online" data-online="See this week’s classes">Ask us about this week’s classes</a>.</p>
+   <p id="prestart" style="font-size:15px" hidden>Want to train now? <a href="https://wa.me/23059347110">Ask us on WhatsApp</a>.</p>
   </div>
  </div>
  <div class="wrap">
@@ -913,20 +913,19 @@ const mu=()=>{const d=new Date(Date.now()+4*3600e3);return{day:d.getUTCDay(),h:d
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 // timetable
-// false = every Book button opens WhatsApp. Wix needs a paid plan to take bookings; set to true once it can.
-const WIX_LIVE=false;
+// true = Book buttons open the Wix booking pages. false = they open WhatsApp.
+const WIX_LIVE=true;
 const BKB='https://amsunn.wixsite.com/my-site-1';
 if(WIX_LIVE){document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);document.querySelectorAll('[data-online]').forEach(x=>x.textContent=x.dataset.online)}
 const WA='https://wa.me/23059347110';
-const BK=n=>CYCLE&&WIX_LIVE?BKB+'/booking-calendar/'+KIND[n][1]:WA;
+const BK=n=>WIX_LIVE?BKB+'/service-page/'+KIND[n][1]:WA; // the class page works with or without dates; /booking-calendar/ gives an error until Wix takes bookings
 const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['WAIned Down','wained-down','w'],B:['WAI Weekend Bootcamp','wai-weekend-bootcamp','b']};
 // Two-week rotation. X and C swap in Week 2, D stays.
 // CYCLE is the Monday on which Week 1 starts, e.g. Date.UTC(2027,0,4). null = date to be confirmed:
-// no dates are shown and classes link to WhatsApp instead of Wix.
+// no dates are shown.
 const CYCLE=null;
 const OLDEND=Date.UTC(2027,0,3); // the earlier Wix classes run until the day before
 if(CYCLE)document.querySelectorAll('[data-start]').forEach(x=>x.textContent=x.dataset.start+' '+new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',',''));
-else{$('#ttbook').href=WA;$('#ttbook').textContent='Ask about a class'}
 const TAP='Tap a class to read about it.';
 const link=(k,extra='')=>`<a class="k ${KIND[k][2]}" href="#class-${KIND[k][1]}">${esc(KIND[k][0])}${extra}</a><a class="bkl" href="${BK(k)}" aria-label="Book ${esc(KIND[k][0])}">Book</a>`;
 let mark=''; // class picked in the descriptions, highlighted in the timetable
@@ -996,25 +995,18 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
   $('#spaces').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
 
 // booking card
-const KB=[...Object.keys(KIND).filter(k=>k!=='P'),'P','T'],nameOf=k=>k==='T'?'Personal training':KIND[k][0];
-const PT=WDAYS.filter(d=>d<6).flatMap(d=>['06:00','09:45','11:30'].map(t=>({d,t:[t],k:'T',w:''})));
-const sat2=(a,b)=>a.map(x=>({...x,w:b.some(y=>y.d===x.d&&y.t[0]===x.t[0]&&y.k===x.k)?'':1})).concat(b.filter(y=>!a.some(x=>x.d===y.d&&x.t[0]===y.t[0]&&x.k===y.k)).map(y=>({...y,w:2})));
-const ALL=[...sat2(slotsOf(1),slotsOf(2)),...studioSlots.map(x=>({...x,w:''})),...PT];
-let bk={k:'X',d:0,i:0};
-const chip=(on,v,h)=>`<button type="button" aria-pressed="${on}" data-v="${v}">${h}</button>`;
-const drawBook=()=>{const own=ALL.filter(x=>x.k===bk.k),ds=WDAYS.filter(d=>own.some(x=>x.d===d));
- if(!ds.includes(bk.d)){bk.d=ds[0];bk.i=0}
- const ts=own.filter(x=>x.d===bk.d).sort((a,b)=>a.t[0]<b.t[0]?-1:1),x=ts[bk.i]||ts[0];
- $('#bc').innerHTML=KB.map(k=>chip(k===bk.k,k,esc(nameOf(k)))).join('');
- $('#bd').innerHTML=ds.map(d=>chip(d===bk.d,d,DAYS[d])).join('');
- $('#bt').innerHTML=ts.map((y,i)=>chip(y===x,i,y.t[0]+(y.w?`<small>Week ${y.w}</small>`:''))).join('');
- const price=bk.k==='T'?'Ask the coach for the price':bk.k==='P'?'Rs 500, with Mathilde in Anamore Studio':bk.k==='B'?'Rs 850, with Sergii on the WAI Platform':'Rs 700 or a class pack, with Sergii on the WAI Platform';
- $('#bs').innerHTML=`<strong>${esc(nameOf(bk.k))}, ${DAYS[bk.d]} at ${x.t[0]}</strong><span>${price}. ${CYCLE?'':'Start date to be confirmed.'}</span>`;
- const live=CYCLE&&WIX_LIVE&&bk.k!=='T';$('#bgo').textContent=live?'Book now':'Book on WhatsApp';
- $('#bgo').href=live?BK(bk.k):WA+'?text='+encodeURIComponent(`Hello WAI, I would like to book ${nameOf(bk.k)} on ${DAYS[bk.d]} at ${x.t[0]}${x.w?` (Week ${x.w})`:''}.`)};
-const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;f(v);drawBook();$(id).querySelector(`[data-v="${v}"]`).focus({preventScroll:true})});
-pick('#bc',v=>{bk.k=v;bk.i=0});pick('#bd',v=>{bk.d=+v;bk.i=0});pick('#bt',v=>{bk.i=+v});
-drawBook();
+const KB=['X','C','D','B','P','T'],nameOf=k=>k==='T'?'Personal training':KIND[k][0];
+const drawBook=k=>{
+ $('#bc').innerHTML=KB.map(x=>`<button type="button" aria-pressed="${x===k}" data-v="${x}">${esc(nameOf(x))}</button>`).join('');
+ const line=list=>WDAYS.map(d=>{const t=list.filter(x=>x.k===k&&x.d===d).map(x=>x.t[0]).sort();return t.length?`<span><b>${D3(d)}</b> ${t.join(', ')}</span>`:''}).join('');
+ const w1=line(k==='P'?studioSlots:slotsOf(1)),w2=k==='P'?w1:line(slotsOf(2));
+ $('#bw').innerHTML=k==='T'?'<p>Monday to Friday</p><div><span>06:00</span><span>09:45</span><span>11:30</span></div>':w1===w2?'<p>Every week</p><div>'+w1+'</div>':'<p>Week 1</p><div>'+w1+'</div><p>Week 2</p><div>'+w2+'</div>';
+ const about={T:'With Sergii. Ask the coach for the price',P:'Rs 500, with Mathilde in Anamore Studio',B:'Rs 850, 90 minutes with Sergii on the WAI Platform'}[k]||'Rs 700 or a class pack, with Sergii on the WAI Platform';
+ $('#bs').innerHTML=`<strong>${esc(nameOf(k))}</strong><span>${about}.${CYCLE?'':' Start date to be confirmed.'}</span>`;
+ $('#bgo').textContent=k==='T'?'Ask the coach on WhatsApp':'Book '+nameOf(k);
+ $('#bgo').href=k==='T'?WA+'?text='+encodeURIComponent('Hello WAI, I would like to ask about personal training.'):BK(k)};
+$('#bc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;drawBook(v);$('#bc').querySelector(`[data-v="${v}"]`).focus({preventScroll:true})});
+drawBook('X');
 
 // kettlebell moves
 const MV=[
