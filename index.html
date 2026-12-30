@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wellness Athletics Integrated – Home</title>
-<meta name="claude:search" content="Website for a strength and wellness training space with several zones: a multipurpose studio, a training platform with a ceiling rig, and a monkey bar space. Visitors click photo tiles to explore each zone, then read about types of training, the weekly timetable, class packages and the meaning of the name. Light teal and orange fitness studio style with photos, like a gym or boutique studio site.">
-<meta name="description" content="Wellness Athletics Integrated: one training space on Route des Gorges, Petite Rivière Noire, with the Anamore multipurpose studio, the WAI training space and a monkey bar space.">
+<meta name="claude:search" content="Website for a strength and wellness training space with three zones: a training platform with a ceiling rig, a multipurpose studio, and a monkey bar space. Visitors swipe through a card for each zone, then read about types of training, the weekly timetable, class packages and the meaning of the name. Light teal and orange fitness studio style with photos, like a gym or boutique studio site.">
+<meta name="description" content="Wellness Athletics Integrated: one training space on Route des Gorges, Petite Rivière Noire, with three zones: the WAI Platform, Anamore Studio and a Monkey Bar space.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hammersmith+One&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,10 +14,10 @@
 --bg:light-dark(#F8F9FA,#141516);--ink:light-dark(#1A1A1A,#F8F9FA);--soft:light-dark(#555555,#b8bcbf);
 --panel:light-dark(#ffffff,#1f2224);--pale:light-dark(#e5f3f4,#0f3436);--line:light-dark(#e2e5e8,#33383b);
 --teal:#048793;--deep:#1A1A1A;--mint:#F19A5C;--orange:#F19A5C;--orange-ink:#1A1A1A;
---hf:"Hammersmith One",Montserrat,system-ui,sans-serif}
+--head:120px;--hf:"Hammersmith One",Montserrat,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-behavior:smooth;scroll-padding-top:var(--head)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 img{max-width:100%;display:block}
@@ -43,24 +43,18 @@ section{padding:clamp(56px,8vw,104px) 0}
 header{position:sticky;top:0;z-index:50;background:light-dark(rgba(248,249,250,.95),rgba(20,21,22,.95));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
 .logo img{height:46px;width:auto}
-nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:15px}
-nav a{text-decoration:none}nav a:hover{color:var(--teal)}
-.nav{display:flex;align-items:center;gap:24px}
-#menu{display:none;width:48px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:22px;cursor:pointer}
-.top{display:flex;align-items:center;gap:10px;order:3}
+.top{display:flex;align-items:center;gap:10px}
 .top .btn{min-height:44px;padding:0 18px;font-size:15px;white-space:nowrap}
-.nav{margin-left:auto}
-nav a[aria-current]{color:light-dark(#036a73,#4fc3cd);font-weight:600}
-@media(max-width:1180px){
- #menu{display:block;order:4;flex:none}
- .top{margin-left:auto}
- .hd{gap:10px}
- .nav{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg);padding:16px clamp(16px,4vw,40px) 24px;border-bottom:1px solid var(--line)}
- .nav.open{display:flex}
- nav ul{flex-direction:column;gap:0;font-size:18px}
- nav li a{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
-}
-@media(max-width:480px){.logo img{height:34px}.top{gap:6px}.top .btn{padding:0 12px;font-size:14px}#menu{width:44px;height:44px}.lg{display:none}}
+.tabs{position:relative;border-top:1px solid var(--line)}
+.tabs ul{display:flex;justify-content:space-between;gap:4px;list-style:none;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs ul::-webkit-scrollbar{display:none}
+.tabs li{flex:none}
+.tabs a{display:flex;align-items:center;height:46px;padding:0 12px;border-bottom:3px solid transparent;font-size:15px;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.tabs a:hover{color:light-dark(#036a73,#4fc3cd)}
+.tabs a:focus-visible{outline-offset:-3px}
+.tabs a[aria-current]{color:light-dark(#036a73,#4fc3cd);border-bottom-color:var(--mint)}
+@media(max-width:1100px){.tabs ul{justify-content:flex-start}.tabs::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(to right,transparent,var(--bg))}.tabs li:last-child{padding-right:28px}}
+@media(max-width:480px){:root{--head:110px}.hd{height:62px;gap:10px}.logo img{height:36px}.top{gap:6px}.top .btn{padding:0 12px;font-size:14px}}
 
 /* hero */
 .hero{position:relative;min-height:min(86vh,820px);display:flex;align-items:center;color:#fff;padding:96px 0 150px;background:var(--deep)}
@@ -80,18 +74,31 @@ nav a[aria-current]{color:light-dark(#036a73,#4fc3cd);font-weight:600}
 .bookc{padding:0 0 clamp(24px,4vw,48px);margin-top:-110px;position:relative;z-index:2}
 .card{background:var(--panel);border-radius:18px;box-shadow:0 18px 50px rgba(26,26,26,.12);padding:clamp(22px,3.4vw,44px)}
 .card h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:.6em}
-.bkg{display:grid;gap:22px}
-.bkg fieldset{border:0;margin:0;padding:0}
-.bkg legend{font-weight:600;padding:0;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{font:inherit;font-weight:500;font-size:16px;min-height:48px;padding:6px 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.chips button small{color:var(--soft);font-size:14px;margin-left:6px}
-.chips button:hover{border-color:var(--teal)}
-.chips button[aria-pressed=true]{background:#03606a;border-color:#03606a;color:#fff}.chips button[aria-pressed=true] small{color:#d5ecee}
-.bkf{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:26px;padding-top:22px}
-.bkf p{margin:0}.bkf p strong{font-size:19px;display:block}.bkf p span{color:var(--soft);font-size:15px}
-.bkf .btn{min-height:56px;padding:0 32px;font-size:18px}
-@media(max-width:600px){.bkf .btn{width:100%}.chips button{padding:6px 14px}}
+.card .sh{margin-bottom:26px}.card h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:.25em}
+.ctl{scroll-margin-top:96px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-bottom:14px}.ctl .seg{margin:0}
+.card .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 6px}.card .days button{padding:0 4px;font-weight:600;min-height:50px}
+.slot{list-style:none;margin:0;padding:0}
+.slot li{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.slot time{font:400 23px/1.15 var(--hf)}.slot time small{display:block;font:500 14px/1.4 Montserrat,sans-serif;color:var(--soft)}
+.slot a.k{display:block;text-decoration:none;text-underline-offset:3px;color:var(--c);font-weight:700;font-size:18px;line-height:1.3;padding:4px 0}
+.slot a.k small{display:table;text-decoration:none;font-size:14px;font-weight:500;color:var(--soft)}
+.slot .btn{min-height:48px;padding:0 26px}
+.slot .hit{background:color-mix(in srgb,var(--c) 10%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--c) 10%,transparent),10px 0 0 color-mix(in srgb,var(--c) 10%,transparent)}
+.slot .none{display:block;color:var(--soft)}
+@media(max-width:600px){.slot li{grid-template-columns:4.1em minmax(0,1fr) auto;gap:6px 12px}.slot .btn{padding:0 18px}.slot time{font-size:20px}.slot time small{font-size:13px}.slot a.k{font-size:17px}.card{padding:22px 18px}}
+
+/* folds: opened when tapped */
+.fold{border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-top:16px;padding:0 clamp(16px,2.4vw,28px);scroll-margin-top:92px}
+.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px}
+.fold>summary{padding:12px 0;font:400 clamp(20px,2vw,25px)/1.2 var(--hf)}
+.fold>summary small{display:block;font:500 15px/1.4 Montserrat,sans-serif;color:var(--soft);margin-top:4px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:after{content:"+";flex:none;font:400 32px/1 var(--hf);color:light-dark(#b85f00,var(--orange))}
+.fold[open]>summary:after{content:"\2212"}
+.fold[open]{padding-bottom:24px}.fold .moves,.fold .cards3,.fold .ev{margin-top:12px!important}
+.fold .box,.fold .ev li,.fold .mvp{background:var(--bg)}
+.card .fold{padding:0 18px}.card .fold[open]{padding-bottom:16px}.card .fold>summary{min-height:56px;font-size:19px}
+.fold.dk{background:none;border-color:rgba(255,255,255,.2);margin-top:28px}.fold.dk>summary small{color:#c9c9c9}.fold.dk .plan{margin-top:8px}.fold.dk>summary:after{color:var(--orange)}
 
 /* numbered section heading, sections that melt into each other */
 .sh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,2.4vw,32px);align-items:start;margin-bottom:clamp(32px,4.5vw,56px)}
@@ -101,32 +108,27 @@ nav a[aria-current]{color:light-dark(#036a73,#4fc3cd);font-weight:600}
 @media(max-width:600px){.sh{grid-template-columns:1fr;gap:14px}}
 .soft,.zone.alt.soft,.prg.soft,.reg.soft{background:linear-gradient(var(--bg),var(--pale) 220px,var(--pale) calc(100% - 220px),var(--bg))}
 section.zone{border-top:0}
-.sub .sbimg{max-width:none}
-#spaces,#schedule{scroll-margin-top:96px}
+#schedule{scroll-margin-top:96px}
 .nxt{margin-top:clamp(36px,5vw,60px);margin-bottom:0}
 .nxt a{display:inline-flex;gap:10px;align-items:center;min-height:48px;font-weight:600;font-size:18px;text-decoration:none;border-bottom:2px solid var(--orange)}
 .nxt a:hover{color:light-dark(#036a73,#4fc3cd)}
 .soft blockquote{background:var(--panel)}
 section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inherit}.pkc{background:#1A1A1A;color:#f2f2f2;border-radius:24px;padding:clamp(28px,5vw,64px) clamp(20px,5vw,64px)}
-.zone h3.zh{font:400 clamp(28px,3.6vw,42px)/1.1 var(--hf)}
 
 /* zone pictures: one row, swiped sideways */
 .zones-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
 .zones-head p{margin:0}
 .tiles{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:thin;overscroll-behavior-x:contain}
 .zones-head+.railbar{margin-top:0}
-.tile{position:relative;display:block;flex:0 0 46%;scroll-snap-align:start;aspect-ratio:4/3;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:var(--deep)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.tile:hover img{transform:scale(1.05)}
-.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,26,26,0) 40%,rgba(26,26,26,.88) 100%)}
-.tile .t{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px}
-.tile .n{display:inline-block;background:var(--mint);color:var(--deep);font-weight:700;font-size:14px;border-radius:99px;padding:2px 10px;margin-bottom:10px}
-.tile h3{font-size:clamp(20px,1.9vw,24px);margin:0 0 4px}
-.tile p{margin:0;font-size:15px;color:#e0e0e0}
-.tile .go{display:inline-block;margin-top:12px;font-weight:600;font-size:15px;border-bottom:2px solid var(--orange)}
+.zc{flex:0 0 min(500px,84%);scroll-snap-align:start;scroll-margin-top:96px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.zc>img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.zc .bx{padding:22px 24px 26px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.zc .n{background:var(--mint);color:var(--deep);border-radius:99px;padding:2px 10px;margin-bottom:12px}
+.zc h3{font-size:clamp(24px,2.2vw,30px);margin:0 0 10px}
+.zc p{margin:0 0 14px;color:var(--soft)}.zc .ld{color:var(--ink);font-weight:600}
+.zc .btns{margin-top:auto;padding-top:8px}
+#platform,#ceiling-rig{scroll-margin-top:96px}
 .note{font-size:14px;color:var(--soft);margin-top:14px}
-@media(max-width:760px){.tile{flex-basis:84%}}
-@media(max-width:480px){.tile{aspect-ratio:1}}
 
 /* zone details */
 .zone{border-top:1px solid var(--line)}
@@ -135,8 +137,6 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .split.rev>figure{order:2}
 .split figure{margin:0;border-radius:18px;overflow:hidden;aspect-ratio:4/3}
 .split figure img{width:100%;height:100%;object-fit:cover}
-.zn{font-weight:700;color:var(--teal);font-size:15px;margin-bottom:10px;display:block}
-.alt .zn{color:light-dark(#036a73,var(--mint))}
 .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
 .cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
 .box{background:var(--panel);border-radius:16px;padding:26px;border:1px solid var(--line)}
@@ -144,14 +144,7 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .box dl{margin:14px 0 0;display:grid;gap:8px;font-size:15px}
 .box dl div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding-top:8px}
 .box dt{font-weight:600}.box dd{margin:0;color:var(--soft)}
-.sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
-.sub .box{scroll-margin-top:96px}
-.sbimg{width:calc(100% + 52px);margin:-26px -26px 20px;aspect-ratio:16/9;object-fit:cover;border-radius:16px 16px 0 0}
-.sub .box h3{display:flex;gap:10px;align-items:center}
-.sub .box h3 .n{background:var(--mint);color:var(--deep);border-radius:99px;font-size:14px;padding:2px 10px}
-.rental{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
-.rental .box{background:transparent}
-@media(max-width:860px){.split,.cards3,.cards2,.sub,.rental{grid-template-columns:1fr}.split.rev>figure{order:0}}
+@media(max-width:860px){.split,.cards3,.cards2{grid-template-columns:1fr}.split.rev>figure{order:0}}
 
 .kit{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.kit li{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:500}
 /* programmes */
@@ -196,10 +189,8 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .rail>article{flex:0 0 min(360px,84%);scroll-snap-align:start;background:var(--panel);border-radius:18px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s,border-color .3s}
 .rail>article.on{border-color:var(--teal);box-shadow:0 14px 36px rgba(26,26,26,.14);transform:translateY(-4px)}
 .rail .ph{position:relative;aspect-ratio:16/10;background:var(--deep);overflow:hidden}
-.rail .ph img{width:100%;height:100%;object-fit:cover}
-.rail .ph .kg{position:absolute;left:16px;bottom:12px;background:var(--mint);color:var(--deep);font-weight:800;border-radius:99px;padding:4px 12px;font-size:15px}
-.rail .ph svg{position:absolute;right:14px;bottom:8px;width:40%;opacity:.95}
-.rail .ph .big{position:absolute;left:18px;top:10px;font-size:64px;font-weight:800;color:rgba(255,255,255,.12);line-height:1}
+.rail .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.rail .ph .kg{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;white-space:nowrap;background:var(--mint);color:var(--deep);font-weight:800;border-radius:99px;padding:4px 12px;font-size:15px}
 .rail .bx{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .rail h3{margin:0;font-size:22px}
 .rail .tg{color:var(--teal);font-weight:600;font-size:15px;margin:0}
@@ -214,31 +205,19 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.bell.swing .sw{animation:none}}
 
 /* timetable */
-.tt{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px)}
 .days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .days button,.seg button,.flt button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .days button[aria-pressed=true],.seg button[aria-pressed=true],.flt button[aria-pressed=true]{background:#03606a;color:#fff;border-color:#03606a}
-.x{--c:light-dark(#1b7f56,#5cc79a)}.c{--c:light-dark(#b85f00,#f0a050)}.w{--c:light-dark(#2f6cb3,#86b6ee)}.b{--c:light-dark(#048793,#4fc3cd)}
-.kinds{margin:24px 0 0;display:grid;gap:16px}
-.kinds div{border-left:4px solid var(--c);padding-left:14px}
-.kinds dt{font-weight:700;color:var(--c)}
-.kinds dt span{display:block;font-size:14px;font-weight:600;color:var(--soft)}
-.kinds dd{margin:4px 0 0;font-size:15px}
-.wk{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:0}.wk thead{display:table-header-group}.wk tr{display:table-row;border:0}
-.wk th,.wk td{border:0;padding:12px 8px;text-align:left;vertical-align:middle;border-top:1px solid var(--line);background:none;color:var(--ink)}
-.wk thead th{border-top:0;padding-top:4px;font-size:14px;letter-spacing:.04em}
-.wk thead small{display:block;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--soft)}
-.wk th:first-child{width:5.2em;padding-left:0}
-.wk tbody th{font:400 20px/1.2 var(--hf)}
-.wk tbody th small{display:block;font:500 14px/1.4 Montserrat,sans-serif;color:var(--soft)}
-.wk .k{display:block;border-left:4px solid var(--c);padding:8px 0 8px 10px;font-weight:600;color:var(--c)}
-.kinds:last-child{margin-bottom:0}.wk .k small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
-#spaces{margin:0 0 20px}
-[data-space][hidden]{display:none}
-.wk .pill{margin:0 0 0 14px}
+.x{--c:light-dark(#1b7f56,#5cc79a)}.c{--c:light-dark(#b85f00,#f0a050)}.w{--c:light-dark(#2f6cb3,#86b6ee)}.b{--c:light-dark(#048793,#4fc3cd)}.pt{--c:light-dark(#7a4a9e,#c9a3e8)}.cc{--c:light-dark(#b0413e,#f0918d)}.od{--c:light-dark(#5f6670,#b3bac4)}
 .ttnote{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:24px;padding:20px;border-radius:14px;background:var(--pale)}
 .ttnote p{margin:0;max-width:60ch}
-@media(max-width:860px){.tt{grid-template-columns:1fr}}
+
+.set{scroll-margin-top:92px}.set+.set{margin-top:clamp(40px,5vw,64px)}.set .railbar{margin-top:0;align-items:flex-end}.seth .h3b{margin:0 0 4px}
+.soon{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--pale);font-weight:600;font-size:15px}
+.gr a{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.railbar>div:last-child{flex:none;white-space:nowrap}.set .seth p{text-transform:none;letter-spacing:0;font-size:16px;font-weight:500}
+.slot .btn.g{padding:0 14px;text-align:center;line-height:1.2}@media(max-width:600px){.slot .btn.g{width:82px;padding:4px 6px;white-space:normal}.slot a.k{overflow-wrap:break-word}}@media(max-width:359px){.slot li{grid-template-columns:4.1em minmax(0,1fr)}.slot .btn,.slot .btn.g{grid-column:2;justify-self:start;width:auto;padding:0 18px;min-height:44px}}
+.rent{margin:22px 0 0;padding:16px 20px;border-radius:12px;background:var(--pale);font-size:16px}
+.gr a small{display:block;font-weight:500;font-size:12px;opacity:.85}
 
 /* steps */
 .steps{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
@@ -268,22 +247,33 @@ input[type=range]{width:100%;accent-color:var(--mint);height:32px}
 @media(max-width:600px){table{font-size:15px}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14)}th,td{border:0;padding:4px 0}tbody th{white-space:normal}.plan{grid-template-columns:1fr}}
 
 /* story */
-.story{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:start}
-.wai{display:grid;gap:10px;margin:0}
-.wai div{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.wai dt{font-family:var(--hf);font-size:clamp(56px,7vw,92px);font-weight:400;color:var(--teal);line-height:.95;width:1.1em}
+/* staggered story: blocks step left and right */
+.stg{display:grid;gap:clamp(22px,3vw,34px)}
+.sb{width:min(640px,100%);margin:0}.sb.l{justify-self:start}.sb.r{justify-self:end}
+.sb p{margin:0;font-size:clamp(17px,1.4vw,19px)}.sb .src{margin-top:10px;font-size:15px}.sb blockquote{margin:0}
+.sb.bow{width:min(820px,100%);display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}.bow img{display:block;width:100%;height:auto;border-radius:18px}
+.box.sb{box-shadow:-6px 0 0 var(--teal)}.box.sb.l{box-shadow:-6px 0 0 var(--orange)}
+.split.cafe figure{aspect-ratio:1130/720;position:relative}.cafe figcaption{position:absolute;right:12px;bottom:12px;margin:0;background:rgba(26,26,26,.78);color:#fff;font-size:11px;line-height:1.3;border-radius:99px;padding:4px 10px}
+.soon{display:inline-block;background:var(--orange);color:#1a1a1a;font-weight:700;font-size:14px;border-radius:99px;padding:4px 14px;margin-bottom:12px}
+.sips{list-style:none;margin:20px 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.sips li{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-weight:600}
+.you{background:#03606a;color:#fff;border-radius:18px;padding:clamp(24px,3vw,38px)}.you .btns{margin-top:20px}
+.cafe .pun,.box.sb .pun{font:400 clamp(21px,2vw,26px)/1.25 var(--hf);color:var(--ink);margin:2px 0 10px}.beh{margin-top:clamp(48px,6vw,76px)}.h3b.mean{margin-top:clamp(48px,6vw,76px)}
+.wai{display:grid;gap:14px;margin:0 0 clamp(44px,6vw,72px)}
+.wai div{display:flex;align-items:center;gap:18px;width:min(520px,80%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 22px}
+.wai div:nth-child(2){margin-left:min(27%,300px)}.wai div:nth-child(3){margin-left:auto}
+.wai dt{font:400 clamp(56px,7vw,92px)/.95 var(--hf);color:var(--teal);min-width:1.05em}
 .wai div:nth-child(2) dt{color:var(--orange)}
-.wai dd{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:600}
-.story p.big{font-size:clamp(19px,1.8vw,22px)}
+.wai dd{margin:0;color:var(--soft);font-size:clamp(15px,1.3vw,17px)}.wai dd b{display:block;color:var(--ink);font-size:clamp(21px,2.2vw,28px);font-weight:600;line-height:1.25}
+@media(max-width:700px){.sb{width:85%}.sb.bow{width:100%;grid-template-columns:minmax(0,43%) minmax(0,1fr)}.bow img{aspect-ratio:3/5;object-fit:cover;object-position:46% 50%}.wai div{width:82%;padding:12px 16px;gap:12px}.wai div:nth-child(2){margin-left:9%}.wai dt{font-size:52px}}
 blockquote{margin:28px 0 0;padding:26px 28px;background:var(--pale);border-radius:16px;font-size:clamp(19px,1.8vw,22px);font-weight:500}
 figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
-.coach{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,56px);align-items:center;margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
-.coach figure{margin:0;border-radius:18px;overflow:hidden;max-width:380px}
+.box.sb.coach{width:min(960px,100%);display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:clamp(20px,3vw,40px);align-items:start}.coach p+p{margin-top:12px}
+.coach img{display:block;width:100%;height:auto}.coach figure{margin:0;border-radius:50%;overflow:hidden;max-width:340px}
 .facts{list-style:none;margin:20px 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .facts li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .facts span{display:block;font-size:13px;color:var(--soft)}
 .facts b{font-weight:600;font-size:15px}
-@media(max-width:860px){.story,.coach{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+@media(max-width:860px){.box.sb.coach{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
 
 /* register */
 .reg{background:var(--pale)}
@@ -311,27 +301,22 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 @media(max-width:760px){.moves,.ev{grid-template-columns:1fr}.mvl{grid-template-columns:repeat(2,minmax(0,1fr))}.mvp dl div{grid-template-columns:1fr;gap:2px}}
 
 /* whole week */
-.wkall{margin-top:clamp(48px,6vw,72px)}
-.wkh{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin:28px 0 10px}
-.wkh h4{font-size:19px;margin:0}.wkh .seg{margin:0}
 .scr{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .gr{margin:0;min-width:860px;table-layout:fixed}
 .gr tr{display:table-row;padding:0;border:0}.gr thead{display:table-header-group}
 .gr th,.gr td{padding:8px;border:0;border-top:1px solid var(--line);color:var(--ink);font-size:15px;white-space:normal;vertical-align:middle}
 .gr thead th{border-top:0;color:var(--soft);padding:12px 8px}
 .gr tbody th{font:400 17px/1.2 var(--hf)}.gr th:first-child{width:6.2em;padding-left:16px;position:sticky;left:0;background:var(--panel);z-index:1}
-.gr a{display:flex;align-items:center;min-height:48px;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:600;line-height:1.2;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.gr a{display:flex;min-height:48px;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:600;line-height:1.2;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
 .gr a:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
-.wk .bkl{display:inline-block;padding:9px 0 9px 14px;font-size:14px;font-weight:600}
-.wk .hit .k{background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:0 8px 8px 0}
-.kinds a{display:inline-block;padding:8px 0;font-weight:600;font-size:15px}
 
 /* class descriptions */
-.cls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.cl{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;scroll-margin-top:92px}
-.cl:target{box-shadow:0 0 0 3px var(--c)}
-.cl h3{font:400 clamp(26px,2.8vw,34px)/1.1 var(--hf);color:var(--c);margin:0 0 6px}
-.cl .kd{font-weight:600;color:var(--soft);margin-bottom:14px}
+.cls{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;scroll-padding:0 4px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.cl{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:24px clamp(18px,2vw,28px);flex:0 0 min(400px,86%);scroll-snap-align:start;scroll-margin-top:92px;display:flex;flex-direction:column}
+.cl:target{box-shadow:inset 0 0 0 3px var(--c)}
+.wn{border-top:1px solid var(--line);margin-top:18px}.wn summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}.wn .when{margin:6px 0 0}
+.cl h3{font:400 clamp(23px,2.3vw,29px)/1.1 var(--hf);color:var(--c);margin:0 0 4px}
+.cl .kd{font-weight:600;color:var(--soft);margin-bottom:12px}
 .cl dl{margin:4px 0 18px}.cl dl div{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;font-size:15px}
 .cl dt{font-weight:600}.cl dd{margin:0;color:var(--soft)}
 .when{margin-bottom:18px}.when p{margin:0 0 6px;font-weight:600;font-size:15px}
@@ -339,10 +324,8 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .when button{font:inherit;font-size:14px;min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .when button:hover{border-color:var(--c)}.when button b{color:var(--c)}
 .cl .btns{margin-top:auto}
-@media(max-width:860px){.cls{grid-template-columns:1fr}}
 @media(max-width:480px){.cl dl div{grid-template-columns:1fr;gap:2px}}
 
-#bw{margin:0;min-height:158px}#bw span{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:10px;background:var(--pale);font-size:15px}
 /* community */
 .com{margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
 .src{font-size:14px;color:var(--soft)}.src a{font-weight:600}
@@ -394,8 +377,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 @media(max-width:760px){footer .cols{grid-template-columns:1fr 1fr}}
 
 /* brand: accent text and display numerals */
-.zn,.tile .n,.sub .box h3 .n,.rail .kg,.rail .tg,figcaption,footer h2,thead th,.facts span,.tag span,.railbar p{font-family:Montserrat,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
-.sess .t,.now b,.out b,.rail .ph .big,.steps li:before,footer .brand{font-family:var(--hf);font-weight:400}
+.zc .n,.rail .kg,.rail .tg,figcaption,footer h2,thead th,.facts span,.tag span,.railbar p{font-family:Montserrat,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
+.sess .t,.now b,.out b,.steps li:before,footer .brand{font-family:var(--hf);font-weight:400}
 .btn{font-weight:600}
 </style>
 </head>
@@ -405,23 +388,22 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <header>
  <div class="wrap hd">
   <a class="logo" href="#top" aria-label="Wellness Athletics Integrated, home"><img src="images/logo.png" alt="Wellness Athletics Integrated" width="112" height="46"></a>
-  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Open menu">&#9776;</button>
-  <div class="nav" id="nav">
-   <nav aria-label="Main"><ul>
-    <li><a href="#timetable">Timetable</a></li>
-    <li><a href="#schedule">Prices</a></li>
-    <li><a href="#space">The space</a></li>
-    <li><a href="#programmes">Science</a></li>
-    <li><a href="#story">Our story</a></li>
-    <li><a href="#resources">Train your brain</a></li>
-    <li><a href="#contact">Contact</a></li>
-   </ul></nav>
-  </div>
   <div class="top">
    <a class="btn g" href="#classes">Classes</a>
-   <a class="btn o" href="#booking">Book<span class="lg">&nbsp;a class</span></a>
+   <a class="btn o" href="#timetable">Book<span class="lg">&nbsp;a class</span></a>
   </div>
  </div>
+ <nav class="tabs" aria-label="Main"><ul class="wrap">
+  <li><a href="#timetable">Timetable</a></li>
+  <li><a href="#classes">Classes</a></li>
+  <li><a href="#schedule">Prices</a></li>
+  <li><a href="#space">The space</a></li>
+  <li><a href="#programmes">Science and kettlebells</a></li>
+  <li><a href="#story">Our story</a></li>
+  <li><a href="#resources">Train your brain</a></li>
+  <li><a href="#cafe">Cafe Y</a></li>
+  <li><a href="#contact">Contact</a></li>
+ </ul></nav>
 </header>
 
 <main id="main">
@@ -433,79 +415,39 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <h1 id="h-hero"><span>Lift, </span><span>Swing </span><span>and Breathe</span></h1>
   <p>Strong body. Calm mind. Wild setting. Train by the Black River Gorges.</p>
   <div class="btns">
-   <a class="btn o" href="#booking">Book a class</a>
-   <a class="btn g" href="#timetable">See the timetable</a>
+   <a class="btn o" href="#timetable">Book a class</a>
+   <a class="btn g" href="#classes">See the classes</a>
   </div>
  </div></div>
 </section>
 
-<!-- BOOK: pick a class; the button opens its Wix page -->
-<section class="bookc" id="booking" aria-labelledby="h-book">
+<!-- TIMETABLE AND BOOKING: one section -->
+<section class="bookc" id="timetable" aria-labelledby="h-tt">
  <div class="wrap"><div class="card">
-  <h2 id="h-book">Book your class</h2>
-  <div class="bkg">
-   <fieldset><legend>Which class?</legend><div class="chips" id="bc"></div></fieldset>
-   <div class="when" id="bw"></div>
+  <div class="sh">
+   <span class="bn" aria-hidden="true">1</span>
+   <div><h2 id="h-tt">No excuses: there’s a class for your day</h2>
+   <p>Pick a day, then book your class.</p></div>
   </div>
-  <div class="bkf"><p role="status" id="bs"></p><a class="btn o" id="bgo" href="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a></div>
- </div></div>
-</section>
-
-<!-- TIMETABLE -->
-<section id="timetable" class="sec" aria-labelledby="h-tt">
- <div class="wrap sh">
-  <span class="bn" aria-hidden="true">1</span>
-  <div><h2 id="h-tt">No excuses: there’s a class for your day</h2>
-  <p>The full timetable for the WAI Platform and Anamore Studio. Tap a class to read what happens in it.</p></div>
- </div>
- <div class="wrap tt">
-  <div>
+  <div class="ctl">
    <div class="seg" role="group" aria-label="Choose a space" id="spaces">
     <button type="button" data-s="platform" aria-pressed="true">WAI Platform</button>
     <button type="button" data-s="studio" aria-pressed="false">Anamore Studio</button>
    </div>
-   <div data-space="platform">
-   <p class="lead">X WAI Z and WAI Cyclone swap time slots every week. Only free one day, at one time? You still get to try both styles over two weeks.</p>
-   <p>Coached by Sergii. <span data-start="Week 1 starts">Start date to be confirmed</span>. Week 1 and Week 2 repeat. Classes are 60 minutes and open to mixed fitness levels.</p>
-   <dl class="kinds">
-    <div class="x"><dt>X WAI Z<span>Strength and performance</span></dt><dd>WAI’s signature strength session. <br><a href="#class-x-wai-z">About X WAI Z</a></dd></div>
-    <div class="c"><dt>WAI Cyclone<span>Conditioning and general fitness</span></dt><dd>The energetic conditioning session. <br><a href="#class-wai-cyclone">About WAI Cyclone</a></dd></div>
-    <div class="w"><dt>WAIned Down<span>Mobility and movement quality</span></dt><dd>A lower-intensity session, complete in its own right. <br><a href="#class-wained-down">About WAIned Down</a></dd></div>
-   </dl>
-   </div>
-   <div data-space="studio" hidden>
-   <p class="lead">Pilates with Mathilde, in the same time slots as the platform.</p>
-   <p><span data-start="Starts">Start date to be confirmed</span>. The same classes every week, 60 minutes each, Rs 500 a class.</p>
-   <dl class="kinds">
-    <div class="b"><dt>Pilates<span>With Mathilde</span></dt><dd>Slow, controlled work for the deep core, posture and balance. <br><a href="#class-pilates">About Pilates</a></dd></div>
-    <div class="w"><dt>Yoga, stretching and meditation<span>Coming soon</span></dt><dd>Classes and times to be announced.</dd></div>
-   </dl>
+   <div class="seg" role="group" aria-label="Choose a week" id="wksel">
+    <button type="button" data-w="1" aria-pressed="true">Week 1</button>
+    <button type="button" data-w="2" aria-pressed="false">Week 2</button>
    </div>
   </div>
-  <div>
-   <div class="days" role="group" aria-label="Choose a day" id="days"></div>
-   <p id="dayinfo" style="color:var(--soft);font-size:15px"></p>
-   <table class="wk" id="sess"></table>
-   <p id="studioask" hidden style="margin-top:16px"><a class="btn g" href="https://wa.me/23059347110">Ask about yoga and meditation</a></p>
-   <p id="prestart" style="font-size:15px" hidden>Want to train now? <a href="https://wa.me/23059347110">Ask us on WhatsApp</a>.</p>
-  </div>
- </div>
- <div class="wrap">
-  <div class="wkall">
-   <h3 class="h3b">The whole week, both spaces</h3>
-   <div class="wkh"><h4>WAI Platform with Sergii</h4><div class="seg" role="group" aria-label="Choose a week" id="wksel"><button type="button" data-w="1" aria-pressed="true">Week 1</button><button type="button" data-w="2" aria-pressed="false">Week 2</button></div></div>
-   <div class="scr" tabindex="0" role="region" aria-label="WAI Platform, whole week, scroll sideways"><table class="gr" id="gp"></table></div>
-   <div class="wkh"><h4>Anamore Studio with Mathilde, every week</h4></div>
-   <div class="scr" tabindex="0" role="region" aria-label="Anamore Studio, whole week, scroll sideways"><table class="gr" id="gs"></table></div>
-   <p class="note">Sunday: closed, for recovery. Yoga, stretching and meditation times in the studio are still to be announced.</p>
-  </div>
-  <div class="ttnote">
-   <p data-space="platform"><strong>Personal training, Monday to Friday:</strong> regular sessions 06:00 to 06:55, and by booking 09:45 to 10:45 and 11:30 to 12:30. <a href="https://wa.me/23059347110">Book with the coach on WhatsApp</a>.</p>
-   <p data-space="studio" hidden><strong>Teach or host here:</strong> the studio is also open to professionals for rental. <a href="https://wa.me/23059347110">Ask us on WhatsApp</a>.</p>
-   <a class="btn o" id="ttbook" data-space="platform" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
-  </div>
- </div>
- <p class="wrap nxt"><a href="#classes">Not sure which one? See what happens in each class <span aria-hidden="true">&#8595;</span></a></p>
+  <div class="days" role="group" aria-label="Choose a day" id="days"></div>
+  <ul class="slot" id="sess"></ul>
+  <p class="note" id="ttnote" role="status"></p>
+  <details class="fold" id="week"><summary><span>See the whole week</span></summary>
+   <div class="scr" tabindex="0" role="region" aria-label="Whole week, scroll sideways"><table class="gr" id="gp"></table></div>
+   <p class="note">Sunday: closed, for recovery.</p>
+  </details>
+  <p class="rent"><strong>Are you a coach?</strong> The WAI Platform and Anamore Studio are also available to rent for your own sessions. <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20am%20a%20coach%20and%20I%20would%20like%20to%20ask%20about%20renting%20the%20space.">Ask on WhatsApp</a></p>
+ </div></div>
 </section>
 
 <!-- CLASSES -->
@@ -513,30 +455,55 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap sh">
   <span class="bn" aria-hidden="true">2</span>
   <div><h2 id="h-cl">The classes</h2>
-  <p>What each class is for, what you will do and when it runs. Tap a day to see it in the timetable.</p></div>
+  <p>Two sets of classes: one on the WAI Platform, one in Anamore Studio.</p></div>
  </div>
  <div class="wrap">
-  <div class="cls">
+  <div class="set" id="wai-classes">
+   <div class="railbar"><div class="seth"><h3 class="h3b">WAI Platform classes</h3><p>Outdoors, in nature. Swipe to see all 7.</p></div>
+    <div><button class="arw" type="button" id="waiprev" aria-label="Previous WAI Platform class">&#8592;</button><button class="arw" type="button" id="wainext" aria-label="Next WAI Platform class">&#8594;</button></div></div>
+   <div class="cls" id="waicls" tabindex="0" role="region" aria-label="WAI Platform classes, scroll sideways">
    <article class="cl x" id="class-x-wai-z"><h3>X WAI Z</h3><p class="kd">Strength and performance</p><p>WAI’s signature strength session, inspired by StrongFirst principles. Strength, power, technique and quality repetitions, with good recovery between efforts.</p>
-    <dl><div><dt>You’ll use</dt><dd>Kettlebells, barbells, steel clubbells, bodyweight and loaded carries</dd></div><div><dt>You’ll do</dt><dd>Swings, cleans, presses, squats, deadlifts, get-ups and pull-ups</dd></div><div><dt>The hour</dt><dd>Warm-up and movement preparation, main strength work, assistance exercises or carries, then a short cool-down</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 700, or use a class pack</dd></div></dl><div class="when" data-when="X"></div>
-    <div class="btns"><a class="btn m" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20X%20WAI%20Z." data-wix="https://amsunn.wixsite.com/my-site-1/service-page/x-wai-z">Book this class</a><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20have%20a%20question%20about%20X%20WAI%20Z.">Ask on WhatsApp</a></div></article>
+    <dl><div><dt>You’ll use</dt><dd>Kettlebells, barbells, steel clubbells, bodyweight and loaded carries</dd></div><div><dt>You’ll do</dt><dd>Swings, cleans, presses, squats, deadlifts, get-ups and pull-ups</dd></div><div><dt>The hour</dt><dd>Warm-up and movement preparation, main strength work, assistance exercises or carries, then a short cool-down</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 700, or use a class pack</dd></div></dl>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/x-wai-z">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="X"></div></details></article>
    <article class="cl c" id="class-wai-cyclone"><h3>WAI Cyclone</h3><p class="kd">Conditioning and general fitness</p><p>The energetic one. It builds cardiovascular fitness, work capacity and muscular endurance. Workouts change regularly, and the intensity is adjusted to your level.</p>
-    <dl><div><dt>You’ll use</dt><dd>Sleds, carries, rowing, cycling and bodyweight exercises, depending on the day</dd></div><div><dt>You’ll do</dt><dd>Intervals, station circuits, EMOMs (a set every minute), AMRAPs (as many rounds as possible), Tabata-style, bootcamp and HYROX-inspired workouts</dd></div><div><dt>The hour</dt><dd>A different workout each time</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 700, or use a class pack</dd></div></dl><div class="when" data-when="C"></div>
-    <div class="btns"><a class="btn m" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20WAI%20Cyclone." data-wix="https://amsunn.wixsite.com/my-site-1/service-page/wai-cyclone">Book this class</a><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20have%20a%20question%20about%20WAI%20Cyclone.">Ask on WhatsApp</a></div></article>
+    <dl><div><dt>You’ll use</dt><dd>Sleds, carries, rowing, cycling and bodyweight exercises, depending on the day</dd></div><div><dt>You’ll do</dt><dd>Intervals, station circuits, EMOMs (a set every minute), AMRAPs (as many rounds as possible), Tabata-style, bootcamp and HYROX-inspired workouts</dd></div><div><dt>The hour</dt><dd>A different workout each time</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 700, or use a class pack</dd></div></dl>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/wai-cyclone">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="C"></div></details></article>
    <article class="cl w" id="class-wained-down"><h3>WAIned Down</h3><p class="kd">Mobility and movement quality</p><p>A lower-intensity session for mobility, flexibility, stability and active recovery. A complete class in its own right, not an easier version of the others.</p>
-    <dl><div><dt>You’ll do</dt><dd>Mobility work, light functional strength, stretching and relaxation</dd></div><div><dt>The hour</dt><dd>20 to 25 minutes of mobility and movement preparation, 15 to 20 minutes of light strength and stability, then 10 to 15 minutes of stretching and relaxation</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 700, or use a class pack</dd></div></dl><div class="when" data-when="D"></div>
-    <div class="btns"><a class="btn m" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20WAIned%20Down." data-wix="https://amsunn.wixsite.com/my-site-1/service-page/wained-down">Book this class</a><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20have%20a%20question%20about%20WAIned%20Down.">Ask on WhatsApp</a></div></article>
+    <dl><div><dt>You’ll do</dt><dd>Mobility work, light functional strength, stretching and relaxation</dd></div><div><dt>The hour</dt><dd>20 to 25 minutes of mobility and movement preparation, 15 to 20 minutes of light strength and stability, then 10 to 15 minutes of stretching and relaxation</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 700, or use a class pack</dd></div></dl>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/wained-down">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="D"></div></details></article>
    <article class="cl b" id="class-wai-weekend-bootcamp"><h3>WAI Weekend Bootcamp</h3><p class="kd">The long Saturday session</p><p>Ninety minutes of group training to start the weekend. Mixed levels train together, with easier and harder options for each exercise.</p>
-    <dl><div><dt>Length</dt><dd>90 minutes</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 850</dd></div></dl><div class="when" data-when="B"></div>
-    <div class="btns"><a class="btn m" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20the%20Weekend%20Bootcamp." data-wix="https://amsunn.wixsite.com/my-site-1/service-page/wai-weekend-bootcamp">Book this class</a><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20have%20a%20question%20about%20the%20Weekend%20Bootcamp.">Ask on WhatsApp</a></div></article>
-   <article class="cl b" id="class-pilates"><h3>Pilates</h3><p class="kd">Core, posture and control</p><p>Slow, controlled and demanding on the deep core. A good partner to strength training, and a steady pace for stiff backs and desk days.</p>
-    <dl><div><dt>Focus</dt><dd>Core strength, posture and control</dd></div><div><dt>Length</dt><dd>60 minutes</dd></div><div><dt>Where</dt><dd>Anamore Studio, with Mathilde. 10 places</dd></div><div><dt>Price</dt><dd>Rs 500</dd></div></dl><div class="when" data-when="P"></div>
-    <div class="btns"><a class="btn m" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20Pilates." data-wix="https://amsunn.wixsite.com/my-site-1/service-page/pilates">Book this class</a><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20have%20a%20question%20about%20Pilates.">Ask on WhatsApp</a></div></article>
-   <article class="cl x" id="class-personal-training"><h3>Personal training</h3><p class="kd">One-to-one with the coach</p><p>Your goals, your pace, your programme. Useful if you are new, coming back from a break or preparing for an event.</p>
-    <dl><div><dt>Early</dt><dd>Monday to Friday, 06:00 to 06:55</dd></div><div><dt>By booking</dt><dd>Monday to Friday, 09:45 to 10:45 and 11:30 to 12:30</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii</dd></div><div><dt>Price</dt><dd>Ask the coach</dd></div></dl>
-    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20have%20a%20question%20about%20personal%20training.">Ask on WhatsApp</a></div></article>
+    <dl><div><dt>Length</dt><dd>90 minutes</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 850</dd></div></dl>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/wai-weekend-bootcamp">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="B"></div></details></article>
+   <article class="cl cc" id="class-coach-s-choice"><h3>Coach’s choice (functional fitness and calisthenics)</h3><p class="kd">Morning group class</p><p>Forty-five minutes to start the day. The coach picks the session each morning.</p>
+    <dl><div><dt>Length</dt><dd>45 minutes</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 10 places</dd></div><div><dt>Price</dt><dd>Rs 500</dd></div></dl>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/coach-s-choice">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="H"></div></details></article>
+   <article class="cl od" id="class-curated-groups"><h3>Curated on-demand group or personal training</h3><p class="kd">One hour, made for you or your group</p><p>Train on your own, or with friends, family or colleagues. Tell us your level and goals, choose a free slot, and the coach builds the session around you.</p><p><strong>Open to other coaches.</strong> These slots are led by different coaches, and coaches can also rent the space for their own sessions.</p>
+    <dl><div><dt>Length</dt><dd>1 hour</dd></div><div><dt>Where</dt><dd>WAI Platform</dd></div><div><dt>Price</dt><dd>Price to be confirmed</dd></div></dl>
+    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20a%20one-hour%20slot%20for%20a%20curated%20on-demand%20group%20or%20personal%20training.">Call to book</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="G"></div></details></article>
+   <article class="cl pt" id="class-personal-training"><h3>Personal training</h3><p class="kd">One-to-one with the coach</p><p>Your goals, your pace, your programme. Useful if you are new, coming back from a break or preparing for an event.</p>
+    <dl><div><dt>Length</dt><dd>30 minutes at 06:00 with Sergii, or 1 hour in the on-demand slots with different coaches</dd></div><div><dt>Where</dt><dd>WAI Platform</dd></div><div><dt>Price</dt><dd>Ask the coach</dd></div></dl>
+    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20personal%20training.">Call to book</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="T"></div></details></article>
+   </div>
   </div>
-  <p class="note">All group classes are open to mixed fitness levels. Yoga, stretching and meditation in Anamore Studio are coming; classes and times will be announced.</p>
+  <div class="set" id="ana-classes">
+   <div class="railbar"><div class="seth"><h3 class="h3b">Anamore Studio classes</h3><p>Slower and calmer, in the studio. Swipe to see all 4.</p></div>
+    <div><button class="arw" type="button" id="anaprev" aria-label="Previous Anamore Studio class">&#8592;</button><button class="arw" type="button" id="ananext" aria-label="Next Anamore Studio class">&#8594;</button></div></div>
+   <div class="cls" id="anacls" tabindex="0" role="region" aria-label="Anamore Studio classes, scroll sideways">
+   <article class="cl b" id="class-pilates"><h3>Pilates</h3><p class="kd">Core, posture and control</p><p>Slow, controlled and demanding on the deep core. A good partner to strength training, and a steady pace for stiff backs and desk days.</p>
+    <dl><div><dt>Focus</dt><dd>Core strength, posture and control</dd></div><div><dt>Suits</dt><dd>Back care, desk days, pairing with strength training</dd></div><div><dt>Length</dt><dd>60 minutes</dd></div><div><dt>Where</dt><dd>Anamore Studio, with Mathilde. 10 places</dd></div><div><dt>Price</dt><dd>Rs 500</dd></div></dl>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/pilates">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="P"></div></details></article>
+   <article class="cl x" id="class-yoga"><h3>Yoga</h3><p class="kd">Mobility, balance and breath</p><p>Move with the breath. Unlock your hips, back and shoulders. Find your balance.</p>
+    <dl><div><dt>Suits</dt><dd>Stiff backs and hips, recovery days, every level</dd></div><div><dt>Format</dt><dd>Group sessions on the studio floor</dd></div><div><dt>Where</dt><dd>Anamore Studio</dd></div></dl>
+    <div class="btns"><span class="soon">Coming soon</span></div></article>
+   <article class="cl c" id="class-stretching"><h3>Stretching</h3><p class="kd">Flexibility and recovery</p><p>Classes and times will be announced.</p>
+    <dl><div><dt>Where</dt><dd>Anamore Studio</dd></div></dl>
+    <div class="btns"><span class="soon">Coming soon</span></div></article>
+   <article class="cl w" id="class-meditation"><h3>Meditation</h3><p class="kd">Breath, stillness and attention</p><p>Stillness, guided. Settle the body. Follow the breath. Quiet the noise.</p>
+    <dl><div><dt>Suits</dt><dd>Winding down, busy minds, recovery</dd></div><div><dt>Format</dt><dd>Guided group sessions</dd></div><div><dt>Where</dt><dd>Anamore Studio</dd></div></dl>
+    <div class="btns"><span class="soon">Coming soon</span></div></article>
+   </div>
+  </div>
+  <p class="note">All group classes are open to mixed fitness levels. Yoga, stretching and meditation dates will be announced.</p>
  </div>
  <p class="wrap nxt"><a href="#start">Found yours? Here’s how to start, and what it costs <span aria-hidden="true">&#8595;</span></a></p>
 </section>
@@ -546,13 +513,11 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap">
   <h2 id="h-start">Three steps. Zero hassle.</h2>
   <ol class="steps">
-   <li><h3>Chat with a coach</h3><p>Tell us your goals, your experience and your injuries. We’ll point you to the right class.</p></li>
+   <li><h3>Chat with a coach</h3><p>Tell us your goals, your experience and your injuries. We’ll point you to the right class.</p><p style="margin-top:14px"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20register.%20My%20name%20is%3A%20%0AMy%20goal%3A%20%0AInjuries%20or%20health%20conditions%3A%20">Register on WhatsApp</a></p></li>
    <li><h3>Choose your class</h3><p>Strength, conditioning, mobility or Pilates. <a href="#classes">Read what each class is like</a>, then find it in the timetable.</p></li>
    <li><h3>Pick a pack and book</h3><p>No lock-in. Grab a drop-in or a class pack and <span data-online="book online">book on WhatsApp</span>.</p></li>
   </ol>
-  <div style="margin-top:28px">
-   <div class="box"><h3>Visiting Mauritius? Drop in</h3><p>Staying in Black River, Tamarin or Le Morne? Holiday mode, training on. Message us and join a group class during your stay.</p><a class="btn g" href="https://wa.me/23059347110">Ask about drop-in</a></div>
-  </div>
+  <p class="note" style="font-size:16px"><strong>Visiting Mauritius?</strong> Staying in Black River, Tamarin or Le Morne? Holiday mode, training on. <a href="https://wa.me/23059347110">Ask about drop-in</a>.</p>
  </div>
 </section>
 
@@ -564,14 +529,14 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <table>
    <thead><tr><th>Package</th><th>How it works</th><th>Price</th></tr></thead>
    <tbody>
-    <tr><th>Drop-in class</th><td>Show up when it suits you. One class, zero commitment.</td><td class="pr"><span><strong>WAI Platform:</strong> Rs 700</span><span><strong>Saturday bootcamp, 90 minutes:</strong> Rs 850</span><span><strong>Anamore Studio Pilates:</strong> Rs 500</span></td></tr>
+    <tr><th>Drop-in class</th><td>Show up when it suits you. One class, zero commitment.</td><td class="pr"><span><strong>WAI Platform:</strong> Rs 700</span><span><strong>Coach’s choice (functional fitness and calisthenics), 45 minutes:</strong> Rs 500</span><span><strong>Saturday bootcamp, 90 minutes:</strong> Rs 850</span><span><strong>Anamore Studio Pilates:</strong> Rs 500</span></td></tr>
     <tr><th>Class packs</th><td>Grab 10, 20 or 30 WAI Platform classes. Use them at your own pace.</td><td class="pr"><span><strong>10 classes:</strong> Rs 6,000 (Rs 600 a class, use within 2 months)</span><span><strong>20 classes:</strong> Rs 11,000 (Rs 550 a class, use within 3 months)</span><span><strong>30 classes:</strong> Rs 15,000 (Rs 500 a class, use within 4 months)</span></td></tr>
     <tr><th>Your own group</th><td>Train with your friends, colleagues or family. Your group, your time slot, regular sessions.</td><td><a href="https://wa.me/23059347110">Speak with the coach</a></td></tr>
    </tbody>
   </table>
   <p class="app"><a class="btn o" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class or buy a pack</a></p>
+  <details class="fold dk"><summary><span>Plan your pack<small>How long will 10, 20 or 30 classes last?</small></span></summary>
   <div class="plan">
-   <h3>Plan your pack</h3>
    <div>
     <div style="font-size:15px;color:#b5b5b5">Pack</div>
     <div class="seg" role="group" aria-label="Pack size" id="packs">
@@ -585,94 +550,44 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    </div>
    <div class="out" role="status" id="out"><b>7 weeks</b><span>3 a week, a 20-class pack lasts 7 weeks, with 2 in the last one.</span></div>
   </div>
+  </details>
  </div></div>
  <p class="wrap nxt"><a href="#space">Now see where you’ll train <span aria-hidden="true">&#8595;</span></a></p>
 </section>
 
-<!-- ONE SPACE, FOUR ZONES -->
+<!-- ONE SPACE, THREE ZONES -->
 <section id="space" class="sec" aria-labelledby="h-space">
  <div class="wrap sh">
   <span class="bn" aria-hidden="true">3</span>
-  <div><h2 id="h-space">WAI: one space, four zones</h2>
+  <div><h2 id="h-space">WAI: one space, three zones</h2>
   <p>One space in nature, a stone’s throw from the Black River Gorges, chosen for you. Train surrounded by nature and fresh air, and let the sounds of the gorges help reset your nervous system.</p></div>
  </div>
  <div class="wrap">
   <div class="railbar" style="margin-top:0">
-   <p>Swipe to see all 4 zones. Tap one to explore it.</p>
+   <p>Swipe to see all 3 zones</p>
    <div><button class="arw" type="button" id="zprev" aria-label="Previous zone">&#8592;</button><button class="arw" type="button" id="znext" aria-label="Next zone">&#8594;</button></div>
   </div>
   <div class="tiles" id="zones">
-   <a class="tile" href="#training-space"><img src="images/outdoor-studio-grass.jpg" alt="The WAI outdoor studio by the Black River Gorges"><div class="t"><span class="n">Zone 1</span><h3>WAI Outdoor Studio</h3><p>Kettlebells, weights and functional strength</p><span class="go">Explore</span></div></a>
-   <a class="tile" href="#anamore"><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore multipurpose studio"><div class="t"><span class="n">Zone 2</span><h3>Anamore Multipurpose Studio</h3><p>Meditation, Yoga, Pilates, Dance and much more</p><span class="go">Explore</span></div></a>
-   <a class="tile" href="#ceiling-rig"><img src="images/ceiling-rig.jpg" alt="Illustration of suspension straps and bungee cords hanging from a ceiling rig"><div class="t"><span class="n">Zone 3</span><h3>Ceiling Rig</h3><p>TRX, bungee and more</p><span class="go">Explore</span></div></a>
-   <a class="tile" href="#monkey-bars"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass"><div class="t"><span class="n">Zone 4</span><h3>Monkey Bar Space</h3><p>Hang, swing, climb</p><span class="go">Explore</span></div></a>
+   <article class="zc" id="training-space" aria-labelledby="h-wai"><img src="images/outdoor-studio-grass.jpg" alt="The WAI Platform by the Black River Gorges, with straps and rings hanging from the roof frame">
+    <div class="bx"><span class="n">Zone 1</span><h3 id="h-wai">WAI Platform</h3>
+     <p class="ld">Strength, smart lifting, isometrics and specialised sessions. Coached, for every stage of life.</p>
+     <p id="platform">Under your feet, a cushioned platform built to take a beating: kettlebells, heavy lifts and floor work. <span id="ceiling-rig">Above your head, ceiling anchor points for rings, TRX, suspension and bungee training. Strap in.</span></p>
+     <p>Open air. Trees. Mountains. Your body works hard while your nervous system lets go. You leave stronger, and calmer.</p>
+     <div class="btns"><a class="btn o" href="#wai-classes">See the WAI classes</a></div></div></article>
+   <article class="zc" id="anamore" aria-labelledby="h-anamore"><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore multipurpose studio">
+    <div class="bx"><span class="n">Zone 2</span><h3 id="h-anamore">Anamore Studio</h3>
+     <p class="ld">Slow down to go deeper. A calm, multipurpose studio for meditation, yoga, Pilates and dance.</p>
+     <p>And why not a discussion group, a book reading or a small curated exhibition? There’s room for ideas here too.</p>
+     <p>Pilates is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
+     <p>Are you a professional? Rent the studio for your own classes, workshops or retreats. <a href="https://wa.me/23059347110">Message us for dates and rates</a>.</p>
+     <div class="btns"><a class="btn o" href="#ana-classes">See the studio classes</a></div></div></article>
+   <article class="zc" id="monkey-bars" aria-labelledby="h-monkey"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass">
+    <div class="bx"><span class="n">Zone 3</span><h3 id="h-monkey">Monkey Bar</h3>
+     <p class="ld">Get off the ground. Hang, swing, climb and master your own bodyweight.</p>
+     <ul class="kit"><li>Monkey bar ladder</li><li>Pull-up bars</li><li>Dip bars</li><li>Gymnastic rings</li><li>Climbing rope</li><li>Rope ladder</li><li>Wall ladder</li></ul>
+     <div class="btns"><a class="btn o" href="#timetable">See the timetable</a></div></div></article>
   </div>
-  <p class="note">Ceiling rig and monkey bar images are AI illustrations for now, to be replaced with real photos.</p>
- </div>
-</section>
-
-<!-- ZONES 1 + 3: WAI OUTDOOR STUDIO -->
-<section id="training-space" class="zone alt soft" aria-labelledby="h-wai">
- <div class="wrap">
-  <div class="split">
-   <figure><img src="images/outdoor-studio-grass.jpg" alt="The WAI outdoor studio on Route des Gorges"></figure>
-   <div>
-    <span class="zn">Zones 1 and 3</span>
-    <h3 class="zh" id="h-wai">WAI Outdoor Studio</h3>
-    <p class="lead">Strength, smart lifting, isometrics and specialised sessions. Coached, for every stage of life.</p>
-    <p>Open air. Trees. Mountains. Here your body works hard while your nervous system lets go. You leave stronger, and calmer.</p>
-    <div class="btns"><a class="btn o" href="#classes">See the classes</a></div>
-   </div>
-  </div>
-  <div class="sub">
-   <article class="box" id="platform"><img class="sbimg" src="images/kettlebells.jpg" alt="WAI kettlebells on the cushioned platform"><h3><span class="n">Zone 1</span>Cushioned platform</h3><p>Built to take a beating: kettlebells, heavy lifts and floor work.</p></article>
-   <article class="box" id="ceiling-rig"><img class="sbimg" src="images/ceiling-rig.jpg" alt="Illustration of suspension straps and bungee cords on the ceiling rig"><h3><span class="n">Zone 3</span>Ceiling rig</h3><p>Strap in: ceiling anchor points for TRX, suspension and bungee training.</p></article>
-  </div>
- </div>
-</section>
-
-<!-- ZONE 2: ANAMORE -->
-<section id="anamore" class="zone" aria-labelledby="h-anamore">
- <div class="wrap">
-  <div class="split">
-   <figure><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore Studio with the stone path and new lawn"></figure>
-   <div>
-    <span class="zn">Zone 2</span>
-    <h3 class="zh" id="h-anamore">Anamore multipurpose studio</h3>
-    <p class="lead">Slow down to go deeper. A calm studio for meditation, yoga, Pilates and dance, also open to professionals for rental.</p>
-    <h3>Yoga, Pilates and meditation</h3>
-    <p>Pilates with Mathilde is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. <a href="#timetable" data-studio>See the studio timetable</a>.</p>
-    <div class="btns"><a class="btn o" href="https://wa.me/23059347110">Ask about Anamore</a></div>
-   </div>
-  </div>
-  <div class="cards3">
-   <article class="box"><h3>Yoga</h3><p>Move with the breath. Unlock your hips, back and shoulders. Find your balance.</p>
-    <dl><div><dt>Focus</dt><dd>Mobility, balance, breath</dd></div><div><dt>Suits</dt><dd>Stiff backs and hips, recovery days, every level</dd></div><div><dt>Format</dt><dd>Group sessions on the studio floor</dd></div></dl></article>
-   <article class="box"><h3>Pilates</h3><p>Slow, controlled and brutal on the deep core. Springs add or ease the resistance.</p>
-    <dl><div><dt>Focus</dt><dd>Core strength, posture, control</dd></div><div><dt>Suits</dt><dd>Back care, desk days, pairing with strength training</dd></div><div><dt>Format</dt><dd>Group sessions at a steady pace</dd></div></dl></article>
-   <article class="box"><h3>Meditation</h3><p>Stillness, guided. Settle the body. Follow the breath. Quiet the noise.</p>
-    <dl><div><dt>Focus</dt><dd>Breath, stillness, attention</dd></div><div><dt>Suits</dt><dd>Winding down, busy minds, recovery</dd></div><div><dt>Format</dt><dd>Guided group sessions</dd></div></dl></article>
-  </div>
-  <div class="rental">
-   <div class="box"><h3>Studio rental</h3><p>Run your own classes, workshops or retreats in Anamore. Message us for dates and rates.</p><a class="btn g" href="https://wa.me/23059347110">Enquire about rental</a></div>
-   <div class="box"><h3>Where to find it</h3><p>On the same site as the WAI training studio: Route des Gorges, Petite Rivière Noire, Mauritius.</p><a class="btn g" href="#contact">Directions and contact</a></div>
-  </div>
- </div>
-</section>
-
-<!-- ZONE 4: MONKEY BARS -->
-<section id="monkey-bars" class="zone alt soft" aria-labelledby="h-monkey">
- <div class="wrap">
-  <div class="split">
-   <figure><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass"></figure>
-   <div>
-    <span class="zn">Zone 4</span>
-    <h3 class="zh" id="h-monkey">Monkey Bar Space</h3>
-    <p class="lead">Get off the ground. Hang, swing, climb and master your own bodyweight.</p>
-    <ul class="kit"><li>Monkey bar ladder</li><li>Pull-up bars</li><li>Dip bars</li><li>Gymnastic rings</li><li>Climbing rope</li><li>Rope ladder</li><li>Wall ladder</li></ul>
-    <div class="btns"><a class="btn o" href="#timetable">See the timetable</a></div>
-   </div>
-  </div>
+  <p class="note">The monkey bar image is an AI illustration for now, to be replaced with a real photo.</p>
  </div>
  <p class="wrap nxt"><a href="#programmes">The space is set. Here’s the science behind the training <span aria-hidden="true">&#8595;</span></a></p>
 </section>
@@ -717,26 +632,23 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    </div>
   </div>
 
-  <div class="kbx">
-   <h3 class="h3b">Six moves to master</h3>
+  <details class="fold"><summary><span>Six moves to master<small>Swing, deadlift, squat, clean, press and get-up</small></span></summary>
    <p class="lead">Tap a move to see what it trains and how it should feel. Your coach takes you through each one, starting light.</p>
    <div class="moves">
     <div class="mvl" role="tablist" aria-label="Kettlebell moves" aria-orientation="vertical" id="mvl"></div>
     <div class="mvp" role="tabpanel" id="mvp" tabindex="0"></div>
    </div>
-  </div>
+</details>
 
-  <div class="kbx">
-   <h3 class="h3b">How we train with them</h3>
+  <details class="fold"><summary><span>How we train with them<small>Quality first, real recovery, the right weight</small></span></summary>
    <div class="cards3" style="margin-top:20px">
     <article class="box"><h3>Quality before quantity</h3><p>X WAI Z is inspired by StrongFirst principles: strength, power, technique and quality repetitions. We stop a set while it still looks good.</p></article>
     <article class="box"><h3>Short efforts, real recovery</h3><p>Coaches call it alactic or anti-glycolytic training. Work hard for a few seconds, recover, go again. You practise power instead of racing through repetitions just to get tired. <a href="https://www.strongfirst.com/understanding-why-less-is-more-with-anti-glycolytic-training/" target="_blank" rel="noopener">Read more at StrongFirst</a>.</p></article>
     <article class="box"><h3>The right bell for you</h3><p>Load, movement, range and rest are adjusted to your level, so beginners and experienced lifters train side by side. Technique first, then weight.</p></article>
    </div>
-  </div>
+</details>
 
-  <div class="kbx">
-   <h3 class="h3b">What the research says</h3>
+  <details class="fold"><summary><span>What the research says<small>Four studies, in plain words</small></span></summary>
    <p class="lead">Four published studies on kettlebell training, in plain words.</p>
    <ul class="ev">
     <li><b>+9.8%</b><strong>Leg strength in six weeks</strong><p>21 young men trained twice a week with kettlebell swings or jump squats. Half-squat strength rose 9.8% on average, with no significant difference between the two methods.</p><a href="https://pubmed.ncbi.nlm.nih.gov/22580981/" target="_blank" rel="noopener">See the study</a></li>
@@ -745,7 +657,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <li><b>+7 kg</b><strong>Grip strength at 59 to 79</strong><p>32 inactive older adults did three months of coached kettlebell training. Grip, walking distance and getting up from a chair all improved.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9026020/" target="_blank" rel="noopener">See the study</a></li>
    </ul>
    <p class="fine">These are small studies and results vary from person to person. For general health, the World Health Organization recommends that adults do <a href="https://www.who.int/europe/news-room/fact-sheets/item/physical-activity" target="_blank" rel="noopener">muscle-strengthening activity on two or more days a week</a>. If you have an injury or a medical condition, check with your doctor and tell your coach before you start.</p>
-  </div>
+</details>
  </div>
  <p class="wrap nxt"><a href="#story">Who is behind it? Read our story <span aria-hidden="true">&#8595;</span></a></p>
 </section>
@@ -755,49 +667,63 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap sh">
   <span class="bn" aria-hidden="true">5</span>
   <div><p class="ey">Our story, part 1</p><h2 id="h-story">The best is yet to come</h2>
-  <p>WAI is just beginning. We chose this spot in nature, close to the Black River Gorges, so that you can train hard while your nervous system resets.</p></div>
+  <p>This story has only just begun, and you are part of it. By the Black River Gorges, we are building a community that trains together, breathes together and grows stronger together.</p></div>
  </div>
  <div class="wrap">
-  <h3 class="h3b">The meaning of WAI</h3>
-  <div class="story">
-   <dl class="wai">
-    <div><dt>W</dt><dd>Wellness</dd></div>
-    <div><dt>A</dt><dd>Athletics</dd></div>
-    <div><dt>I</dt><dd>Integrated</dd></div>
-   </dl>
-   <div>
-    <p class="big">In Laos and Thailand, the <em>wai</em>, palms pressed together with a gentle bow, is a gesture of respect. That’s our code: respect for body, mind and spirit, in how we train, move and care for our health.</p>
-    <figure style="margin:0">
-     <blockquote>Expert coaching, right in the neighbourhood. For every age and every level: strength, confidence and wellbeing that lasts.</blockquote>
-     <figcaption>Our mission</figcaption>
-    </figure>
-   </div>
+  <div class="stg">
+   <div class="sb l"><h3 class="h3b">It starts with a place</h3>
+    <p>We chose this spot in nature so that you can train hard while your nervous system resets. Trees, mountains, fresh air and the sound of the gorges. The place is here. What it becomes, we write together.</p></div>
   </div>
 
-  <div class="coach" id="coach">
-   <figure><img src="images/coach.jpg" alt="Sergii Kostianyi, WAI coach" width="406" height="508"></figure>
+  <h3 class="h3b mean">The meaning of WAI</h3>
+  <dl class="wai">
+   <div><dt>W</dt><dd><b>Wellness</b>Body, mind and spirit, cared for as one.</dd></div>
+   <div><dt>A</dt><dd><b>Athletics</b>Strength and endurance, coached with evidence.</dd></div>
+   <div><dt>I</dt><dd><b>Integrated</b>One space and one community, for every age and level.</dd></div>
+  </dl>
+
+  <div class="stg">
+   <div class="sb r bow"><img src="images/wai-greeting.jpg" alt="Two palms pressed together in the wai greeting" width="690" height="862" loading="lazy">
+    <div><h3 class="h3b">A bow, and a promise</h3>
+    <p>In Laos and Thailand, the <em>wai</em>, palms pressed together with a gentle bow, is a gesture of respect. That’s our code: respect for body, mind and spirit, in how we train, move and care for our health.</p></div></div>
+   <figure class="sb l"><blockquote>Expert coaching, right in the neighbourhood. For every age and every level: strength, confidence and wellbeing that lasts.</blockquote>
+    <figcaption>Our mission</figcaption></figure>
+  </div>
+
+  <div class="stg beh" id="founders">
+   <div class="sb r"><h3 class="h3b">Behind the story: Eddy, Amanda and Sergii</h3>
+    <p>Long before WAI, sport was already part of their own story.</p></div>
+   <article class="box sb l"><h3>Eddy</h3><p class="pun">On your marks. Get set. Eddy.</p><p>A track and field national champion, now on the starting line of a new story: WAI.</p></article>
+   <article class="box sb r"><h3>Amanda</h3><p class="pun">Grandfather. Father. Now daughter.</p><p>Three generations, one family, and sport on every shelf. In the early 1950s, their sports shops, K.&nbsp;Sunassee and Sons, were the first to sell adidas in Mauritius. Le Coq Sportif and other brands lined up beside it. Now it’s Amanda’s turn, and the next chapter is WAI.</p></article>
+   <article class="box sb l coach" id="coach">
+   <figure><img src="images/sergii.jpg" alt="Sergii Kostianyi, WAI coach" width="900" height="900" loading="lazy"></figure>
    <div>
-    <h3 class="h3b">Meet your coach: Sergii Kostianyi</h3>
-    <p>Sergii has trained and competed at a high level for years, and he brings all of it to every WAI session. Former semi-professional swimmer. Ironman finisher. He knows exactly what it takes to build strength, endurance and the discipline to keep going.</p>
-    <p>Trained in sports science at Humboldt University of Berlin, Germany, he builds every class on evidence, then tailors it to your level, your body and your goals.</p>
-    <ul class="facts" aria-label="Meet your coach">
+    <h3>Sergii Kostianyi, your coach</h3>
+    <p class="pun">Swim. Bike. Run. Leap.</p>
+    <p>Former semi-professional swimmer. Ironman finisher. Sergii has trained and competed at a high level for years, and he knows exactly what it takes to build strength, endurance and the discipline to keep going.</p>
+    <p>Then there’s the leap. After studying sports science at Humboldt University of Berlin, Germany, he took a leap of faith and brought his knowledge and skills to this small island. Here, he has built his family. Now he’s here to help you build your strength.</p>
+    <p>Every class starts with evidence. Then he shapes it around your level, your body and your goals.</p>
+    <ul class="facts" aria-label="Sergii in short">
      <li><span>Swimming</span><b>Semi-pro swimmer</b></li>
      <li><span>Endurance</span><b>Ironman finisher</b></li>
      <li><span>Study</span><b>Sports science, Humboldt University</b></li>
     </ul>
     <a class="btn o" href="https://wa.me/23059347110">Speak with the coach</a>
    </div>
+   </article>
   </div>
 
   <div class="com" id="community">
-   <h3 class="h3b">Building a community for healthspan and happiness</h3>
-   <p class="lead">Healthspan is the part of your life you spend in good health. We want yours to be long, and we don’t think you should build it alone.</p>
-   <div class="cards3">
-    <article class="box"><h3>Strong for longer</h3><p>Strength, stamina, mobility and balance are what let you carry the shopping, climb the hill and get up off the floor, at 30 and at 80. That is what we train.</p></article>
-    <article class="box"><h3>Happier together</h3><p>Harvard has followed the same people for more than 80 years. Its finding: those most satisfied with their relationships at 50 were the healthiest at 80. So we train in small groups, where people know your name.</p><p class="src"><a href="https://news.harvard.edu/gazette/story/2017/04/over-nearly-80-years-harvard-study-has-been-showing-how-to-live-a-healthy-and-happy-life/" target="_blank" rel="noopener">Read about the Harvard study</a></p></article>
-    <article class="box"><h3>Outside, in nature</h3><p>In a study of nearly 20,000 people in England, those who spent two hours a week or more in nature were more likely to report good health and wellbeing. At WAI, the gorges are right outside.</p><p class="src"><a href="https://www.sciencedaily.com/releases/2019/06/190613095227.htm" target="_blank" rel="noopener">Read about the nature study</a></p></article>
+   <div class="stg">
+    <div class="sb l"><h3 class="h3b">Building a community for healthspan and happiness</h3>
+     <p>Healthspan is the part of your life you spend in good health. We want yours to be long, and we don’t think you should build it alone.</p></div>
+    <article class="box sb r"><h3>Strong for longer</h3><p>Strength, stamina, mobility and balance are what let you carry the shopping, climb the hill and get up off the floor, at 30 and at 80. That is what we train.</p></article>
+    <article class="box sb l"><h3>Happier together</h3><p>Harvard has followed the same people for more than 80 years. Its finding: those most satisfied with their relationships at 50 were the healthiest at 80. So we train in small groups, where people know your name.</p><p class="src"><a href="https://news.harvard.edu/gazette/story/2017/04/over-nearly-80-years-harvard-study-has-been-showing-how-to-live-a-healthy-and-happy-life/" target="_blank" rel="noopener">Read about the Harvard study</a></p></article>
+    <article class="box sb r"><h3>Outside, in nature</h3><p>In a study of nearly 20,000 people in England, those who spent two hours a week or more in nature were more likely to report good health and wellbeing. At WAI, the gorges are right outside.</p><p class="src"><a href="https://www.sciencedaily.com/releases/2019/06/190613095227.htm" target="_blank" rel="noopener">Read about the nature study</a></p></article>
+    <div class="sb l you"><h3 class="h3b">You are part of this story</h3>
+     <p>Neighbour or visitor, first class or hundredth, 30 or 80: there is a place for you here. Bring your goals, your questions and your friends. This is part 1. Come and write the next one with us.</p>
+     <div class="btns"><a class="btn o" href="#timetable">Join a class</a></div></div>
    </div>
-   <p class="big" style="margin-top:32px;font-size:20px;max-width:62ch">Every age, every level, neighbours and visitors. This is part 1. Come and write the next one with us.</p>
   </div>
  </div>
  <p class="wrap nxt"><a href="#resources">Body trained. Now train your brain <span aria-hidden="true">&#8595;</span></a></p>
@@ -818,13 +744,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <ul class="res" id="resR" aria-labelledby="rh-r"></ul>
   <button type="button" id="more">Show everything</button>
   <p class="fine">These are independent sources; WAI is not affiliated with them. They offer general information and do not replace advice from your doctor or your coach.</p>
- </div>
-</section>
-
-<!-- TRACKERS -->
-<section id="trackers" class="zone trk" aria-labelledby="h-trk">
- <div class="wrap">
-  <h2 id="h-trk" style="font-size:clamp(26px,3.4vw,38px)">Which fitness tracker suits you?</h2>
+  <div class="trk"><details class="fold" id="trackers"><summary><span>Which fitness tracker suits you?<small>Five devices compared</small></span></summary>
   <p class="lead">Heart rate, sleep, recovery: what gets measured gets improved. There’s no single best device, only the one that fits your goal.</p>
   <p style="font-weight:600;margin:24px 0 8px">What matters most to you?</p>
   <div class="seg" role="group" aria-label="Your goal" id="goals">
@@ -846,20 +766,27 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </table>
   <div class="ttnote">
    <p>Independent suggestions: models and prices change often, so check the latest version before you buy. Not sure which one fits you? Ask your coach at your next session.</p>
-   <a class="btn g" href="#resources">See our resources</a>
+  </div>
+</details>
   </div>
  </div>
- <p class="wrap nxt"><a href="#booking">Ready? Book your class <span aria-hidden="true">&#8593;</span></a></p>
+ <p class="wrap nxt"><a href="#cafe">Body and brain done. Now chill <span aria-hidden="true">&#8595;</span></a></p>
 </section>
 
-<!-- REGISTER -->
-<section id="register" class="reg soft" aria-labelledby="h-reg">
- <!-- To restore the form: put the real SurveyMonkey address on the Register button. Add member testimonials here once there are real ones. -->
- <div class="wrap">
-  <h2 id="h-reg">Register in two minutes</h2>
-  <p class="lead">Tell us who you are, what you want and what hurts. Your coach will put you in the right class, at the right level.</p>
-  <div class="btns"><a class="btn o" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20register.%20My%20name%20is%3A%20%0AMy%20goal%3A%20%0AInjuries%20or%20health%20conditions%3A%20">Register on WhatsApp</a></div>
+<!-- CAFE Y -->
+<section id="cafe" class="sec soft" aria-labelledby="h-cafe">
+ <div class="wrap split cafe">
+  <figure><img src="images/cafe-y.jpg" alt="Artist’s impression of Cafe Y: a wooden hut with a thatched roof and off-white umbrellas, lounge chairs and bean bags on the lawn, with the mountain behind" width="1130" height="720" loading="lazy"><figcaption>Artist’s impression</figcaption></figure>
+  <div>
+   <span class="soon">Opening soon</span>
+   <h2 id="h-cafe">Cafe Y</h2>
+   <p class="pun">Train. Breathe. Sip. Stay a while.</p>
+   <p>The class ends. Time to unwind, refresh and read a book while you sip. Soon you’ll be able to wander across the lawn, find a spot under an umbrella or the thatched roof, and just chill, with the mountain for company.</p>
+   <ul class="sips" aria-label="Coming to Cafe Y"><li>Coffee</li><li>Smoothies</li><li>Wilma’s Ginger Shot</li><li>Healthy snacks</li></ul>
+   <p>Slow coffee or quick shot? You choose. Bring a friend, or make one here.</p>
+  </div>
  </div>
+ <p class="wrap nxt"><a href="#timetable">Ready? Book a class <span aria-hidden="true">&#8593;</span></a></p>
 </section>
 
 <!-- CONTACT -->
@@ -889,9 +816,9 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="cols">
    <p class="brand">Wellness Athletics Integrated</p>
    <div><h2>On this site</h2><ul>
-    <li><a href="#booking">Book a class</a></li><li><a href="#timetable">Timetable</a></li><li><a href="#classes">Classes</a></li><li><a href="#start">Getting started</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">One space, four zones</a></li><li><a href="#programmes">Science-based training</a></li><li><a href="#story">Our story</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#trackers">Fitness trackers</a></li><li><a href="#register">Register</a></li><li><a href="#contact">Contact</a></li>
+    <li><a href="#timetable">Timetable and booking</a></li><li><a href="#classes">Classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Science</a></li><li><a href="#story">Our story</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#cafe">Cafe Y</a></li><li><a href="#contact">Contact</a></li>
    </ul></div>
-   <div><h2>Classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
+   <div><h2>Classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coach-s-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
   </div>
   <div class="base"><span>© 2026 Wellness Athletics Integrated (WAI)</span><span>Photographs: WAI</span></div>
@@ -902,11 +829,6 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// menu
-const menu=$('#menu'),nav=$('#nav');
-menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Open menu')});
-nav.addEventListener('click',e=>{if(e.target.closest('a')){nav.classList.remove('open');menu.setAttribute('aria-expanded',false)}});
 
 // Mauritius time (UTC+4, no DST)
 const mu=()=>{const d=new Date(Date.now()+4*3600e3);return{day:d.getUTCDay(),h:d.getUTCHours(),m:d.getUTCMinutes(),s:d.getUTCSeconds(),date:d}};
@@ -924,16 +846,20 @@ const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['
 // CYCLE is the Monday on which Week 1 starts, e.g. Date.UTC(2027,0,4). null = date to be confirmed:
 // no dates are shown.
 const CYCLE=null;
-const OLDEND=Date.UTC(2027,0,3); // the earlier Wix classes run until the day before
 if(CYCLE)document.querySelectorAll('[data-start]').forEach(x=>x.textContent=x.dataset.start+' '+new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',',''));
-const TAP='Tap a class to read about it.';
-const link=(k,extra='')=>`<a class="k ${KIND[k][2]}" href="#class-${KIND[k][1]}">${esc(KIND[k][0])}${extra}</a><a class="bkl" href="${BK(k)}" aria-label="Book ${esc(KIND[k][0])}">Book</a>`;
-let mark=''; // class picked in the descriptions, highlighted in the timetable
-const TIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
+// WAI Platform, Monday to Friday. TIMES are the four rotating classes, DAILY is the same every weekday.
+// T = personal training, H = coach's choice, G = one hour on demand, for a group or personal training. T and G have a Wix page but are booked on WhatsApp.
+const TIMES=[['07:45','08:45'],['09:00','10:00'],['15:15','16:15'],['17:45','18:45']];
+const DAILY=[['06:00','06:30','T'],['06:45','07:30','H'],['10:15','11:15','G'],['11:30','12:30','G'],['12:45','13:45','G'],['14:00','15:00','G'],['16:30','17:30','G']];
+KIND.T=['Personal training','personal-training','pt','personal training'];
+KIND.H=['Coach’s choice (functional fitness and calisthenics)','coach-s-choice','cc'];
+KIND.G=['Curated on-demand group or personal training','curated-groups','od','a one-hour slot for a curated on-demand group or personal training'];
+// Anamore Studio keeps its own times.
+const STIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
 const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
 // Extra classes on top of the two-week plan, same every week.
-const EXTRA={1:[['16:45','17:45','D','D']]};
-// Anamore Studio: same slots, same classes every week. P = Pilates, - = no class yet.
+const EXTRA={1:[['16:30','17:30','D','D']]}; // takes the place of a DAILY slot with the same start
+// Anamore Studio: same classes every week, at STIMES. P = Pilates, - = no class yet.
 KIND.P=['Pilates','pilates','b'];
 const STUDIO={1:'-P--',2:'P-P-',3:'-P-P',4:'P---',5:'-P--',6:'----'};
 let space='platform';
@@ -946,67 +872,37 @@ const DAY=864e5,todayMs=Math.floor(now.date.getTime()/DAY)*DAY;
 // next date, today included, on which this weekday falls in Week 1 or Week 2
 const nextIn=(d,week)=>{let t=CYCLE+(d-1+(week-1)*7)*DAY;while(t<todayMs)t+=14*DAY;return t};
 const when=t=>t===todayMs?'Today':new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
-const drawStudio=()=>{
- const rows=TIMES.filter((t,i)=>STUDIO[sel][i]==='P'),n=rows.length;
- $('#dayinfo').textContent=DAYS[sel]+': '+(n?`${n} Pilates class${n>1?'es':''}, every week. ${TAP}`:'no studio class yet.');
- $('#sess').setAttribute('aria-label',DAYS[sel]+' classes, Anamore Studio');
- $('#sess').innerHTML=n?'<thead><tr><th scope="col">Time</th><th scope="col">Class</th></tr></thead><tbody>'+rows.map(t=>`<tr><th scope="row">${t[0]}<small>to ${t[1]}</small></th><td class="${mark==='P'?'hit':''}">${link('P','<small>With Mathilde</small>')}</td></tr>`).join('')+'</tbody>':'';
-};
-const drawTT=()=>{
- if(space==='studio')return drawStudio();
- const sat=sel===6,rows=sat?[['10:00','11:30','B','B']]:TIMES.map((t,i)=>[...t,WEEK1[sel][i],swap(WEEK1[sel][i])]).concat(EXTRA[sel]||[]).sort((a,b)=>a[0]<b[0]?-1:1);
- const d1=CYCLE&&nextIn(sel,1),d2=CYCLE&&nextIn(sel,2),nm=now.h*60+now.m;
- const next=rows.findIndex(r=>{const [h,m]=r[0].split(':').map(Number);return h*60+m>nm});
- const cell=(k,on)=>link(k)+(on?'<span class="pill">Next</span>':''),hit=k=>k===mark?' class="hit"':'';
- $('#dayinfo').textContent=DAYS[sel]+': '+(sat?'one 90-minute bootcamp, every week':rows.length+' classes. '+TAP);
- $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
- $('#sess').innerHTML=(sat?`<thead><tr><th scope="col">Time</th><th scope="col" colspan="2">Every week${CYCLE?`<small>Next: ${when(Math.min(d1,d2))}</small>`:''}</th></tr></thead>`
-  :`<thead><tr><th scope="col">Time</th><th scope="col">Week 1${CYCLE?`<small>${when(d1)}</small>`:''}</th><th scope="col">Week 2${CYCLE?`<small>${when(d2)}</small>`:''}</th></tr></thead>`)
-  +'<tbody>'+rows.map((r,i)=>`<tr><th scope="row">${r[0]}<small>to ${r[1]}</small></th>`+(sat?`<td colspan="2"${hit('B')}>${cell('B',i===next&&Math.min(d1,d2)===todayMs)}</td>`
-  :`<td${hit(r[2])}>${cell(r[2],i===next&&d1===todayMs)}</td><td${hit(r[3])}>${cell(r[3],i===next&&d2===todayMs)}</td>`)+'</tr>').join('')+'</tbody>';
-};
-const setSpace=v=>{space=v;
- document.querySelectorAll('[data-space]').forEach(x=>x.hidden=x.dataset.space!==v);
- $('#spaces').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===v));
- $('#prestart').hidden=v==='studio'||todayMs>=(CYCLE||OLDEND);$('#studioask').hidden=v!=='studio';drawTT()};
-$('#spaces').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';setSpace(b.dataset.s)}});
-document.querySelector('[data-studio]').addEventListener('click',()=>setSpace('studio'));
-const setDay=d=>{sel=d;days.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===d));drawTT()};
-days.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';setDay(+b.dataset.d)}});
-setSpace('platform');
-
-// whole week, both spaces: built from the same data as the day view
 const D3=d=>DAYS[d].slice(0,3),WDAYS=[1,2,3,4,5,6];
-const slotsOf=week=>WDAYS.flatMap(d=>d===6?[{d,t:['10:00','11:30'],k:'B'}]:[...TIMES.map((t,i)=>({d,t,k:week===2?swap(WEEK1[d][i]):WEEK1[d][i]})),...(EXTRA[d]||[]).map(x=>({d,t:[x[0],x[1]],k:x[week+1]}))]);
-const studioSlots=WDAYS.flatMap(d=>TIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'));
-const grid=(el,list,cap)=>{const times=[...new Map(list.map(x=>[x.t[0],x.t])).values()].sort((a,b)=>a[0]<b[0]?-1:1);
- el.setAttribute('aria-label',cap);
- el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t[0]}</th>`+WDAYS.map(d=>{const x=list.find(y=>y.d===d&&y.t[0]===t[0]);return '<td>'+(x?`<a class="${KIND[x.k][2]}" href="#class-${KIND[x.k][1]}">${esc(KIND[x.k][0])}</a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
-const drawWeek=w=>{grid($('#gp'),slotsOf(w),'WAI Platform, week '+w);$('#wksel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===w))};
-$('#wksel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawWeek(+b.dataset.w)});
-drawWeek(1);grid($('#gs'),studioSlots,'Anamore Studio, every week');
+const slotsOf=week=>WDAYS.flatMap(d=>d===6?[{d,t:['10:00','11:30'],k:'B'}]:[...TIMES.map((t,i)=>({d,t,k:week===2?swap(WEEK1[d][i]):WEEK1[d][i]})),...(EXTRA[d]||[]).map(x=>({d,t:[x[0],x[1]],k:x[week+1]})),...DAILY.filter(x=>!(EXTRA[d]||[]).some(y=>y[0]===x[0])).map(x=>({d,t:[x[0],x[1]],k:x[2]}))]);
+const mins=t=>t.map(x=>x.slice(0,2)*60+ +x.slice(3)).reduce((a,b)=>b-a);
+const LINK=k=>KIND[k][3]?WA+'?text='+encodeURIComponent('Hello WAI, I would like to book '+KIND[k][3]+'.'):BK(k);
+const studioSlots=WDAYS.flatMap(d=>STIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'));
+const SUBT={X:'Strength and performance',C:'Conditioning and fitness',D:'Mobility and movement',B:'90-minute group training',P:'With Mathilde',T:'One-to-one with Sergii',H:'Morning group class',G:'Different coaches. Coaches can also rent the space'};
+let mark='',week=CYCLE&&todayMs>=CYCLE?Math.floor((todayMs-CYCLE)/(7*DAY))%2+1:1; // mark = class picked in the descriptions
+const press=(id,key,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===String(v)));
+const drawTT=()=>{const all=space==='studio'?studioSlots:slotsOf(week),rows=[];
+ all.filter(x=>x.d===sel).sort((a,b)=>a.t[0]<b.t[0]?-1:1).forEach(x=>{const l=rows[rows.length-1];if(l&&x.k==='G'&&l.k==='G'){l.at.push(x.t[0]);l.t=[l.t[0],x.t[1]]}else rows.push({...x,at:[x.t[0]]})}); // back-to-back group slots share one row
+ press('#spaces','s',space);press('#wksel','w',week);press('#days','d',sel);$('#wksel').hidden=space==='studio';
+ $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
+ $('#sess').innerHTML=rows.map(x=>{const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k" href="#class-${g}"><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${mins(x.t)} min. ${SUBT[x.k]}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">No studio class on ${DAYS[sel]} yet.</li>`;
+ const date=CYCLE?'Next: '+when(space==='studio'?Math.min(nextIn(sel,1),nextIn(sel,2)):nextIn(sel,week))+'. ':'Start date to be confirmed. ';
+ $('#ttnote').textContent=date+(space==='studio'?'Pilates runs at the same times every week. Yoga, stretching and meditation are coming soon.':'X WAI Z and WAI Cyclone swap times every week, so you can try both. “Call to book” opens WhatsApp.');
+ const times=[...new Set(all.map(x=>x.t[0]))].sort(),el=$('#gp');
+ el.setAttribute('aria-label',space==='studio'?'Anamore Studio, every week':'WAI Platform, week '+week);
+ el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+WDAYS.map(d=>{const x=all.find(y=>y.d===d&&y.t[0]===t);return '<td>'+(x?`<a class="${KIND[x.k][2]}" href="#class-${KIND[x.k][1]}">${esc(KIND[x.k][0])}<small>${mins(x.t)} min${x.k==='G'?'. Different coaches. Also for rental':''}</small></a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
+$('#spaces').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';space=b.dataset.s;drawTT()}});
+$('#wksel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){week=+b.dataset.w;drawTT()}});
+days.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';sel=+b.dataset.d;drawTT()}});
+document.querySelector('[data-studio]').addEventListener('click',()=>{space='studio';drawTT()});
+drawTT();
 
 // class descriptions: the days come from the timetable, and a tap goes back to it
 document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
- const chips=list=>'<div>'+WDAYS.map(d=>{const t=list.filter(x=>x.k===k&&x.d===d).map(x=>x.t[0]).sort();return t.length?`<button type="button" data-d="${d}"><b>${D3(d)}</b> ${t.join(', ')}</button>`:''}).join('')+'</div>';
- const w1=chips(k==='P'?studioSlots:slotsOf(1)),w2=k==='P'?w1:chips(slotsOf(2));
- el.innerHTML=w1===w2?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2;
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;setSpace(k==='P'?'studio':'platform');setDay(sel);
-  $('#spaces').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
-
-// booking card
-const KB=['X','C','D','B','P','T'],nameOf=k=>k==='T'?'Personal training':KIND[k][0];
-const drawBook=k=>{
- $('#bc').innerHTML=KB.map(x=>`<button type="button" aria-pressed="${x===k}" data-v="${x}">${esc(nameOf(x))}</button>`).join('');
- const line=list=>WDAYS.map(d=>{const t=list.filter(x=>x.k===k&&x.d===d).map(x=>x.t[0]).sort();return t.length?`<span><b>${D3(d)}</b> ${t.join(', ')}</span>`:''}).join('');
- const w1=line(k==='P'?studioSlots:slotsOf(1)),w2=k==='P'?w1:line(slotsOf(2));
- $('#bw').innerHTML=k==='T'?'<p>Monday to Friday</p><div><span>06:00</span><span>09:45</span><span>11:30</span></div>':w1===w2?'<p>Every week</p><div>'+w1+'</div>':'<p>Week 1</p><div>'+w1+'</div><p>Week 2</p><div>'+w2+'</div>';
- const about={T:'With Sergii. Ask the coach for the price',P:'Rs 500, with Mathilde in Anamore Studio',B:'Rs 850, 90 minutes with Sergii on the WAI Platform'}[k]||'Rs 700 or a class pack, with Sergii on the WAI Platform';
- $('#bs').innerHTML=`<strong>${esc(nameOf(k))}</strong><span>${about}.${CYCLE?'':' Start date to be confirmed.'}</span>`;
- $('#bgo').textContent=k==='T'?'Ask the coach on WhatsApp':'Book '+nameOf(k);
- $('#bgo').href=k==='T'?WA+'?text='+encodeURIComponent('Hello WAI, I would like to ask about personal training.'):BK(k)};
-$('#bc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;drawBook(v);$('#bc').querySelector(`[data-v="${v}"]`).focus({preventScroll:true})});
-drawBook('X');
+ const chips=(list,w)=>'<div>'+WDAYS.map(d=>{const t=list.filter(x=>(x.k===k||k==='T'&&x.k==='G')&&x.d===d).map(x=>x.t[0]).sort();return t.length?`<button type="button" data-w="${w}" data-d="${d}"><b>${D3(d)}</b> ${t.join(', ')}</button>`:''}).join('')+'</div>';
+ const w1=chips(k==='P'?studioSlots:slotsOf(1),1),w2=k==='P'?w1:chips(slotsOf(2),2);
+ el.innerHTML=w1===w2.replaceAll('data-w="2"','data-w="1"')?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2;
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;week=+b.dataset.w;space=k==='P'?'studio':'platform';drawTT();
+  $('.ctl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
 
 // kettlebell moves
 const MV=[
@@ -1026,10 +922,13 @@ mvl.addEventListener('click',e=>{const i=mvb.indexOf(e.target.closest('button'))
 mvl.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const i=(mvb.indexOf(document.activeElement)+d+MV.length)%MV.length;setMove(i);mvb[i].focus()});
 setMove(0);
 
-// menu: mark the section on screen
-if('IntersectionObserver' in window){const nl=[...document.querySelectorAll('.nav nav a')];
- const io=new IntersectionObserver(es=>es.forEach(en=>{const a=nl.find(x=>x.hash==='#'+en.target.id);if(a)en.isIntersecting?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}),{rootMargin:'-45% 0px -54% 0px'});
- nl.forEach(a=>{const t=document.querySelector(a.hash);if(t)io.observe(t)})}
+// tabs: mark the section on screen and keep its tab in view
+{const ul=$('.tabs ul'),nl=[...ul.querySelectorAll('a')],se=nl.map(a=>$(a.hash));let cur=-1,tick=0;
+ const mark=()=>{tick=0;const y=innerHeight*.4;let k=-1;se.forEach((t,i)=>{if(t.getBoundingClientRect().top<=y)k=i});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=se.length-1;
+  if(k===cur)return;cur=k;nl.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  const a=nl[Math.max(k,0)];ul.scrollTo({left:k<0?0:a.offsetLeft-(ul.clientWidth-a.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ const q=()=>{if(!tick)tick=requestAnimationFrame(mark)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);mark()}
 
 // pack planner
 let pack=20;const rng=$('#perwk');
@@ -1070,7 +969,7 @@ const drawRes=()=>{
  const list=RES.filter(r=>cat==='All'||r[3]===cat);
  const card=r=>`<li><h3>${esc(r[0])}</h3><div class="by">${esc(r[1])}</div><p>${esc(r[2])}</p><div class="f"><span>${esc(r[3])}</span><a href="${esc(r[4])}" target="_blank" rel="noopener">${r[5]?'Listen':'Read'}<span class="skip">: ${esc(r[0])} (opens in a new tab)</span></a></div></li>`;
  const some=cat==='All'&&!all;more.hidden=!some;
- [['L',list.filter(r=>r[5])],['R',list.filter(r=>!r[5])]].forEach(([k,l])=>{$('#res'+k).innerHTML=(some?l.slice(0,4):l).map(card).join('');$('#res'+k).hidden=$('#rh-'+k.toLowerCase()).hidden=!l.length});
+ [['L',list.filter(r=>r[5])],['R',list.filter(r=>!r[5])]].forEach(([k,l])=>{$('#res'+k).innerHTML=(some?l.slice(0,2):l).map(card).join('');$('#res'+k).hidden=$('#rh-'+k.toLowerCase()).hidden=!l.length});
 };
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$('#flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRes()});
 more.addEventListener('click',()=>{all=true;drawRes()});
@@ -1083,25 +982,31 @@ $('#goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  rows.forEach((r,i)=>r.classList.toggle('hi',on&&i===+b.dataset.r))});
 
 
-// zone pictures: the arrows move one picture along and switch off at each end
-const zones=$('#zones'),zstep=d=>zones.scrollBy({left:d*(zones.children[1].offsetLeft-zones.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-const zends=()=>{$('#zprev').disabled=zones.scrollLeft<4;$('#znext').disabled=zones.scrollLeft+zones.clientWidth>zones.scrollWidth-4};
-$('#zprev').addEventListener('click',()=>zstep(-1));$('#znext').addEventListener('click',()=>zstep(1));
-zones.addEventListener('scroll',zends);addEventListener('resize',zends);zends();
+// links into folded parts open them first, and bring the right card into view in the swipe rows
+const reveal=hash=>{const t=hash.length>1&&document.getElementById(hash.slice(1));if(!t)return;
+ const cd=t.closest('.cl,.zc');if(cd)cd.parentElement.scrollLeft=cd.offsetLeft-cd.parentElement.children[0].offsetLeft;
+ for(let d=t.closest('details');d;d=d.parentElement.closest('details'))d.open=true;return t};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a)reveal(a.hash)});
+addEventListener('hashchange',()=>{const t=reveal(location.hash);if(t)t.scrollIntoView()});
+if(location.hash)requestAnimationFrame(()=>{const t=reveal(location.hash);if(t)t.scrollIntoView()});
+
+// zone pictures and classes: the arrows move one card along and switch off at each end
+[['#zones','#zprev','#znext'],['#waicls','#waiprev','#wainext'],['#anacls','#anaprev','#ananext']].forEach(([r,a,z])=>{const el=$(r),go=d=>el.scrollBy({left:d*(el.children[1].offsetLeft-el.children[0].offsetLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const ends=()=>{$(a).disabled=el.scrollLeft<8;$(z).disabled=el.scrollLeft+el.clientWidth>el.scrollWidth-8};
+ $(a).addEventListener('click',()=>go(-1));$(z).addEventListener('click',()=>go(1));el.addEventListener('scroll',ends);addEventListener('resize',ends);ends()});
 
 // training types + kettlebell rack
 const TR=[
- {kg:4,t:'Silver Gen',tg:'Mobility and strength for seniors',o:'Strong at every age. Flowing mobility and strength work to fight sarcopenia (age-related muscle loss) and extend your healthspan: stay active, independent and strong for longer.',c:'Balance drills, mobility flows and light bells, progressed at your own pace so each week feels a little easier.'},
- {kg:8,t:'Bone health for women',tg:"Women's Strength & Bone Health",img:'images/kettlebells-bands.jpg',o:'Strong bones are built, not born. Targeted resistance work for women: bone density, posture and confidence at every stage of life.',c:'Squats, carries and presses, coached so women of every age lift with confidence.'},
- {kg:12,t:'Isometric training',tg:'Static holds, low impact',o:'Don’t move. Get stronger. Static holds that build strength, stability and joint resilience with low impact: perfect alongside other training or on your way back from a break.',c:'Planks, wall sits and holds on the bars and the ceiling rig: time under tension without heavy loading.'},
- {kg:16,t:'Kettlebells',tg:'Strength training',img:'images/kettlebells.jpg',o:'One bell. Total-body power. Progressions from your first swing to seasoned athlete.',c:'Rooted in the method of Pavel Tsatsouline, the coach who brought the Russian kettlebell to the West. Swings, get-ups, cleans and presses: one tool that builds power, grip, posture and stamina.'},
- {kg:20,t:'Strength training',tg:'Functional strength',o:'Strength you can use, in life and in sport. Kettlebells and progressive resistance, from first-timer to experienced athlete.',c:'Each block builds on the last, combining kettlebells, bodyweight and the ceiling rig, so you can see your progress week to week.'},
- {kg:24,t:'Competition preparation',tg:'One-to-one or small group',o:'Race day is coming. Be ready. One-to-one or small-group programmes, built around your event and your goals.',c:'Inspired by the mental toughness of endurance athletes such as David Goggins: strength, conditioning and recovery planned backwards from race day.'},
- {kg:32,t:'Smart lifting',tg:'Heavy lifts, precise technique',o:'Ready for hard-core lifting? Heavy weight, precise technique, intelligent programming. Maximum strength and power, joints protected.',c:'Small groups, careful warm-ups and loads planned in cycles, so technique stays sharp as the weight goes up.'}
+ {kg:4,t:'Silver Gen',tg:'Mobility and strength for seniors',img:'images/kettlebells-4kg.jpg',o:'Strong at every age. Flowing mobility and strength work to fight sarcopenia (age-related muscle loss) and extend your healthspan: stay active, independent and strong for longer.',c:'Balance drills, mobility flows and light bells, progressed at your own pace so each week feels a little easier.'},
+ {kg:8,t:'Bone health for women',tg:"Women's Strength & Bone Health",img:'images/kettlebells-8kg.jpg',o:'Strong bones are built, not born. Targeted resistance work for women: bone density, posture and confidence at every stage of life.',c:'Squats, carries and presses, coached so women of every age lift with confidence.'},
+ {kg:12,t:'Isometric training',tg:'Static holds, low impact',img:'images/kettlebells-12kg.jpg',o:'Don’t move. Get stronger. Static holds that build strength, stability and joint resilience with low impact: perfect alongside other training or on your way back from a break.',c:'Planks, wall sits and holds on the bars and the ceiling rig: time under tension without heavy loading.'},
+ {kg:16,t:'Kettlebells',tg:'Strength training',img:'images/kettlebells-16kg.jpg',o:'One bell. Total-body power. Progressions from your first swing to seasoned athlete.',c:'Rooted in the method of Pavel Tsatsouline, the coach who brought the Russian kettlebell to the West. Swings, get-ups, cleans and presses: one tool that builds power, grip, posture and stamina.'},
+ {kg:20,t:'Strength training',tg:'Functional strength',img:'images/kettlebells-20kg.jpg',o:'Strength you can use, in life and in sport. Kettlebells and progressive resistance, from first-timer to experienced athlete.',c:'Each block builds on the last, combining kettlebells, bodyweight and the ceiling rig, so you can see your progress week to week.'},
+ {kg:24,t:'Competition preparation',tg:'One-to-one or small group',img:'images/kettlebells-24kg.jpg',o:'Race day is coming. Be ready. One-to-one or small-group programmes, built around your event and your goals.',c:'Inspired by the mental toughness of endurance athletes such as David Goggins: strength, conditioning and recovery planned backwards from race day.'},
+ {kg:32,t:'Smart lifting',tg:'Heavy lifts, precise technique',img:'images/kettlebells-32kg.jpg',o:'Ready for hard-core lifting? Heavy weight, precise technique, intelligent programming. Maximum strength and power, joints protected.',c:'Small groups, careful warm-ups and loads planned in cycles, so technique stays sharp as the weight goes up.'}
 ];
-const bellSVG=(r,fill)=>`<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M30 52 C24 14 96 14 90 52" fill="none" stroke="${fill}" stroke-width="13" stroke-linecap="round"/><ellipse cx="60" cy="84" rx="${r}" ry="${r*.92}" fill="${fill}"/></svg>`;
 const rail=$('#rail'),dots=$('#dots');
-rail.innerHTML=TR.map((x,i)=>`<article id="tr-${i}" aria-label="${i+1} of ${TR.length}: ${esc(x.t)}"><div class="ph">${x.img?`<img src="${x.img}" alt="${esc(x.t)} at WAI" loading="lazy">`:`<span class="big">${String(i+1).padStart(2,'0')}</span>${bellSVG(30+i*1.6,'#048793')}`}<span class="kg">${x.kg} kg</span></div><div class="bx"><h3>${esc(x.t)}</h3><p class="tg">${esc(x.tg)}</p><p class="og">${esc(x.o)}</p><p class="cp"><b>In practice: </b>${esc(x.c)}</p></div></article>`).join('');
+rail.innerHTML=TR.map((x,i)=>`<article id="tr-${i}" aria-label="${i+1} of ${TR.length}: ${esc(x.t)}"><div class="ph"><img src="${x.img}" alt="Two ${x.kg} kg kettlebells" loading="lazy"><span class="kg">${x.kg} kg</span></div><div class="bx"><h3>${esc(x.t)}</h3><p class="tg">${esc(x.tg)}</p><p class="og">${esc(x.o)}</p><p class="cp"><b>In practice: </b>${esc(x.c)}</p></div></article>`).join('');
 dots.innerHTML=TR.map((x,i)=>`<button type="button" aria-label="Show ${esc(x.t)}"></button>`).join('');
 const cards=[...rail.children],dbtn=[...dots.children];
 // rack drawing
