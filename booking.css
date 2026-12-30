@@ -34,6 +34,7 @@
 .bk-err:empty{display:none}
 .bk-trap{position:absolute;left:-9999px}
 .bk .btn{font-family:inherit;font-size:16px;cursor:pointer}
+.bk button.btn.g{background:transparent}
 .bk .btn:disabled{opacity:.6;cursor:default}
 .bk-link{font:inherit;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bk-foot{margin-top:22px!important;padding-top:16px;border-top:1px solid var(--line)}
