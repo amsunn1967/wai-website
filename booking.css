@@ -32,6 +32,7 @@
 .bk [aria-invalid=true]{border:2px solid light-dark(#b3261e,#ff9d94)}
 .bk-err{color:light-dark(#b3261e,#ff9d94);font-size:15px;margin:6px 0 0!important}
 .bk-err:empty{display:none}
+.bk .bk-hint{margin:6px 0 0}
 .bk-trap{position:absolute;left:-9999px}
 .bk .btn{font-family:inherit;font-size:16px;cursor:pointer}
 .bk button.btn.g{background:transparent}

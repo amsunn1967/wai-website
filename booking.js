@@ -89,12 +89,12 @@ const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s
 
 function showForm() {
   const max = Math.min(chosen.perBooking, chosen.left);
-  const field = (id, label, type, auto) => `<div><label for="bk-${id}">${label}</label><input id="bk-${id}" name="${id}" type="${type}" autocomplete="${auto}" value="${esc(details[id])}" aria-describedby="bk-${id}-err" required><p class="bk-err" id="bk-${id}-err"></p></div>`;
+  const field = (id, label, type, auto, hint = '') => `<div><label for="bk-${id}">${label}</label><input id="bk-${id}" name="${id}" type="${type}" autocomplete="${auto}" value="${esc(details[id])}" aria-describedby="bk-${id}-hint bk-${id}-err" required>${hint && `<p class="bk-soft bk-hint" id="bk-${id}-hint">${hint}</p>`}<p class="bk-err" id="bk-${id}-err"></p></div>`;
   screen('Your details',
     `${pick(chosen)}<br>${price(chosen)}${chosen.price ? ' per person, pay at the studio' : ''}. ${placesText(chosen.left)}.</div>
     <form novalidate>
      ${field('name', 'Full name', 'text', 'name')}
-     ${field('email', 'Email', 'email', 'email')}
+     ${field('email', 'Email', 'email', 'email', 'Check the spelling, so our emails reach you.')}
      ${field('phone', 'Phone or WhatsApp', 'tel', 'tel')}
      ${max > 1
        ? `<div><label for="bk-places">Number of people</label><select id="bk-places" name="places">${Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join('')}</select></div>`
