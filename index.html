@@ -732,6 +732,8 @@ const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['
 const CYCLE=Date.UTC(2027,0,4);
 const TIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
 const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
+// Extra classes on top of the two-week plan, same every week.
+const EXTRA={1:[['16:45','17:45','D','D']]};
 // Anamore Studio: same slots, same classes every week. P = Pilates, - = no class yet.
 KIND.P=['Pilates','pilates','b'];
 const STUDIO={1:'-P--',2:'P-P-',3:'-P-P',4:'P---',5:'-P--',6:'----'};
@@ -753,11 +755,11 @@ const drawStudio=()=>{
 };
 const drawTT=()=>{
  if(space==='studio')return drawStudio();
- const sat=sel===6,rows=sat?[['10:00','11:30','B','B']]:TIMES.map((t,i)=>[...t,WEEK1[sel][i],swap(WEEK1[sel][i])]);
+ const sat=sel===6,rows=sat?[['10:00','11:30','B','B']]:TIMES.map((t,i)=>[...t,WEEK1[sel][i],swap(WEEK1[sel][i])]).concat(EXTRA[sel]||[]).sort((a,b)=>a[0]<b[0]?-1:1);
  const d1=nextIn(sel,1),d2=nextIn(sel,2),nm=now.h*60+now.m;
  const next=rows.findIndex(r=>{const [h,m]=r[0].split(':').map(Number);return h*60+m>nm});
  const cell=(k,on)=>{const [n,,c]=KIND[k],u=BK(k);return `${u?`<a class="k ${c}" href="${u}">${esc(n)}</a>`:`<span class="k ${c}">${esc(n)}</span>`}${on?'<span class="pill">Next</span>':''}`};
- $('#dayinfo').textContent=DAYS[sel]+': '+(sat?'one 90-minute bootcamp, every week':'4 classes. Tap a class to book.');
+ $('#dayinfo').textContent=DAYS[sel]+': '+(sat?'one 90-minute bootcamp, every week':rows.length+' classes. Tap a class to book.');
  $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
  $('#sess').innerHTML=(sat?`<thead><tr><th scope="col">Time</th><th scope="col" colspan="2">Every week<small>Next: ${when(Math.min(d1,d2))}</small></th></tr></thead>`
   :`<thead><tr><th scope="col">Time</th><th scope="col">Week 1<small>${when(d1)}</small></th><th scope="col">Week 2<small>${when(d2)}</small></th></tr></thead>`)
