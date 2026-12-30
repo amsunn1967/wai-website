@@ -85,6 +85,7 @@ header{position:sticky;top:0;z-index:50;background:light-dark(rgba(248,249,250,.
 .slot a.k small{display:table;text-decoration:none;font-size:14px;font-weight:500;color:var(--soft)}
 .slot .btn{min-height:48px;padding:0 26px}
 .slot .hit{background:color-mix(in srgb,var(--c) 10%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--c) 10%,transparent),10px 0 0 color-mix(in srgb,var(--c) 10%,transparent)}
+.cs{color:var(--soft);font-weight:600}.slot .cs{font-size:17px}.seg[hidden]{display:none}.gr .cs{font-size:14px}
 .slot .none{display:block;color:var(--soft)}
 @media(max-width:600px){.slot li{grid-template-columns:4.1em minmax(0,1fr) auto;gap:6px 12px}.slot .btn{padding:0 18px}.slot time{font-size:20px}.slot time small{font-size:13px}.slot a.k{font-size:17px}.card{padding:22px 18px}}
 
@@ -579,7 +580,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="bx"><span class="n">Zone 2</span><h3 id="h-anamore">Anamore Studio</h3>
      <p class="ld">Slow down to go deeper. A calm, multipurpose studio for meditation, yoga, Pilates and dance.</p>
      <p>And why not a discussion group, a book reading or a small curated exhibition? There’s room for ideas here too.</p>
-     <p>Pilates <span data-start="starts">starts Monday 4 January 2027</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
+     <p><span data-once>Our Pilates class is on Tuesday 2 February 2027 at 09:00.</span> Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
      <p>Are you a professional? Rent the studio for your own classes, workshops or retreats. <a href="https://wa.me/23059347110">Message us for dates and rates</a>.</p>
      <div class="btns"><a class="btn o" href="#ana-classes">See the studio classes</a></div></div></article>
    <article class="zc" id="monkey-bars" aria-labelledby="h-monkey"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass">
@@ -848,7 +849,6 @@ const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['
 // no dates are shown.
 const CYCLE=Date.UTC(2027,0,4);
 const FROM=CYCLE&&new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',','');
-document.querySelectorAll('[data-start]').forEach(x=>x.textContent=CYCLE?x.dataset.start+' '+FROM:'start date to be confirmed');
 // WAI Platform, Monday to Friday. TIMES are the four rotating classes, DAILY is the same every weekday.
 // T = personal training, H = coach's choice, G = one hour on demand, for a group or personal training. T and G have a Wix page but are booked on WhatsApp.
 const TIMES=[['07:45','08:45'],['09:00','10:00'],['15:15','16:15'],['17:45','18:45']];
@@ -861,9 +861,11 @@ const STIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19
 const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
 // Extra classes on top of the two-week plan, same every week.
 const EXTRA={1:[['16:30','17:30','D','D']]}; // takes the place of a DAILY slot with the same start
-// Anamore Studio: same classes every week, at STIMES. P = Pilates, - = no class yet.
+// Anamore Studio, at STIMES. P = Pilates every week, S = "Coming soon", - = nothing shown.
 KIND.P=['Pilates','pilates','b'];
-const STUDIO={1:'-P--',2:'P-P-',3:'-P-P',4:'P---',5:'-P--',6:'----'};
+const STUDIO={1:'SSSS',2:'SSSS',3:'SSSS',4:'SSSS',5:'SSSS',6:'----'};
+// Single studio classes on one date. Until the date has passed, each takes the place of any slot it overlaps on that weekday.
+const ONCE=[{date:Date.UTC(2027,1,2),t:['09:00','10:00'],k:'P'}];
 let space='platform';
 const swap=k=>({X:'C',C:'X'})[k]||k;
 const now=mu();const today=now.day;
@@ -878,7 +880,13 @@ const D3=d=>DAYS[d].slice(0,3),WDAYS=[1,2,3,4,5,6];
 const slotsOf=week=>WDAYS.flatMap(d=>d===6?[{d,t:['10:00','11:30'],k:'B'}]:[...TIMES.map((t,i)=>({d,t,k:week===2?swap(WEEK1[d][i]):WEEK1[d][i]})),...(EXTRA[d]||[]).map(x=>({d,t:[x[0],x[1]],k:x[week+1]})),...DAILY.filter(x=>!(EXTRA[d]||[]).some(y=>y[0]===x[0])).map(x=>({d,t:[x[0],x[1]],k:x[2]}))]);
 const mins=t=>t.map(x=>x.slice(0,2)*60+ +x.slice(3)).reduce((a,b)=>b-a);
 const LINK=k=>KIND[k][3]?WA+'?text='+encodeURIComponent('Hello WAI, I would like to book '+KIND[k][3]+'.'):BK(k);
-const studioSlots=WDAYS.flatMap(d=>STIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'));
+const studioSlots=WDAYS.flatMap(d=>{const one=ONCE.filter(x=>x.date>=todayMs&&new Date(x.date).getUTCDay()===d).map(x=>({d,...x}));
+ return [...one,...STIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'&&!one.some(o=>o.t[0]<x.t[1]&&x.t[0]<o.t[1]))]});
+const STUDIO_P=Object.values(STUDIO).some(x=>x.includes('P')); // true once Pilates is weekly again
+const longDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',','');
+const dayMonth=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
+const nextOnce=ONCE.filter(x=>x.date>=todayMs).sort((a,b)=>a.date-b.date)[0];
+document.querySelectorAll('[data-once]').forEach(x=>x.textContent=nextOnce?'Our Pilates class is on '+longDate(nextOnce.date)+' at '+nextOnce.t[0]+'.':'Pilates dates are coming soon.');
 const SUBT={X:'Strength and performance',C:'Conditioning and fitness',D:'Mobility and movement',B:'90-minute group training',P:'With Mathilde',T:'One-to-one with Sergii',H:'Morning group class',G:'Different coaches. Coaches can also rent the space'};
 let mark='',week=CYCLE&&todayMs>=CYCLE?Math.floor((todayMs-CYCLE)/(7*DAY))%2+1:1; // mark = class picked in the descriptions
 const press=(id,key,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===String(v)));
@@ -886,12 +894,12 @@ const drawTT=()=>{const all=space==='studio'?studioSlots:slotsOf(week),rows=[];
  all.filter(x=>x.d===sel).sort((a,b)=>a.t[0]<b.t[0]?-1:1).forEach(x=>{const l=rows[rows.length-1];if(l&&x.k==='G'&&l.k==='G'){l.at.push(x.t[0]);l.t=[l.t[0],x.t[1]]}else rows.push({...x,at:[x.t[0]]})}); // back-to-back group slots share one row
  press('#spaces','s',space);press('#wksel','w',week);press('#days','d',sel);$('#wksel').hidden=space==='studio';
  $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
- $('#sess').innerHTML=rows.map(x=>{const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k" href="#class-${g}"><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${mins(x.t)} min. ${SUBT[x.k]}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">No studio class on ${DAYS[sel]} yet.</li>`;
- const date=CYCLE?(todayMs<CYCLE?'Classes start '+FROM+'. ':'')+'Next: '+when(space==='studio'?Math.min(nextIn(sel,1),nextIn(sel,2)):nextIn(sel,week))+'. ':'Start date to be confirmed. ';
- $('#ttnote').textContent=date+(space==='studio'?'Pilates runs at the same times every week. Yoga, stretching and meditation are coming soon.':'X WAI Z and WAI Cyclone swap times every week, so you can try both. “Call to book” opens WhatsApp.');
+ $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k" href="#class-${g}"><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]} are coming soon.</li>`;
+ const date=CYCLE?(todayMs<CYCLE?'Classes start '+FROM+'. ':'')+'Next: '+when(nextIn(sel,week))+'. ':'Start date to be confirmed. ';
+ $('#ttnote').textContent=space==='studio'?(nextOnce?'Pilates: '+longDate(nextOnce.date)+' at '+nextOnce.t[0]+'. ':'')+'More studio classes are coming soon.':date+('X WAI Z and WAI Cyclone swap times every week, so you can try both. “Call to book” opens WhatsApp.');
  const times=[...new Set(all.map(x=>x.t[0]))].sort(),el=$('#gp');
- el.setAttribute('aria-label',space==='studio'?'Anamore Studio, every week':'WAI Platform, week '+week);
- el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+WDAYS.map(d=>{const x=all.find(y=>y.d===d&&y.t[0]===t);return '<td>'+(x?`<a class="${KIND[x.k][2]}" href="#class-${KIND[x.k][1]}">${esc(KIND[x.k][0])}<small>${mins(x.t)} min${x.k==='G'?'. Different coaches. Also for rental':''}</small></a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
+ el.setAttribute('aria-label',space==='studio'?'Anamore Studio':'WAI Platform, week '+week);
+ el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+WDAYS.map(d=>{const x=all.find(y=>y.d===d&&y.t[0]===t);return '<td>'+(x?x.k==='S'?'<span class="cs">Coming soon</span>':`<a class="${KIND[x.k][2]}" href="#class-${KIND[x.k][1]}">${esc(KIND[x.k][0])}<small>${x.date?dayMonth(x.date)+' only. ':''}${mins(x.t)} min${x.k==='G'?'. Different coaches. Also for rental':''}</small></a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
 $('#spaces').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';space=b.dataset.s;drawTT()}});
 $('#wksel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){week=+b.dataset.w;drawTT()}});
 days.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';sel=+b.dataset.d;drawTT()}});
@@ -900,9 +908,10 @@ drawTT();
 
 // class descriptions: the days come from the timetable, and a tap goes back to it
 document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
+ if(k==='P'&&!STUDIO_P){el.innerHTML=nextOnce?`<p>One class</p><div><button type="button" data-w="1" data-d="${new Date(nextOnce.date).getUTCDay()}"><b>${when(nextOnce.date)}</b> ${nextOnce.t[0]}</button></div>`:'<p>Dates coming soon</p>'}else{
  const chips=(list,w)=>'<div>'+WDAYS.map(d=>{const t=list.filter(x=>(x.k===k||k==='T'&&x.k==='G')&&x.d===d).map(x=>x.t[0]).sort();return t.length?`<button type="button" data-w="${w}" data-d="${d}"><b>${D3(d)}</b> ${t.join(', ')}</button>`:''}).join('')+'</div>';
  const w1=chips(k==='P'?studioSlots:slotsOf(1),1),w2=k==='P'?w1:chips(slotsOf(2),2);
- el.innerHTML=w1===w2.replaceAll('data-w="2"','data-w="1"')?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2;
+ el.innerHTML=w1===w2.replaceAll('data-w="2"','data-w="1"')?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;week=+b.dataset.w;space=k==='P'?'studio':'platform';drawTT();
   $('.ctl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
 
