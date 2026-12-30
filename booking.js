@@ -1,7 +1,8 @@
 // Booking window: pick a day, pick a class, leave your details. Opens from every
 // "Book" button and every class in the timetable. Live classes and places come from
-// /api/slots (Wix Bookings). If that isn't available, the buttons stay normal links
-// to the Wix booking pages, so customers can always book.
+// /api/slots (Wix Bookings). If that isn't available, or a class has no dates, its
+// buttons stay normal links to the Wix booking pages. If Wix refuses a booking, the
+// customer gets a link to the Wix page of that class.
 {
 const WIX = 'https://amsunn.wixsite.com/my-site-1';
 const WHATSAPP = 'https://wa.me/23059347110';
@@ -152,6 +153,10 @@ async function send(form) {
   button.textContent = 'Confirm booking';
   if (answer.fields) return markErrors(form, answer.fields);
   if (status === 429) { problem.textContent = 'Too many tries. Wait a minute, then try again.'; return; }
+  if (answer.error === 'refused') {
+    problem.innerHTML = `Nothing was booked. <a href="${WIX}/${slot.slug ? 'service-page/' + encodeURIComponent(slot.slug) : 'book-online'}" data-direct>Book this class on our Wix page</a> or <a href="${WHATSAPP}">message us on WhatsApp</a>.`;
+    return;
+  }
   problem.innerHTML = `We couldn’t confirm this booking. Before you try again, check your email or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
 }
 
@@ -182,15 +187,22 @@ async function open(classSlug = '') {
 }
 
 // Keep the buttons as plain links unless live places are available.
-const ready = load().then(() => { if (location.hash === '#book') open(); }, () => {});
+const fromHash = () => {
+  if (location.hash !== '#book' || box.open) return;
+  if (slots?.length) open();
+  else location.replace('#timetable'); // no window to show: go to the class picker and timetable
+};
+const ready = load().catch(() => {}).then(fromHash);
 
 document.addEventListener('click', e => {
   const link = e.target.closest?.('a');
   if (!slots || !link || !link.href.startsWith(WIX) || 'direct' in link.dataset || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const wanted = link.href.match(/\/(?:service-page|booking-calendar)\/([^/?#]+)/)?.[1];
+  if (!slots.some(s => !wanted || s.slug === wanted)) return;
   e.preventDefault();
-  open(link.href.match(/\/(?:service-page|booking-calendar)\/([^/?#]+)/)?.[1]);
+  open(wanted);
 });
-addEventListener('hashchange', () => ready.then(() => { if (slots && location.hash === '#book' && !box.open) open(); }));
+addEventListener('hashchange', () => ready.then(fromHash));
 
 box.addEventListener('click', e => {
   if (e.target === box || e.target.closest('[data-close]')) return box.close();

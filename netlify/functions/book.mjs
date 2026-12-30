@@ -23,6 +23,7 @@ export default async req => {
   if (!Number.isInteger(places) || places < 1) fields.push('places');
   if (fields.length) return json({ error: 'invalid', fields }, 400);
 
+  let confirming = false; // until then nothing can have been booked
   try {
     const slot = (await listSlots()).find(s => s.id === input.id);
     if (!slot || slot.state === 'closed') return json({ error: 'closed' }, 409);
@@ -43,6 +44,7 @@ export default async req => {
       flowControlSettings: { skipSelectedPaymentOptionValidation: true },
     });
 
+    confirming = true;
     // With NOT_PAID, Wix declines the booking if someone else took the last place meanwhile.
     const { booking: result } = await wix(`/bookings/v2/confirmation/${booking.id}:confirmOrDecline`, { paymentStatus: 'NOT_PAID' });
     if (result?.status === 'DECLINED') return json({ error: 'full', left: 0 }, 409);
@@ -52,7 +54,10 @@ export default async req => {
     if (err instanceof WixError && FULL.has(err.code)) return json({ error: 'full', left: 0 }, 409);
     if (err instanceof WixError && err.code === 'BOOKING_POLICY_VIOLATION') return json({ error: 'closed' }, 409);
     console.error('book:', err.message); // never log the customer's details
-    return json({ error: 'unavailable' }, 502);
+    // "refused": certainly not booked, so the customer can safely book on Wix instead.
+    // Otherwise the booking may have gone through, and trying again could book twice.
+    const refused = !confirming || (err instanceof WixError && err.status < 500);
+    return json({ error: refused ? 'refused' : 'unavailable' }, 502);
   }
 };
 
