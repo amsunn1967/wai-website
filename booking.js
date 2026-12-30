@@ -156,7 +156,7 @@ async function send(form) {
   if (answer.fields) return markErrors(form, answer.fields);
   if (status === 429) { problem.textContent = 'Too many tries. Wait a minute, then try again.'; return; }
   if (answer.error === 'refused') {
-    problem.innerHTML = `Nothing was booked. <a href="${WIX}/${slot.slug ? 'service-page/' + encodeURIComponent(slot.slug) : 'book-online'}" data-direct>Book this class on our Wix page</a> or <a href="${WHATSAPP}">message us on WhatsApp</a>.`;
+    problem.innerHTML = `Nothing was booked. <a href="${WIX}/${slot.slug ? 'booking-calendar/' + encodeURIComponent(slot.slug) + '?from=wai-fitness' : 'book-online'}" data-direct>Book this class on our Wix page</a> or <a href="${WHATSAPP}">message us on WhatsApp</a>.`;
     return;
   }
   problem.innerHTML = `We couldn’t confirm this booking. Before you try again, check your email or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
@@ -202,8 +202,9 @@ document.addEventListener('click', e => {
   const wanted = link.href.match(/\/(?:service-page|booking-calendar)\/([^/?#]+)/)?.[1];
   if (!slots.some(s => (wanted ? s.slug === wanted : dateOf(s) <= soon()))) return;
   e.preventDefault();
+  e.stopPropagation(); // the page would otherwise show "Opening…" on the button, as if it left for Wix
   open(wanted);
-});
+}, true);
 addEventListener('hashchange', () => ready.then(fromHash));
 
 box.addEventListener('click', e => {
