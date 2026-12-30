@@ -400,6 +400,8 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .how h2{font-size:28px;margin-bottom:16px}
 .how .seg{gap:6px}.how .seg button{flex:1 1 auto;min-width:max-content;padding:0 6px;font-size:15px;text-align:center}
 .how ol{margin:0 0 20px;padding-left:24px;display:grid;gap:12px}.how ol[hidden]{display:none}
+.how .tip{font-size:15px;line-height:1.5;color:var(--soft);margin:0 0 20px}.how .tip[hidden]{display:none}
+.how .tip button{display:block;font:inherit;font-weight:600;color:light-dark(#036a73,#4fc3cd);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .how .btn{width:100%;font:inherit;font-weight:600;cursor:pointer}
 footer{background:var(--deep);color:#d9d9d9;padding:56px 0 28px;font-size:15px}
 footer .cols{display:grid;grid-template-columns:1.2fr repeat(3,minmax(0,1fr));gap:28px}
@@ -504,6 +506,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <ol data-o="android"><li>Open <b>wai-fitness.com</b> in Chrome.</li><li>Tap the <b>three dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install</b>.</li><li>Tap <b>Install</b> to confirm. WAI is now with your other apps.</li></ol>
  <ol data-o="ios" hidden><li>Open <b>wai-fitness.com</b> in Safari.</li><li>Tap <b>Share</b> (a square with an arrow pointing up). If you don’t see it, tap the <b>three dots</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol>
  <ol data-o="pc" hidden><li>Open <b>wai-fitness.com</b> in Chrome or Edge.</li><li>Click the <b>install icon</b> at the right end of the address bar.</li><li>Click <b>Install</b>. WAI opens in its own window.</li><li>On a Mac with Safari, choose <b>File</b>, then <b>Add to Dock</b>.</li></ol>
+ <p class="tip" id="howtip">Came here from WhatsApp or another app and can’t find these? Copy the address, then paste it into <span data-br>Chrome</span>. <button type="button" id="howcopy">Copy wai-fitness.com/app</button></p>
  <form method="dialog"><button class="btn m">Close</button></form>
 </dialog>
 
@@ -981,7 +984,7 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  if(inApp())document.documentElement.classList.add('is-app');
  const how=$('#how'),sel=$('#howsel');let ask=null;
  if(os==='pc')document.querySelectorAll('[data-dev]').forEach(x=>x.textContent='computer');
- const pick=o=>{sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));how.querySelectorAll('ol').forEach(l=>l.hidden=l.dataset.o!==o)};
+ const pick=o=>{sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));how.querySelectorAll('ol').forEach(l=>l.hidden=l.dataset.o!==o);$('#howtip').hidden=o==='pc';how.querySelector('[data-br]').textContent=o==='ios'?'Safari':'Chrome'};
  sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.o)});
  how.addEventListener('click',e=>{if(e.target===how)how.close()});
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
@@ -990,6 +993,9 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
   if(location.hostname==='wai-wellness.netlify.app'){location.href='https://wai-fitness.com/#app';return} // the app must come from the main address
   if(ask){const a=ask;ask=null;a.prompt();return}
   pick(os);how.showModal()});
+ $('#howcopy').addEventListener('click',e=>{const b=e.currentTarget,ok=()=>b.textContent='Copied',no=()=>b.textContent='Type this address: wai-fitness.com/app';navigator.clipboard?navigator.clipboard.writeText('https://wai-fitness.com/app').then(ok,no):no()});
+ // wai-fitness.com/app lands on #app. iPhones have no install button of their own, so show the steps at once
+ if(os==='ios'&&location.hash==='#app'&&!inApp()&&location.hostname!=='wai-wellness.netlify.app'){pick(os);how.showModal()}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
  // An app can stay open in the background for days: get the page again after half an hour away, or when the date changes
  let away=0;const day=()=>Math.floor((Date.now()+4*3600e3)/864e5),opened=day();
