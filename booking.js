@@ -70,7 +70,7 @@ function showClasses(message = '') {
           return `<button type="button" data-day="${d}" aria-label="${longDate(d)}" aria-pressed="${d === day}">${DAY[x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTH[x.getUTCMonth()].slice(0, 3)}</button>`;
         }).join('')}</div><div id="bk-day"></div>`
       : `<p>No dates ${slug ? 'yet' : 'in the next two weeks'}.</p>`) +
-    `<p class="bk-soft bk-foot">Pay at the studio. Have a WAI Platform class pack, or want one? <a href="${WIX}/book-online" data-direct>Use the pack booking page</a>.</p>`);
+    `<p class="bk-soft bk-foot">Pay at the studio. Have a WAI Platform class pack, or want one? <a href="${WHATSAPP}">Message us on WhatsApp</a>.</p>`);
   if (list.length) {
     drawDay();
     main.querySelector('[data-day][aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
