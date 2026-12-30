@@ -596,7 +596,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="bx"><span class="n">Zone 2</span><h3 id="h-anamore">Anamore Studio</h3>
      <p class="ld">Slow down to go deeper. A calm, multipurpose studio for meditation, yoga, Pilates and dance.</p>
      <p>And why not a discussion group, a book reading or a small curated exhibition? There’s room for ideas here too.</p>
-     <p><span data-once>Our Pilates class is on Tuesday 2 February 2027 at 09:00.</span> Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
+     <p><span data-once>Our Pilates class is on Saturday 2 January 2027 at 09:00.</span> Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
      <p>Are you a professional? Rent the studio for your own classes, workshops or retreats. <a href="https://wa.me/23059347110">Message us for dates and rates</a>.</p>
      <div class="btns"><a class="btn o" href="#ana-classes">See the studio classes</a></div></div></article>
    <article class="zc" id="monkey-bars" aria-labelledby="h-monkey"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass" loading="lazy">
@@ -885,7 +885,7 @@ const EXTRA={1:[['16:30','17:30','D','D']]}; // takes the place of a DAILY slot 
 KIND.P=['Pilates','pilates','b'];
 const STUDIO={1:'SSSS',2:'SSSS',3:'SSSS',4:'SSSS',5:'SSSS',6:'----'};
 // Single studio classes on one date. Until the date has passed, each takes the place of any slot it overlaps on that weekday.
-const ONCE=[{date:Date.UTC(2027,1,2),t:['09:00','10:00'],k:'P'}];
+const ONCE=[{date:Date.UTC(2027,0,2),t:['09:00','10:00'],k:'P'}];
 let space='platform';
 const swap=k=>({X:'C',C:'X'})[k]||k;
 const now=mu();const today=now.day;
@@ -915,7 +915,7 @@ const drawTT=()=>{const all=space==='studio'?studioSlots:slotsOf(week),rows=[];
  press('#spaces','s',space);press('#wksel','w',week);press('#days','d',sel);$('#wksel').hidden=space==='studio';
  $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
  $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k" href="#class-${g}"><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]} are coming soon.</li>`;
- const date=CYCLE?(todayMs<CYCLE?'Classes start '+FROM+'. ':'')+'Next: '+when(nextIn(sel,week))+'. ':'Start date to be confirmed. ';
+ const date=CYCLE?(todayMs<CYCLE?'WAI Platform classes start '+FROM+'. ':'')+'Next: '+when(nextIn(sel,week))+'. ':'Start date to be confirmed. ';
  $('#ttnote').textContent=space==='studio'?(nextOnce?'Pilates: '+longDate(nextOnce.date)+' at '+nextOnce.t[0]+'. ':'')+'More studio classes are coming soon.':date+('X WAI Z and WAI Cyclone swap times every week, so you can try both. “Call to book” opens WhatsApp.');
  const times=[...new Set(all.map(x=>x.t[0]))].sort(),el=$('#gp');
  el.setAttribute('aria-label',space==='studio'?'Anamore Studio':'WAI Platform, week '+week);
