@@ -388,6 +388,7 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 @media(max-width:860px){.ct{grid-template-columns:1fr}}
 
 /* footer */
+.newer{position:fixed;z-index:60;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);min-height:48px;padding:10px 22px;border:0;border-radius:24px;background:var(--orange);color:var(--orange-ink);font:600 16px/1.3 Montserrat,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.3);cursor:pointer}.newer[hidden]{display:none}
 /* add WAI to a phone or computer. .inapp is only seen in the installed app */
 .getapp{padding:0 0 clamp(40px,6vw,72px)}
 .getapp .bar{display:flex;align-items:center;gap:16px 20px;flex-wrap:wrap;background:var(--pale);border-radius:16px;padding:18px clamp(16px,2.4vw,28px)}
@@ -509,6 +510,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <p class="tip" id="howtip">Came here from WhatsApp or another app and can’t find these? Copy the address, then paste it into <span data-br>Chrome</span>. <button type="button" id="howcopy">Copy wai-fitness.com/app</button></p>
  <form method="dialog"><button class="btn m">Close</button></form>
 </dialog>
+
+<button type="button" class="newer" id="newer" hidden>The page has changed. Tap for the latest</button>
 
 <!-- CLASSES -->
 <section id="classes" class="sec soft" aria-labelledby="h-cl">
@@ -890,6 +893,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <script>
 {
 const $=s=>document.querySelector(s);
+// this page as it was sent, before the code below changes it: compared with the live page further down ("newest page")
+const sent=(m,t)=>m.innerHTML+t.textContent,MINE=sent($('main'),document.currentScript);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Mauritius time (UTC+4, no DST)
@@ -968,6 +973,8 @@ $('#spaces').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#wksel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){week=+b.dataset.w;drawTT()}});
 days.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';sel=+b.dataset.d;drawTT()}});
 document.querySelector('[data-studio]').addEventListener('click',()=>{space='studio';drawTT()});
+// after a reload for a newer page, keep the day and week that were chosen
+try{const k=JSON.parse(sessionStorage.getItem('wai-tt'));sessionStorage.removeItem('wai-tt');if(k)[space,week,sel,mark]=k}catch{}
 drawTT();
 
 // class descriptions: the days come from the timetable, and a tap goes back to it
@@ -983,10 +990,10 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,os=ios?'ios':/Android/.test(ua)?'android':'pc';
  const inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  if(inApp())document.documentElement.classList.add('is-app');
- const how=$('#how'),sel=$('#howsel');let ask=null;
+ const how=$('#how'),hs=$('#howsel');let ask=null;
  if(os==='pc')document.querySelectorAll('[data-dev]').forEach(x=>x.textContent='computer');
- const pick=o=>{sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));how.querySelectorAll('ol').forEach(l=>l.hidden=l.dataset.o!==o);$('#howtip').hidden=o==='pc';how.querySelector('[data-br]').textContent=o==='ios'?'Safari':'Chrome'};
- sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.o)});
+ const pick=o=>{hs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));how.querySelectorAll('ol').forEach(l=>l.hidden=l.dataset.o!==o);$('#howtip').hidden=o==='pc';how.querySelector('[data-br]').textContent=o==='ios'?'Safari':'Chrome'};
+ hs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.o)});
  how.addEventListener('click',e=>{if(e.target===how)how.close()});
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
  addEventListener('appinstalled',()=>{ask=null;$('#getapp').hidden=true;$('#getapp').style.display='none';$('#appmsg').textContent='Done. Look for the WAI icon with your other apps.'});
@@ -998,11 +1005,24 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  // wai-fitness.com/app lands on #app. iPhones have no install button of their own, so show the steps at once
  if(os==='ios'&&location.hash==='#app'&&!inApp()&&location.hostname!=='wai-wellness.netlify.app'){pick(os);how.showModal()}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
- // An app can stay open in the background for days: get the page again after half an hour away, or when the date changes
- let away=0;const day=()=>Math.floor((Date.now()+4*3600e3)/864e5),opened=day();
- const fresh=()=>{if(inApp()&&!document.hidden&&(day()!==opened||away&&Date.now()-away>18e5))location.reload()};
- document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else{fresh();away=0}});
- setInterval(fresh,6e4)}
+ // Newest page: a page left open, or reopened from the phone's memory, can show old prices. Compare it with the live one when it opens,
+ // when someone comes back to it and every 5 minutes. On opening or coming back it reloads; while someone is reading, a button offers it.
+ let away=0,last=0;const day=()=>Math.floor((Date.now()+4*3600e3)/864e5),opened=day();
+ const reload=()=>{try{sessionStorage.setItem('wai-tt',JSON.stringify([space,week,sel,mark]))}catch{}location.reload()};
+ const busy=()=>how.open||scrollY>innerHeight&&Date.now()-touched<4e3;let touched=0;
+ ['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>touched=Date.now(),{passive:true}));
+ const check=async back=>{if(document.hidden||Date.now()-last<15e3)return;last=Date.now();
+  try{const res=await fetch('/',{cache:'no-cache'});if(!res.ok)return;
+   const d=new DOMParser().parseFromString(await res.text(),'text/html'),m=d.querySelector('main'),t=[...d.querySelectorAll('body script:not([src])')].pop();
+   if(!m||!t)return;const live=sent(m,t);if(live===MINE)return;
+   let h=0;for(let i=0;i<live.length;i++)h=h*31+live.charCodeAt(i)|0; // one reload for each new page, so it can never go round in circles
+   let done=true;try{done=sessionStorage.getItem('wai-new')===String(h);if(!done&&back&&!busy())sessionStorage.setItem('wai-new',h)}catch{}
+   if(!done&&back&&!busy())reload();else if(!done)$('#newer').hidden=false}catch{}};
+ $('#newer').addEventListener('click',reload);
+ const fresh=()=>{if(inApp()&&!document.hidden&&(day()!==opened||away&&Date.now()-away>18e5)){reload();return true}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else{if(!fresh())check(true);away=0}});
+ addEventListener('pageshow',e=>{if(e.persisted)check(true)});
+ setInterval(()=>{if(!fresh()&&Date.now()-last>3e5)check(false)},6e4);check(true)}
 
 // kettlebell moves
 const MV=[
