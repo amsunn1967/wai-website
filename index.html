@@ -270,22 +270,29 @@ input[type=range]{width:100%;accent-color:var(--mint);height:32px}
 @media(max-width:600px){table{font-size:15px}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14)}th,td{border:0;padding:4px 0}tbody th{white-space:normal}.plan{grid-template-columns:1fr}}
 
 /* story */
-.story{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:start}
-.wai{display:grid;gap:10px;margin:0}
-.wai div{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.wai dt{font-family:var(--hf);font-size:clamp(56px,7vw,92px);font-weight:400;color:var(--teal);line-height:.95;width:1.1em}
+/* staggered story: blocks step left and right */
+.stg{display:grid;gap:clamp(22px,3vw,34px)}
+.sb{width:min(640px,100%);margin:0}.sb.l{justify-self:start}.sb.r{justify-self:end}
+.sb p{margin:0;font-size:clamp(17px,1.4vw,19px)}.sb .src{margin-top:10px;font-size:15px}.sb blockquote{margin:0}
+.box.sb{box-shadow:-6px 0 0 var(--teal)}.box.sb.l{box-shadow:-6px 0 0 var(--orange)}
+.you{background:#03606a;color:#fff;border-radius:18px;padding:clamp(24px,3vw,38px)}.you .btns{margin-top:20px}
+.h3b.mean{margin-top:clamp(48px,6vw,76px)}
+.wai{display:grid;gap:14px;margin:0 0 clamp(44px,6vw,72px)}
+.wai div{display:flex;align-items:center;gap:18px;width:min(520px,80%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 22px}
+.wai div:nth-child(2){margin-left:min(27%,300px)}.wai div:nth-child(3){margin-left:auto}
+.wai dt{font:400 clamp(56px,7vw,92px)/.95 var(--hf);color:var(--teal);min-width:1.05em}
 .wai div:nth-child(2) dt{color:var(--orange)}
-.wai dd{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:600}
-.story p.big{font-size:clamp(19px,1.8vw,22px)}
+.wai dd{margin:0;color:var(--soft);font-size:clamp(15px,1.3vw,17px)}.wai dd b{display:block;color:var(--ink);font-size:clamp(21px,2.2vw,28px);font-weight:600;line-height:1.25}
+@media(max-width:700px){.sb{width:85%}.wai div{width:82%;padding:12px 16px;gap:12px}.wai div:nth-child(2){margin-left:9%}.wai dt{font-size:52px}#coach figure{width:78%;justify-self:end}}
 blockquote{margin:28px 0 0;padding:26px 28px;background:var(--pale);border-radius:16px;font-size:clamp(19px,1.8vw,22px);font-weight:500}
 figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .coach{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,56px);align-items:center;margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
-.coach figure{margin:0;border-radius:18px;overflow:hidden;max-width:380px}
+.coach img{display:block;width:100%;height:auto}.coach figure{margin:0;border-radius:18px;overflow:hidden;max-width:380px}
 .facts{list-style:none;margin:20px 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .facts li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .facts span{display:block;font-size:13px;color:var(--soft)}
 .facts b{font-weight:600;font-size:15px}
-@media(max-width:860px){.story,.coach{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+@media(max-width:860px){.coach{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
 
 /* register */
 .reg{background:var(--pale)}
@@ -714,23 +721,26 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap sh">
   <span class="bn" aria-hidden="true">5</span>
   <div><p class="ey">Our story, part 1</p><h2 id="h-story">The best is yet to come</h2>
-  <p>WAI is just beginning. We chose this spot in nature, close to the Black River Gorges, so that you can train hard while your nervous system resets.</p></div>
+  <p>This story has only just begun, and you are part of it. By the Black River Gorges, we are building a community that trains together, breathes together and grows stronger together.</p></div>
  </div>
  <div class="wrap">
-  <h3 class="h3b">The meaning of WAI</h3>
-  <div class="story">
-   <dl class="wai">
-    <div><dt>W</dt><dd>Wellness</dd></div>
-    <div><dt>A</dt><dd>Athletics</dd></div>
-    <div><dt>I</dt><dd>Integrated</dd></div>
-   </dl>
-   <div>
-    <p class="big">In Laos and Thailand, the <em>wai</em>, palms pressed together with a gentle bow, is a gesture of respect. That’s our code: respect for body, mind and spirit, in how we train, move and care for our health.</p>
-    <figure style="margin:0">
-     <blockquote>Expert coaching, right in the neighbourhood. For every age and every level: strength, confidence and wellbeing that lasts.</blockquote>
-     <figcaption>Our mission</figcaption>
-    </figure>
-   </div>
+  <div class="stg">
+   <div class="sb l"><h3 class="h3b">It starts with a place</h3>
+    <p>We chose this spot in nature so that you can train hard while your nervous system resets. Trees, mountains, fresh air and the sound of the gorges. The place is here. What it becomes, we write together.</p></div>
+  </div>
+
+  <h3 class="h3b mean">The meaning of WAI</h3>
+  <dl class="wai">
+   <div><dt>W</dt><dd><b>Wellness</b>Body, mind and spirit, cared for as one.</dd></div>
+   <div><dt>A</dt><dd><b>Athletics</b>Strength and endurance, coached with evidence.</dd></div>
+   <div><dt>I</dt><dd><b>Integrated</b>One space and one community, for every age and level.</dd></div>
+  </dl>
+
+  <div class="stg">
+   <div class="sb r"><h3 class="h3b">A bow, and a promise</h3>
+    <p>In Laos and Thailand, the <em>wai</em>, palms pressed together with a gentle bow, is a gesture of respect. That’s our code: respect for body, mind and spirit, in how we train, move and care for our health.</p></div>
+   <figure class="sb l"><blockquote>Expert coaching, right in the neighbourhood. For every age and every level: strength, confidence and wellbeing that lasts.</blockquote>
+    <figcaption>Our mission</figcaption></figure>
   </div>
 
   <div class="coach" id="coach">
@@ -749,14 +759,16 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </div>
 
   <div class="com" id="community">
-   <h3 class="h3b">Building a community for healthspan and happiness</h3>
-   <p class="lead">Healthspan is the part of your life you spend in good health. We want yours to be long, and we don’t think you should build it alone.</p>
-   <div class="cards3">
-    <article class="box"><h3>Strong for longer</h3><p>Strength, stamina, mobility and balance are what let you carry the shopping, climb the hill and get up off the floor, at 30 and at 80. That is what we train.</p></article>
-    <article class="box"><h3>Happier together</h3><p>Harvard has followed the same people for more than 80 years. Its finding: those most satisfied with their relationships at 50 were the healthiest at 80. So we train in small groups, where people know your name.</p><p class="src"><a href="https://news.harvard.edu/gazette/story/2017/04/over-nearly-80-years-harvard-study-has-been-showing-how-to-live-a-healthy-and-happy-life/" target="_blank" rel="noopener">Read about the Harvard study</a></p></article>
-    <article class="box"><h3>Outside, in nature</h3><p>In a study of nearly 20,000 people in England, those who spent two hours a week or more in nature were more likely to report good health and wellbeing. At WAI, the gorges are right outside.</p><p class="src"><a href="https://www.sciencedaily.com/releases/2019/06/190613095227.htm" target="_blank" rel="noopener">Read about the nature study</a></p></article>
+   <div class="stg">
+    <div class="sb l"><h3 class="h3b">Building a community for healthspan and happiness</h3>
+     <p>Healthspan is the part of your life you spend in good health. We want yours to be long, and we don’t think you should build it alone.</p></div>
+    <article class="box sb r"><h3>Strong for longer</h3><p>Strength, stamina, mobility and balance are what let you carry the shopping, climb the hill and get up off the floor, at 30 and at 80. That is what we train.</p></article>
+    <article class="box sb l"><h3>Happier together</h3><p>Harvard has followed the same people for more than 80 years. Its finding: those most satisfied with their relationships at 50 were the healthiest at 80. So we train in small groups, where people know your name.</p><p class="src"><a href="https://news.harvard.edu/gazette/story/2017/04/over-nearly-80-years-harvard-study-has-been-showing-how-to-live-a-healthy-and-happy-life/" target="_blank" rel="noopener">Read about the Harvard study</a></p></article>
+    <article class="box sb r"><h3>Outside, in nature</h3><p>In a study of nearly 20,000 people in England, those who spent two hours a week or more in nature were more likely to report good health and wellbeing. At WAI, the gorges are right outside.</p><p class="src"><a href="https://www.sciencedaily.com/releases/2019/06/190613095227.htm" target="_blank" rel="noopener">Read about the nature study</a></p></article>
+    <div class="sb l you"><h3 class="h3b">You are part of this story</h3>
+     <p>Neighbour or visitor, first class or hundredth, 30 or 80: there is a place for you here. Bring your goals, your questions and your friends. This is part 1. Come and write the next one with us.</p>
+     <div class="btns"><a class="btn o" href="#timetable">Join a class</a></div></div>
    </div>
-   <p class="big" style="margin-top:32px;font-size:20px;max-width:62ch">Every age, every level, neighbours and visitors. This is part 1. Come and write the next one with us.</p>
   </div>
  </div>
  <p class="wrap nxt"><a href="#resources">Body trained. Now train your brain <span aria-hidden="true">&#8595;</span></a></p>
