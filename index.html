@@ -259,6 +259,7 @@ input[type=range]{width:100%;accent-color:var(--mint);height:32px}
 .stg{display:grid;gap:clamp(22px,3vw,34px)}
 .sb{width:min(640px,100%);margin:0}.sb.l{justify-self:start}.sb.r{justify-self:end}
 .sb p{margin:0;font-size:clamp(17px,1.4vw,19px)}.sb .src{margin-top:10px;font-size:15px}.sb blockquote{margin:0}
+.sb.bow{width:min(820px,100%);display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}.bow img{display:block;width:100%;height:auto;border-radius:18px}
 .box.sb{box-shadow:-6px 0 0 var(--teal)}.box.sb.l{box-shadow:-6px 0 0 var(--orange)}
 .split.cafe figure{aspect-ratio:1130/720;position:relative}.cafe figcaption{position:absolute;right:12px;bottom:12px;margin:0;background:rgba(26,26,26,.78);color:#fff;font-size:11px;line-height:1.3;border-radius:99px;padding:4px 10px}
 .soon{display:inline-block;background:var(--orange);color:#1a1a1a;font-weight:700;font-size:14px;border-radius:99px;padding:4px 14px;margin-bottom:12px}
@@ -271,7 +272,7 @@ input[type=range]{width:100%;accent-color:var(--mint);height:32px}
 .wai dt{font:400 clamp(56px,7vw,92px)/.95 var(--hf);color:var(--teal);min-width:1.05em}
 .wai div:nth-child(2) dt{color:var(--orange)}
 .wai dd{margin:0;color:var(--soft);font-size:clamp(15px,1.3vw,17px)}.wai dd b{display:block;color:var(--ink);font-size:clamp(21px,2.2vw,28px);font-weight:600;line-height:1.25}
-@media(max-width:700px){.sb{width:85%}.wai div{width:82%;padding:12px 16px;gap:12px}.wai div:nth-child(2){margin-left:9%}.wai dt{font-size:52px}#coach figure{width:78%;justify-self:end}}
+@media(max-width:700px){.sb{width:85%}.sb.bow{width:100%;grid-template-columns:minmax(0,43%) minmax(0,1fr)}.bow img{aspect-ratio:3/5;object-fit:cover;object-position:46% 50%}.wai div{width:82%;padding:12px 16px;gap:12px}.wai div:nth-child(2){margin-left:9%}.wai dt{font-size:52px}#coach figure{width:78%;justify-self:end}}
 blockquote{margin:28px 0 0;padding:26px 28px;background:var(--pale);border-radius:16px;font-size:clamp(19px,1.8vw,22px);font-weight:500}
 figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .coach{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,56px);align-items:center;margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
@@ -690,8 +691,9 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </dl>
 
   <div class="stg">
-   <div class="sb r"><h3 class="h3b">A bow, and a promise</h3>
-    <p>In Laos and Thailand, the <em>wai</em>, palms pressed together with a gentle bow, is a gesture of respect. That’s our code: respect for body, mind and spirit, in how we train, move and care for our health.</p></div>
+   <div class="sb r bow"><img src="images/wai-greeting.jpg" alt="Two palms pressed together in the wai greeting" width="690" height="862" loading="lazy">
+    <div><h3 class="h3b">A bow, and a promise</h3>
+    <p>In Laos and Thailand, the <em>wai</em>, palms pressed together with a gentle bow, is a gesture of respect. That’s our code: respect for body, mind and spirit, in how we train, move and care for our health.</p></div></div>
    <figure class="sb l"><blockquote>Expert coaching, right in the neighbourhood. For every age and every level: strength, confidence and wellbeing that lasts.</blockquote>
     <figcaption>Our mission</figcaption></figure>
   </div>
