@@ -17,6 +17,7 @@ const price = s => (s.price ? 'Rs ' + s.price.toLocaleString('en-US') : 'Free');
 const longDate = d => { const x = new Date(d + 'T00:00Z'); return `${DAY_LONG[x.getUTCDay()]} ${x.getUTCDate()} ${MONTH[x.getUTCMonth()]}`; };
 // Two classes can run at the same time in different spaces, so name the space once there is more than one.
 const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
+const place = s => [space(s), s.coach && `with ${s.coach}`].filter(Boolean).join(' ');
 const placesText = n => (n === 1 ? '1 place left' : `${n} places left`);
 
 let slots = null;      // null until the live places have loaded
@@ -66,7 +67,7 @@ function showClasses(message = '') {
           return `<button type="button" data-day="${d}" aria-label="${longDate(d)}" aria-pressed="${d === day}">${DAY[x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTH[x.getUTCMonth()].slice(0, 3)}</button>`;
         }).join('')}</div><div id="bk-day"></div>`
       : '<p>No dates in the next two weeks.</p>') +
-    `<p class="bk-soft bk-foot">Pay at the studio. Have a class pack, or want one? <a href="${WIX}/book-online" data-direct>Use the pack booking page</a>.</p>`);
+    `<p class="bk-soft bk-foot">Pay at the studio. Have a WAI Platform class pack, or want one? <a href="${WIX}/book-online" data-direct>Use the pack booking page</a>.</p>`);
   if (list.length) {
     drawDay();
     main.querySelector('[data-day][aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -77,11 +78,11 @@ function drawDay() {
   main.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
   main.querySelector('#bk-day').innerHTML = `<p class="bk-soft">${longDate(day)}, Mauritius time</p><ul class="bk-list">${shown().filter(s => dateOf(s) === day).map(s => {
     const label = s.state === 'full' ? 'Full' : s.state === 'closed' ? 'Closed' : `${s.left} of ${s.total} left`;
-    return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${space(s) ? `${esc(space(s))}<br>` : ''}${minutes(s)} min, ${price(s)}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></button></li>`;
+    return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${place(s) ? `${esc(place(s))}<br>` : ''}${minutes(s)} min, ${price(s)}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></button></li>`;
   }).join('')}</ul>`;
 }
 
-const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s))} at ${timeOf(s)}, ${minutes(s)} min${space(s) ? `<br>${esc(space(s))}` : ''}`;
+const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s))} at ${timeOf(s)}, ${minutes(s)} min${place(s) ? `<br>${esc(place(s))}` : ''}`;
 
 function showForm() {
   const max = Math.min(chosen.perBooking, chosen.left);

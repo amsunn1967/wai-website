@@ -6,6 +6,7 @@
 //   WIX_SITE_ID  the id of the Wix site that holds the bookings
 export const TIME_ZONE = 'Indian/Mauritius';
 export const DAYS_AHEAD = 14;
+const STAFF = '1cd44cf8-756f-41c3-bd90-3e2ffcaf1155'; // Wix's resource type for staff members
 
 export const configured = () => Boolean(process.env.WIX_API_KEY && process.env.WIX_SITE_ID);
 
@@ -69,6 +70,7 @@ export async function listSlots() {
       name: service.name,
       slug: service.mainSlug?.name || '',
       space: slot.location?.name || '', // the Wix location the session is in
+      coach: slot.availableResources?.find(r => r.resourceTypeId === STAFF)?.resources?.[0]?.name || '',
       start: slot.localStartDate,
       end: slot.localEndDate,
       total: slot.totalCapacity,
