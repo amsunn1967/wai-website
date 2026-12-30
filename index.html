@@ -10,6 +10,10 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="WAI">
+<meta name="theme-color" content="#F8F9FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141516" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WAI Wellness Athletics Integrated">
 <meta property="og:url" content="https://wai-fitness.com/">
@@ -384,6 +388,19 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 @media(max-width:860px){.ct{grid-template-columns:1fr}}
 
 /* footer */
+/* add WAI to a phone or computer. .inapp is only seen in the installed app */
+.getapp{padding:0 0 clamp(40px,6vw,72px)}
+.getapp .bar{display:flex;align-items:center;gap:16px 20px;flex-wrap:wrap;background:var(--pale);border-radius:16px;padding:18px clamp(16px,2.4vw,28px)}
+.getapp img{width:60px;height:60px;border-radius:14px;flex:none}
+.getapp .tx{flex:1 1 210px}.getapp h2{font-size:clamp(21px,2vw,25px);margin:0 0 4px}.getapp p{margin:0;font-size:16px;line-height:1.5}
+.inapp{display:none}
+.is-app .getapp,.is-app .getapp-link{display:none}.is-app .inapp{display:block}
+.how{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--panel);color:var(--ink)}
+.how::backdrop{background:rgba(0,0,0,.6)}
+.how h2{font-size:28px;margin-bottom:16px}
+.how .seg{gap:6px}.how .seg button{flex:1 1 auto;min-width:max-content;padding:0 6px;font-size:15px;text-align:center}
+.how ol{margin:0 0 20px;padding-left:24px;display:grid;gap:12px}.how ol[hidden]{display:none}
+.how .btn{width:100%;font:inherit;font-weight:600;cursor:pointer}
 footer{background:var(--deep);color:#d9d9d9;padding:56px 0 28px;font-size:15px}
 footer .cols{display:grid;grid-template-columns:1.2fr repeat(3,minmax(0,1fr));gap:28px}
 footer h2{font-size:15px;color:#fff;margin-bottom:12px}
@@ -459,6 +476,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="days" role="group" aria-label="Choose a day" id="days"></div>
   <ul class="slot" id="sess"></ul>
   <p class="note" id="ttnote" role="status"></p>
+  <p class="note inapp">Booking opens on top of the WAI app. Close it to come back here.</p>
   <details class="fold" id="week"><summary><span>See the whole week</span></summary>
    <div class="scr" tabindex="0" role="region" aria-label="Whole week, scroll sideways"><table class="gr" id="gp"></table></div>
    <p class="note">Sunday: closed, for recovery.</p>
@@ -466,6 +484,28 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <p class="rent"><strong>Are you a coach?</strong> The WAI Platform and Anamore Studio are also available to rent for your own sessions. <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20am%20a%20coach%20and%20I%20would%20like%20to%20ask%20about%20renting%20the%20space.">Ask on WhatsApp</a></p>
  </div></div>
 </section>
+
+<!-- INSTALL: hidden once WAI runs as an app -->
+<section class="getapp" id="app" aria-labelledby="h-app">
+ <div class="wrap"><div class="bar">
+  <img src="/images/app-192.png" alt="" width="60" height="60" loading="lazy">
+  <div class="tx"><h2 id="h-app">Add WAI to your <span data-dev>phone</span></h2>
+  <p id="appmsg" role="status">Open it like an app, always with the latest classes and prices. Free, no app store.</p></div>
+  <button type="button" class="btn m" id="getapp" style="font-family:inherit;font-size:16px;cursor:pointer">Add WAI</button>
+ </div></div>
+</section>
+<dialog class="how" id="how" aria-labelledby="h-how">
+ <h2 id="h-how">Add WAI to your <span data-dev>phone</span></h2>
+ <div class="seg" role="group" aria-label="Choose your device" id="howsel">
+  <button type="button" data-o="android" aria-pressed="true">Android</button>
+  <button type="button" data-o="ios" aria-pressed="false">iPhone</button>
+  <button type="button" data-o="pc" aria-pressed="false">Computer</button>
+ </div>
+ <ol data-o="android"><li>Open <b>wai-fitness.com</b> in Chrome.</li><li>Tap the <b>three dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install</b>.</li><li>Tap <b>Install</b> to confirm. WAI is now with your other apps.</li></ol>
+ <ol data-o="ios" hidden><li>Open <b>wai-fitness.com</b> in Safari.</li><li>Tap <b>Share</b> (a square with an arrow pointing up). If you don’t see it, tap the <b>three dots</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol>
+ <ol data-o="pc" hidden><li>Open <b>wai-fitness.com</b> in Chrome or Edge.</li><li>Click the <b>install icon</b> at the right end of the address bar.</li><li>Click <b>Install</b>. WAI opens in its own window.</li><li>On a Mac with Safari, choose <b>File</b>, then <b>Add to Dock</b>.</li></ol>
+ <form method="dialog"><button class="btn m">Close</button></form>
+</dialog>
 
 <!-- CLASSES -->
 <section id="classes" class="sec soft" aria-labelledby="h-cl">
@@ -834,7 +874,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="cols">
    <p class="brand">Wellness Athletics Integrated</p>
    <div><h2>On this site</h2><ul>
-    <li><a href="#timetable">Book a class</a></li><li><a href="#classes">Our classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Science</a></li><li><a href="#story">Our story</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#cafe">Cafe Y</a></li><li><a href="#contact">Contact</a></li>
+    <li><a href="#timetable">Book a class</a></li><li><a href="#classes">Our classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Science</a></li><li><a href="#story">Our story</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#cafe">Cafe Y</a></li><li><a href="#contact">Contact</a></li><li class="getapp-link"><a href="#app">Add WAI to your <span data-dev>phone</span></a></li>
    </ul></div>
    <div><h2>Our classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coach-s-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
@@ -934,6 +974,28 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  el.innerHTML=w1===w2.replaceAll('data-w="2"','data-w="1"')?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2}
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;week=+b.dataset.w;space=k==='P'?'studio':'platform';drawTT();
   $('.ctl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
+
+// installed app. sw.js keeps no copy of this page, so the app always opens the newest one
+{const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,os=ios?'ios':/Android/.test(ua)?'android':'pc';
+ const inApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(inApp())document.documentElement.classList.add('is-app');
+ const how=$('#how'),sel=$('#howsel');let ask=null;
+ if(os==='pc')document.querySelectorAll('[data-dev]').forEach(x=>x.textContent='computer');
+ const pick=o=>{sel.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));how.querySelectorAll('ol').forEach(l=>l.hidden=l.dataset.o!==o)};
+ sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.o)});
+ how.addEventListener('click',e=>{if(e.target===how)how.close()});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+ addEventListener('appinstalled',()=>{ask=null;$('#getapp').hidden=true;$('#getapp').style.display='none';$('#appmsg').textContent='Done. Look for the WAI icon with your other apps.'});
+ $('#getapp').addEventListener('click',()=>{
+  if(location.hostname==='wai-wellness.netlify.app'){location.href='https://wai-fitness.com/#app';return} // the app must come from the main address
+  if(ask){const a=ask;ask=null;a.prompt();return}
+  pick(os);how.showModal()});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+ // An app can stay open in the background for days: get the page again after half an hour away, or when the date changes
+ let away=0;const day=()=>Math.floor((Date.now()+4*3600e3)/864e5),opened=day();
+ const fresh=()=>{if(inApp()&&!document.hidden&&(day()!==opened||away&&Date.now()-away>18e5))location.reload()};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else{fresh();away=0}});
+ setInterval(fresh,6e4)}
 
 // kettlebell moves
 const MV=[
