@@ -11,3 +11,13 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Staff guides: open to anyone with the link, but kept out of Google
+[[headers]]
+  for = "/guide/wai-coach-guide.pdf"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/guide/wai-manager-guide.pdf"
+  [headers.values]
+    X-Robots-Tag = "noindex"
