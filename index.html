@@ -205,6 +205,9 @@ nav a{text-decoration:none}nav a:hover{color:var(--teal)}
 .wk tbody th{font:400 20px/1.2 var(--hf)}
 .wk tbody th small{display:block;font:500 14px/1.4 Montserrat,sans-serif;color:var(--soft)}
 .wk .k{display:block;border-left:4px solid var(--c);padding:8px 0 8px 10px;font-weight:600;color:var(--c)}
+.kinds:last-child{margin-bottom:0}.wk .k small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+#spaces{margin:0 0 20px}
+[data-space][hidden]{display:none}
 .wk .pill{margin:0 0 0 14px}
 .ttnote{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:24px;padding:20px;border-radius:14px;background:var(--pale)}
 .ttnote p{margin:0;max-width:60ch}
@@ -413,7 +416,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <h2 id="h-anamore">Anamore multipurpose studio</h2>
     <p class="lead">Slow down to go deeper. A calm studio for meditation, yoga, Pilates and dance, also open to professionals for rental.</p>
     <h3>Yoga, Pilates and meditation</h3>
-    <p>Meditation, yoga and Pilates sessions. Timetable dropping soon.</p>
+    <p>Pilates with Mathilde starts Monday 4 January. Yoga and meditation dates coming soon. <a href="#timetable" data-studio>See the studio timetable</a>.</p>
     <div class="btns"><a class="btn o" href="https://wa.me/23059347110">Ask about Anamore</a></div>
    </div>
   </div>
@@ -478,25 +481,41 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap tt">
   <div>
    <h2 id="h-tt">No excuses: there’s a class for your day</h2>
+   <div class="seg" role="group" aria-label="Choose a space" id="spaces">
+    <button type="button" data-s="platform" aria-pressed="true">WAI Platform</button>
+    <button type="button" data-s="studio" aria-pressed="false">Anamore Studio</button>
+   </div>
+   <div data-space="platform">
    <p class="lead">X WAI Z and WAI Cyclone swap time slots every week. Only free one day, at one time? You still get to try both styles over two weeks.</p>
-   <p>Week 1 starts Monday 4 January 2027. Then Week 1 and Week 2 repeat. Classes are 60 minutes and open to mixed fitness levels.</p>
+   <p>Coached by Sergii. Week 1 starts Monday 4 January 2027. Then Week 1 and Week 2 repeat. Classes are 60 minutes and open to mixed fitness levels.</p>
    <dl class="kinds">
     <div class="x"><dt>X WAI Z<span>Strength and performance</span></dt><dd>WAI’s signature strength session. Strength, power, technique and quality repetitions, with good recovery between efforts.</dd></div>
     <div class="c"><dt>WAI Cyclone<span>Conditioning and general fitness</span></dt><dd>The energetic conditioning session. Cardiovascular fitness, work capacity and muscular endurance. Workouts change regularly.</dd></div>
     <div class="w"><dt>WAIned Down<span>Mobility and movement quality</span></dt><dd>A lower-intensity session: mobility, flexibility, stability and active recovery. A complete class in its own right.</dd></div>
    </dl>
+   </div>
+   <div data-space="studio" hidden>
+   <p class="lead">Pilates with Mathilde, in the same time slots as the platform.</p>
+   <p>Starts Monday 4 January 2027. The same classes every week, 60 minutes each, Rs 500 a class.</p>
+   <dl class="kinds">
+    <div class="b"><dt>Pilates<span>With Mathilde</span></dt><dd>Slow, controlled work for the deep core, posture and balance.</dd></div>
+    <div class="w"><dt>Yoga, stretching and meditation<span>Coming soon</span></dt><dd>Classes and times to be announced.</dd></div>
+   </dl>
+   </div>
   </div>
   <div>
    <div class="days" role="group" aria-label="Choose a day" id="days"></div>
    <p id="dayinfo" style="color:var(--soft);font-size:15px"></p>
    <table class="wk" id="sess"></table>
+   <p id="studioask" hidden style="margin-top:16px"><a class="btn g" href="https://wa.me/23059347110">Ask about yoga and meditation</a></p>
    <p id="prestart" style="font-size:15px" hidden>Want to train before 4 January? This week’s classes are on the <a href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">booking page</a>.</p>
   </div>
  </div>
  <div class="wrap">
   <div class="ttnote">
-   <p><strong>Personal training, Monday to Friday:</strong> regular sessions 06:00 to 06:55, and by booking 09:45 to 10:45 and 11:30 to 12:30. <a href="https://wa.me/23059347110">Book with the coach on WhatsApp</a>.</p>
-   <a class="btn o" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
+   <p data-space="platform"><strong>Personal training, Monday to Friday:</strong> regular sessions 06:00 to 06:55, and by booking 09:45 to 10:45 and 11:30 to 12:30. <a href="https://wa.me/23059347110">Book with the coach on WhatsApp</a>.</p>
+   <p data-space="studio" hidden><strong>Teach or host here:</strong> the studio is also open to professionals for rental. <a href="https://wa.me/23059347110">Ask us on WhatsApp</a>.</p>
+   <a class="btn o" data-space="platform" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
   </div>
  </div>
 </section>
@@ -525,8 +544,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <table>
    <thead><tr><th>Package</th><th>How it works</th><th>Price</th></tr></thead>
    <tbody>
-    <tr><th>Drop-in class</th><td>Show up when it suits you. One class, zero commitment.</td><td>Rs 700</td></tr>
-    <tr><th>Class packs</th><td>Grab 10, 20 or 30 classes. Use them at your own pace.</td><td class="pr"><span><strong>10 classes:</strong> Rs 6,000 (Rs 600 a class, use within 2 months)</span><span><strong>20 classes:</strong> Rs 11,000 (Rs 550 a class, use within 3 months)</span><span><strong>30 classes:</strong> Rs 15,000 (Rs 500 a class, use within 4 months)</span></td></tr>
+    <tr><th>Drop-in class</th><td>Show up when it suits you. One class, zero commitment.</td><td class="pr"><span><strong>WAI Platform:</strong> Rs 700</span><span><strong>Anamore Studio Pilates:</strong> Rs 500</span></td></tr>
+    <tr><th>Class packs</th><td>Grab 10, 20 or 30 WAI Platform classes. Use them at your own pace.</td><td class="pr"><span><strong>10 classes:</strong> Rs 6,000 (Rs 600 a class, use within 2 months)</span><span><strong>20 classes:</strong> Rs 11,000 (Rs 550 a class, use within 3 months)</span><span><strong>30 classes:</strong> Rs 15,000 (Rs 500 a class, use within 4 months)</span></td></tr>
     <tr><th>Your own group</th><td>Train with your friends, colleagues or family. Your group, your time slot, regular sessions.</td><td><a href="https://wa.me/23059347110">Speak with the coach</a></td></tr>
    </tbody>
   </table>
@@ -676,7 +695,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <div><h2>On this site</h2><ul>
     <li><a href="#space">The space</a></li><li><a href="#anamore">Anamore Studio</a></li><li><a href="#training-space">WAI Training Space</a></li><li><a href="#monkey-bars">Monkey Bar Space</a></li><li><a href="#programmes">Classes</a></li><li><a href="#timetable">Timetable</a></li><li><a href="#schedule">Packages</a></li><li><a href="#story">Our story</a></li><li><a href="#coach">Your coach</a></li><li><a href="#register">Register</a></li><li><a href="#resources">Resources</a></li><li><a href="#trackers">Trackers</a></li><li><a href="#contact">Contact</a></li>
    </ul></div>
-   <div><h2>Classes</h2><ul><li>X WAI Z</li><li>WAI Cyclone</li><li>WAIned Down</li><li>WAI Weekend Bootcamp</li><li>Personal training</li></ul></div>
+   <div><h2>Classes</h2><ul><li>X WAI Z</li><li>WAI Cyclone</li><li>WAIned Down</li><li>WAI Weekend Bootcamp</li><li>Pilates</li><li>Personal training</li></ul></div>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
   </div>
   <div class="base"><span>© 2026 Wellness Athletics Integrated (WAI)</span><span>Photographs: WAI</span></div>
@@ -713,6 +732,10 @@ const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['
 const CYCLE=Date.UTC(2027,0,4);
 const TIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
 const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
+// Anamore Studio: same slots, same classes every week. P = Pilates, - = no class yet.
+KIND.P=['Pilates','pilates','b'];
+const STUDIO={1:'-P--',2:'P-P-',3:'-P-P',4:'P---',5:'-P--',6:'----'};
+let space='platform';
 const swap=k=>({X:'C',C:'X'})[k]||k;
 const now=mu();const today=now.day;
 let sel=today>=1&&today<=6?today:1;
@@ -722,7 +745,14 @@ const DAY=864e5,todayMs=Math.floor(now.date.getTime()/DAY)*DAY;
 // next date, today included, on which this weekday falls in Week 1 or Week 2
 const nextIn=(d,week)=>{let t=CYCLE+(d-1+(week-1)*7)*DAY;while(t<todayMs)t+=14*DAY;return t};
 const when=t=>t===todayMs?'Today':new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const drawStudio=()=>{
+ const rows=TIMES.filter((t,i)=>STUDIO[sel][i]==='P'),u=BK('P'),n=rows.length;
+ $('#dayinfo').textContent=DAYS[sel]+': '+(n?`${n} Pilates class${n>1?'es':''}, every week. Tap a class to book.`:'no studio class yet.');
+ $('#sess').setAttribute('aria-label',DAYS[sel]+' classes, Anamore Studio');
+ $('#sess').innerHTML=n?'<thead><tr><th scope="col">Time</th><th scope="col">Class</th></tr></thead><tbody>'+rows.map(t=>`<tr><th scope="row">${t[0]}<small>to ${t[1]}</small></th><td>${u?`<a class="k b" href="${u}">Pilates<small>With Mathilde</small></a>`:'<span class="k b">Pilates<small>With Mathilde</small></span>'}</td></tr>`).join('')+'</tbody>':'';
+};
 const drawTT=()=>{
+ if(space==='studio')return drawStudio();
  const sat=sel===6,rows=sat?[['10:00','11:30','B','B']]:TIMES.map((t,i)=>[...t,WEEK1[sel][i],swap(WEEK1[sel][i])]);
  const d1=nextIn(sel,1),d2=nextIn(sel,2),nm=now.h*60+now.m;
  const next=rows.findIndex(r=>{const [h,m]=r[0].split(':').map(Number);return h*60+m>nm});
@@ -734,9 +764,14 @@ const drawTT=()=>{
   +'<tbody>'+rows.map((r,i)=>`<tr><th scope="row">${r[0]}<small>to ${r[1]}</small></th>`+(sat?`<td colspan="2">${cell('B',i===next&&Math.min(d1,d2)===todayMs)}</td>`
   :`<td>${cell(r[2],i===next&&d1===todayMs)}</td><td>${cell(r[3],i===next&&d2===todayMs)}</td>`)+'</tr>').join('')+'</tbody>';
 };
-$('#prestart').hidden=todayMs>=CYCLE;
+const setSpace=v=>{space=v;
+ document.querySelectorAll('[data-space]').forEach(x=>x.hidden=x.dataset.space!==v);
+ $('#spaces').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===v));
+ $('#prestart').hidden=v==='studio'||todayMs>=CYCLE;$('#studioask').hidden=v!=='studio';drawTT()};
+$('#spaces').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpace(b.dataset.s)});
+document.querySelector('[data-studio]').addEventListener('click',()=>setSpace('studio'));
 days.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.d;days.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTT()});
-drawTT();
+setSpace('platform');
 
 // pack planner
 let pack=20;const rng=$('#perwk');
