@@ -486,9 +486,9 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <article class="cl b" id="class-wai-weekend-bootcamp"><h3>WAI Weekend Bootcamp</h3><p class="kd">The long Saturday session</p><p>Ninety minutes of group training to start the weekend. Mixed levels train together, with easier and harder options for each exercise.</p>
     <dl><div><dt>Length</dt><dd>90 minutes</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 850</dd></div></dl>
     <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/wai-weekend-bootcamp">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="B"></div></details></article>
-   <article class="cl cc" id="class-coachs-choice"><h3>Coach’s choice</h3><p class="kd">Morning group class</p><p>Forty-five minutes to start the day. Sergii picks the session each morning.</p>
+   <article class="cl cc" id="class-coach-s-choice"><h3>Coach’s choice</h3><p class="kd">Morning group class</p><p>Forty-five minutes to start the day. Sergii picks the session each morning.</p>
     <dl><div><dt>Length</dt><dd>45 minutes</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii. 12 places</dd></div><div><dt>Price</dt><dd>Rs 500</dd></div></dl>
-    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20the%2006%3A45%20coach%E2%80%99s%20choice%20class.">Call to book</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="H"></div></details></article>
+    <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/service-page/coach-s-choice">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="H"></div></details></article>
    <article class="cl od" id="class-curated-groups"><h3>Curated on-demand group or personal training</h3><p class="kd">One hour, made for you or your group</p><p>Train on your own, or with friends, family or colleagues. Tell us your level and goals, choose a free slot, and Sergii builds the session around you.</p>
     <dl><div><dt>Length</dt><dd>1 hour</dd></div><div><dt>Where</dt><dd>WAI Platform, with Sergii</dd></div><div><dt>Price</dt><dd>Price to be confirmed</dd></div></dl>
     <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20a%20one-hour%20slot%20for%20a%20curated%20on-demand%20group%20or%20personal%20training.">Call to book</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="G"></div></details></article>
@@ -835,7 +835,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <div><h2>On this site</h2><ul>
     <li><a href="#timetable">Timetable and booking</a></li><li><a href="#classes">Classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Science</a></li><li><a href="#story">Our story</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#contact">Contact</a></li>
    </ul></div>
-   <div><h2>Classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coachs-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
+   <div><h2>Classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coach-s-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
   </div>
   <div class="base"><span>© 2026 Wellness Athletics Integrated (WAI)</span><span>Photographs: WAI</span></div>
@@ -870,11 +870,11 @@ const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['
 const CYCLE=null;
 if(CYCLE)document.querySelectorAll('[data-start]').forEach(x=>x.textContent=x.dataset.start+' '+new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',',''));
 // WAI Platform, Monday to Friday. TIMES are the four rotating classes, DAILY is the same every weekday.
-// T = personal training, H = coach's choice, G = one hour on demand, for a group or personal training. No Wix page yet, so these three are booked on WhatsApp.
+// T = personal training, H = coach's choice, G = one hour on demand, for a group or personal training. T and G have a Wix page but are booked on WhatsApp.
 const TIMES=[['07:45','08:45'],['09:00','10:00'],['15:15','16:15'],['17:45','18:45']];
 const DAILY=[['06:00','06:30','T'],['06:45','07:30','H'],['10:15','11:15','G'],['11:30','12:30','G'],['12:45','13:45','G'],['14:00','15:00','G'],['16:30','17:30','G']];
 KIND.T=['Personal training','personal-training','pt','personal training'];
-KIND.H=['Coach’s choice','coachs-choice','cc','the 06:45 coach’s choice class'];
+KIND.H=['Coach’s choice','coach-s-choice','cc'];
 KIND.G=['Curated on-demand group or personal training','curated-groups','od','a one-hour slot for a curated on-demand group or personal training'];
 // Anamore Studio keeps its own times.
 const STIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
