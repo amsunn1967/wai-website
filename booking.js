@@ -201,6 +201,12 @@ box.addEventListener('click', e => {
   const s = e.target.closest('[data-slot]');
   if (s) { chosen = slots.find(x => x.id === s.dataset.slot); showForm(); }
 });
+// Clear a field's error as soon as the customer corrects it; it is checked again on send.
+box.addEventListener('input', e => {
+  if (e.target.getAttribute('aria-invalid') !== 'true') return;
+  e.target.setAttribute('aria-invalid', false);
+  main.querySelector(`#bk-${e.target.name}-err`).textContent = '';
+});
 box.addEventListener('submit', e => { e.preventDefault(); send(e.target); });
 box.addEventListener('close', () => {
   chosen = null;
