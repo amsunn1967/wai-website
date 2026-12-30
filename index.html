@@ -508,7 +508,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <p id="dayinfo" style="color:var(--soft);font-size:15px"></p>
    <table class="wk" id="sess"></table>
    <p id="studioask" hidden style="margin-top:16px"><a class="btn g" href="https://wa.me/23059347110">Ask about yoga and meditation</a></p>
-   <p id="prestart" style="font-size:15px" hidden>Want to train now? This week’s classes are on the <a href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">booking page</a>.</p>
+   <p id="prestart" style="font-size:15px" hidden>Want to train now? <a href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online" data-online="See this week’s classes">Ask us about this week’s classes</a>.</p>
   </div>
  </div>
  <div class="wrap">
@@ -527,7 +527,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <ol class="steps">
    <li><h3>Chat with a coach</h3><p>Tell us your goals, your experience and your injuries. We’ll point you to the right class.</p></li>
    <li><h3>Join an intro session</h3><p>Your free 30-minute trial group class: learn the moves, meet the crew and feel what expert coaching is like.</p></li>
-   <li><h3>Pick a pack and book</h3><p>No lock-in. Grab a drop-in or a class pack and book online.</p></li>
+   <li><h3>Pick a pack and book</h3><p>No lock-in. Grab a drop-in or a class pack and <span data-online="book online">book on WhatsApp</span>.</p></li>
   </ol>
   <div class="cards2">
    <div class="box"><h3>Live nearby? Try a free 30-minute class</h3><p>West Coast locals: your first 30-minute group class is free until 5 January. Limited spots, first come, first served.</p></div>
@@ -540,7 +540,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <section id="schedule" class="pk" aria-labelledby="h-pk">
  <div class="wrap">
   <h2 id="h-pk">No contracts. No lock-in. Just train.</h2>
-  <p class="lead">Pay for the classes you take. Nothing else. Book online: first come, first served.</p>
+  <p class="lead">Pay for the classes you take. Nothing else. <span data-online="Book online">Book on WhatsApp</span>: first come, first served.</p>
   <table>
    <thead><tr><th>Package</th><th>How it works</th><th>Price</th></tr></thead>
    <tbody>
@@ -723,11 +723,12 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
  const i=t.indexOf(Math.min(...t));slots[i].classList.add('nx');slots[i].querySelector('span').insertAdjacentHTML('beforeend',' <span class="pill">Next</span>');}
 
 // timetable
-const WIX_LIVE=true; // Wix booking site published 16 Dec 2026
+// false = every Book button opens WhatsApp. Wix needs a paid plan to take bookings; set to true once it can.
+const WIX_LIVE=false;
 const BKB='https://amsunn.wixsite.com/my-site-1';
-if(WIX_LIVE)document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);
+if(WIX_LIVE){document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);document.querySelectorAll('[data-online]').forEach(x=>x.textContent=x.dataset.online)}
 const WA='https://wa.me/23059347110';
-const BK=n=>!CYCLE?WA:WIX_LIVE?BKB+'/booking-calendar/'+KIND[n][1]:'';
+const BK=n=>CYCLE&&WIX_LIVE?BKB+'/booking-calendar/'+KIND[n][1]:WA;
 const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['WAIned Down','wained-down','w'],B:['WAI Weekend Bootcamp','wai-weekend-bootcamp','b']};
 // Two-week rotation. X and C swap in Week 2, D stays.
 // CYCLE is the Monday on which Week 1 starts, e.g. Date.UTC(2027,0,4). null = date to be confirmed:
@@ -736,7 +737,7 @@ const CYCLE=null;
 const OLDEND=Date.UTC(2027,0,3); // the earlier Wix classes run until the day before
 if(CYCLE)document.querySelectorAll('[data-start]').forEach(x=>x.textContent=x.dataset.start+' '+new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',',''));
 else{$('#ttbook').href=WA;$('#ttbook').textContent='Ask about a class'}
-const TAP=CYCLE?'Tap a class to book.':'Tap a class to ask about it on WhatsApp.';
+const TAP=CYCLE&&WIX_LIVE?'Tap a class to book.':'Tap a class to ask about it on WhatsApp.';
 const TIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
 const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
 // Extra classes on top of the two-week plan, same every week.
