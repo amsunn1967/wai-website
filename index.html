@@ -265,23 +265,23 @@ input[type=range]{width:100%;accent-color:var(--mint);height:32px}
 .soon{display:inline-block;background:var(--orange);color:#1a1a1a;font-weight:700;font-size:14px;border-radius:99px;padding:4px 14px;margin-bottom:12px}
 .sips{list-style:none;margin:20px 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.sips li{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-weight:600}
 .you{background:#03606a;color:#fff;border-radius:18px;padding:clamp(24px,3vw,38px)}.you .btns{margin-top:20px}
-.cafe .pun,.coach .pun,.box.sb .pun{font:400 clamp(21px,2vw,26px)/1.25 var(--hf);color:var(--ink);margin:2px 0 10px}.beh{margin-top:clamp(48px,6vw,76px)}.h3b.mean{margin-top:clamp(48px,6vw,76px)}
+.cafe .pun,.box.sb .pun{font:400 clamp(21px,2vw,26px)/1.25 var(--hf);color:var(--ink);margin:2px 0 10px}.beh{margin-top:clamp(48px,6vw,76px)}.h3b.mean{margin-top:clamp(48px,6vw,76px)}
 .wai{display:grid;gap:14px;margin:0 0 clamp(44px,6vw,72px)}
 .wai div{display:flex;align-items:center;gap:18px;width:min(520px,80%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 22px}
 .wai div:nth-child(2){margin-left:min(27%,300px)}.wai div:nth-child(3){margin-left:auto}
 .wai dt{font:400 clamp(56px,7vw,92px)/.95 var(--hf);color:var(--teal);min-width:1.05em}
 .wai div:nth-child(2) dt{color:var(--orange)}
 .wai dd{margin:0;color:var(--soft);font-size:clamp(15px,1.3vw,17px)}.wai dd b{display:block;color:var(--ink);font-size:clamp(21px,2.2vw,28px);font-weight:600;line-height:1.25}
-@media(max-width:700px){.sb{width:85%}.sb.bow{width:100%;grid-template-columns:minmax(0,43%) minmax(0,1fr)}.bow img{aspect-ratio:3/5;object-fit:cover;object-position:46% 50%}.wai div{width:82%;padding:12px 16px;gap:12px}.wai div:nth-child(2){margin-left:9%}.wai dt{font-size:52px}#coach figure{width:78%;justify-self:end}}
+@media(max-width:700px){.sb{width:85%}.sb.bow{width:100%;grid-template-columns:minmax(0,43%) minmax(0,1fr)}.bow img{aspect-ratio:3/5;object-fit:cover;object-position:46% 50%}.wai div{width:82%;padding:12px 16px;gap:12px}.wai div:nth-child(2){margin-left:9%}.wai dt{font-size:52px}}
 blockquote{margin:28px 0 0;padding:26px 28px;background:var(--pale);border-radius:16px;font-size:clamp(19px,1.8vw,22px);font-weight:500}
 figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
-.coach{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,56px);align-items:center;margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
+.box.sb.coach{width:min(960px,100%);display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:clamp(20px,3vw,40px);align-items:start}.coach p+p{margin-top:12px}
 .coach img{display:block;width:100%;height:auto}.coach figure{margin:0;border-radius:18px;overflow:hidden;max-width:380px}
 .facts{list-style:none;margin:20px 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .facts li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
 .facts span{display:block;font-size:13px;color:var(--soft)}
 .facts b{font-weight:600;font-size:15px}
-@media(max-width:860px){.coach{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+@media(max-width:860px){.box.sb.coach{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
 
 /* register */
 .reg{background:var(--pale)}
@@ -586,7 +586,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <article class="zc" id="anamore" aria-labelledby="h-anamore"><img src="images/anamore-grass.jpg" style="object-position:22% 50%" alt="Anamore multipurpose studio">
     <div class="bx"><span class="n">Zone 2</span><h3 id="h-anamore">Anamore Studio</h3>
      <p class="ld">Slow down to go deeper. A calm, multipurpose studio for meditation, yoga, Pilates and dance.</p>
-     <p>Pilates with Mathilde is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
+     <p>And why not a discussion group, a book reading or a small curated exhibition? There’s room for ideas here too.</p>
+     <p>Pilates is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
      <p>Are you a professional? Rent the studio for your own classes, workshops or retreats. <a href="https://wa.me/23059347110">Message us for dates and rates</a>.</p>
      <div class="btns"><a class="btn o" href="#ana-classes">See the studio classes</a></div></div></article>
    <article class="zc" id="monkey-bars" aria-labelledby="h-monkey"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass">
@@ -699,27 +700,26 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </div>
 
   <div class="stg beh" id="founders">
-   <div class="sb r"><h3 class="h3b">Behind the story: Eddy and Amanda</h3>
+   <div class="sb r"><h3 class="h3b">Behind the story: Eddy, Amanda and Sergii</h3>
     <p>Long before WAI, sport was already part of their own story.</p></div>
    <article class="box sb l"><h3>Eddy</h3><p class="pun">On your marks. Get set. Eddy.</p><p>A track and field national champion, now on the starting line of a new story: WAI.</p></article>
    <article class="box sb r"><h3>Amanda</h3><p class="pun">Grandfather. Father. Now daughter.</p><p>Three generations, one family, and sport on every shelf. In the early 1950s, their sports shops, K.&nbsp;Sunassee and Sons, were the first to sell adidas in Mauritius. Le Coq Sportif and other brands lined up beside it. Now it’s Amanda’s turn, and the next chapter is WAI.</p></article>
-  </div>
-
-  <div class="coach" id="coach">
+   <article class="box sb l coach" id="coach">
    <figure><img src="images/coach.jpg" alt="Sergii Kostianyi, WAI coach" width="406" height="508"></figure>
    <div>
-    <h3 class="h3b">Meet your coach: Sergii Kostianyi</h3>
+    <h3>Sergii Kostianyi, your coach</h3>
     <p class="pun">Swim. Bike. Run. Leap.</p>
     <p>Former semi-professional swimmer. Ironman finisher. Sergii has trained and competed at a high level for years, and he knows exactly what it takes to build strength, endurance and the discipline to keep going.</p>
     <p>Then there’s the leap. After studying sports science at Humboldt University of Berlin, Germany, he took a leap of faith and brought his knowledge and skills to this small island. Here, he has built his family. Now he’s here to help you build your strength.</p>
     <p>Every class starts with evidence. Then he shapes it around your level, your body and your goals.</p>
-    <ul class="facts" aria-label="Meet your coach">
+    <ul class="facts" aria-label="Sergii in short">
      <li><span>Swimming</span><b>Semi-pro swimmer</b></li>
      <li><span>Endurance</span><b>Ironman finisher</b></li>
      <li><span>Study</span><b>Sports science, Humboldt University</b></li>
     </ul>
     <a class="btn o" href="https://wa.me/23059347110">Speak with the coach</a>
    </div>
+   </article>
   </div>
 
   <div class="com" id="community">
