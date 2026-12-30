@@ -487,7 +487,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    </div>
    <div data-space="platform">
    <p class="lead">X WAI Z and WAI Cyclone swap time slots every week. Only free one day, at one time? You still get to try both styles over two weeks.</p>
-   <p>Week 1 starts Monday 4 January 2027. Then Week 1 and Week 2 repeat. Classes are 60 minutes and open to mixed fitness levels.</p>
+   <p>Coached by Sergii. Week 1 starts Monday 4 January 2027. Then Week 1 and Week 2 repeat. Classes are 60 minutes and open to mixed fitness levels.</p>
    <dl class="kinds">
     <div class="x"><dt>X WAI Z<span>Strength and performance</span></dt><dd>WAI’s signature strength session. Strength, power, technique and quality repetitions, with good recovery between efforts.</dd></div>
     <div class="c"><dt>WAI Cyclone<span>Conditioning and general fitness</span></dt><dd>The energetic conditioning session. Cardiovascular fitness, work capacity and muscular endurance. Workouts change regularly.</dd></div>
@@ -498,7 +498,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <p class="lead">Slow down to go deeper. Yoga, Pilates, stretching and meditation, in the same time slots as the platform.</p>
    <p>The same classes every week, 60 minutes on weekdays and 90 on Saturday. Opening date coming soon.</p>
    <dl class="kinds">
-    <div class="b"><dt>Pilates</dt><dd>Slow, controlled work for the deep core, posture and balance.</dd></div>
+    <div class="b"><dt>Pilates<span>With Mathilde</span></dt><dd>Slow, controlled work for the deep core, posture and balance.</dd></div>
     <div class="x"><dt>Active yoga: Vinyasa and Hatha</dt><dd>Vinyasa flows from pose to pose with the breath. Hatha holds each pose for longer, at a steady pace.</dd></div>
     <div class="w"><dt>Calm yoga: Yin and Restorative</dt><dd>Yin uses long, quiet floor poses for hips and back. Restorative uses props, so the body can fully rest.</dd></div>
     <div class="c"><dt>Stretch, meditation and breathwork</dt><dd>Guided stretching to release tight muscles. Guided stillness and breathing to quiet the noise.</dd></div>
@@ -735,7 +735,7 @@ const CYCLE=Date.UTC(2027,0,4);
 const TIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
 const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
 // Anamore Studio: same slots, same classes every week. Links go to WhatsApp until the classes open in Wix.
-const SK={P:['Pilates','Deep core and posture','b'],V:['Vinyasa Yoga','Flowing, energetic','x'],H:['Hatha Yoga','Steady, all levels','x'],Y:['Yin Yoga','Long floor holds','w'],R:['Restorative Yoga','Props, deep rest','w'],S:['Stretch and Release','Guided stretching','c'],M:['Meditation and Breathwork','Guided stillness','c'],W:['Weekend Yoga and Meditation','Flow, stretch, stillness','x']};
+const SK={P:['Pilates','With Mathilde','b'],V:['Vinyasa Yoga','Flowing, energetic','x'],H:['Hatha Yoga','Steady, all levels','x'],Y:['Yin Yoga','Long floor holds','w'],R:['Restorative Yoga','Props, deep rest','w'],S:['Stretch and Release','Guided stretching','c'],M:['Meditation and Breathwork','Guided stillness','c'],W:['Weekend Yoga and Meditation','Flow, stretch, stillness','x']};
 const STUDIO={1:'VPSY',2:'PHPV',3:'HPMP',4:'PSHM',5:'VPSR'};
 let space='platform';
 const swap=k=>({X:'C',C:'X'})[k]||k;
