@@ -191,13 +191,21 @@ nav a{text-decoration:none}nav a:hover{color:var(--teal)}
 .days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .days button,.seg button,.flt button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .days button[aria-pressed=true],.seg button[aria-pressed=true],.flt button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
-.sess{list-style:none;margin:0;padding:0}
-.sess li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
-.sess .t{font-weight:700;font-size:20px}
-.sess .k{font-weight:600}
-.sess .d{grid-column:2;color:var(--soft);font-size:15px}
-.sess .pill{grid-row:1;grid-column:3}
-.sess li.free .t{color:var(--teal)}
+.x{--c:light-dark(#1b7f56,#5cc79a)}.c{--c:light-dark(#b85f00,#f0a050)}.w{--c:light-dark(#2f6cb3,#86b6ee)}.b{--c:light-dark(#048793,#4fc3cd)}
+.kinds{margin:24px 0 0;display:grid;gap:16px}
+.kinds div{border-left:4px solid var(--c);padding-left:14px}
+.kinds dt{font-weight:700;color:var(--c)}
+.kinds dt span{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.kinds dd{margin:4px 0 0;font-size:15px}
+.wk{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:0}.wk thead{display:table-header-group}.wk tr{display:table-row;border:0}
+.wk th,.wk td{border:0;padding:12px 8px;text-align:left;vertical-align:middle;border-top:1px solid var(--line);background:none;color:var(--ink)}
+.wk thead th{border-top:0;padding-top:4px;font-size:14px;letter-spacing:.04em}
+.wk thead small{display:block;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--soft)}
+.wk th:first-child{width:5.2em;padding-left:0}
+.wk tbody th{font:400 20px/1.2 var(--hf)}
+.wk tbody th small{display:block;font:500 14px/1.4 Montserrat,sans-serif;color:var(--soft)}
+.wk .k{display:block;border-left:4px solid var(--c);padding:8px 0 8px 10px;font-weight:600;color:var(--c)}
+.wk .pill{margin:0 0 0 14px}
 .ttnote{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;margin-top:24px;padding:20px;border-radius:14px;background:var(--pale)}
 .ttnote p{margin:0;max-width:60ch}
 @media(max-width:860px){.tt{grid-template-columns:1fr}}
@@ -434,7 +442,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <h2 id="h-monkey">Monkey Bar Space</h2>
     <p class="lead">Get off the ground. Hang, swing, climb and master your own bodyweight.</p>
     <ul class="kit"><li>Monkey bar ladder</li><li>Pull-up bars</li><li>Dip bars</li><li>Gymnastic rings</li><li>Climbing rope</li><li>Rope ladder</li><li>Wall ladder</li></ul>
-    <div class="btns"><a class="btn o" href="#timetable">See calisthenics classes</a></div>
+    <div class="btns"><a class="btn o" href="#timetable">See the timetable</a></div>
    </div>
   </div>
  </div>
@@ -470,17 +478,24 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap tt">
   <div>
    <h2 id="h-tt">No excuses: there’s a class for your day</h2>
-   <p class="lead">Classes Monday to Saturday, 06:45 to 19:00. Each day's main class runs three times: early morning, after work and evening.</p>
+   <p class="lead">X WAI Z and WAI Cyclone swap time slots every week. Only free one day, at one time? You still get to try both styles over two weeks.</p>
+   <p>Week 1 starts Monday 4 January 2027. Then Week 1 and Week 2 repeat. Classes are 60 minutes and open to mixed fitness levels.</p>
+   <dl class="kinds">
+    <div class="x"><dt>X WAI Z<span>Strength and performance</span></dt><dd>WAI’s signature strength session. Strength, power, technique and quality repetitions, with good recovery between efforts.</dd></div>
+    <div class="c"><dt>WAI Cyclone<span>Conditioning and general fitness</span></dt><dd>The energetic conditioning session. Cardiovascular fitness, work capacity and muscular endurance. Workouts change regularly.</dd></div>
+    <div class="w"><dt>WAIned Down<span>Mobility and movement quality</span></dt><dd>A lower-intensity session: mobility, flexibility, stability and active recovery. A complete class in its own right.</dd></div>
+   </dl>
   </div>
   <div>
    <div class="days" role="group" aria-label="Choose a day" id="days"></div>
    <p id="dayinfo" style="color:var(--soft);font-size:15px"></p>
-   <ul class="sess" id="sess"></ul>
+   <table class="wk" id="sess"></table>
+   <p id="prestart" style="font-size:15px" hidden>Want to train before 4 January? This week’s classes are on the <a href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">booking page</a>.</p>
   </div>
  </div>
  <div class="wrap">
   <div class="ttnote">
-   <p>Want your own crew or a one-to-one? Weekday slots at 08:00, 11:00 and 20:00, plus Saturday late morning and evening. Book with the coach.</p>
+   <p><strong>Personal training, Monday to Friday:</strong> regular sessions 06:00 to 06:55, and by booking 09:45 to 10:45 and 11:30 to 12:30. <a href="https://wa.me/23059347110">Book with the coach on WhatsApp</a>.</p>
    <a class="btn o" href="https://wa.me/23059347110" data-wix="https://amsunn.wixsite.com/my-site-1/book-online">Book a class</a>
   </div>
  </div>
@@ -661,7 +676,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <div><h2>On this site</h2><ul>
     <li><a href="#space">The space</a></li><li><a href="#anamore">Anamore Studio</a></li><li><a href="#training-space">WAI Training Space</a></li><li><a href="#monkey-bars">Monkey Bar Space</a></li><li><a href="#programmes">Classes</a></li><li><a href="#timetable">Timetable</a></li><li><a href="#schedule">Packages</a></li><li><a href="#story">Our story</a></li><li><a href="#coach">Your coach</a></li><li><a href="#register">Register</a></li><li><a href="#resources">Resources</a></li><li><a href="#trackers">Trackers</a></li><li><a href="#contact">Contact</a></li>
    </ul></div>
-   <div><h2>Classes</h2><ul><li>Strength</li><li>Smart lifting</li><li>Isometrics</li><li>Bone health</li><li>Silver Gen</li><li>Competition prep</li></ul></div>
+   <div><h2>Classes</h2><ul><li>X WAI Z</li><li>WAI Cyclone</li><li>WAIned Down</li><li>WAI Weekend Bootcamp</li><li>Personal training</li></ul></div>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
   </div>
   <div class="base"><span>© 2026 Wellness Athletics Integrated (WAI)</span><span>Photographs: WAI</span></div>
@@ -692,27 +707,34 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 const WIX_LIVE=true; // Wix booking site published 16 Dec 2026
 const BKB='https://amsunn.wixsite.com/my-site-1';
 if(WIX_LIVE)document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);
-const BKS={'Pyramid Power':'pyramid-power',"Women's Strength & Bone Health":'women-s-strength-bone-health','Lunch Express':'lunch-express','Free 30-minute taster':'free-30-min-trial-class','Calisthenics':'calisthenics','Mobility & Core':'mobility-core','Strongman':'strongman','Iso-Strength':'iso-strength','Functional HIIT':'functional-hiit','HIIT – partner format':'hiit-partner-format'};
-const BK=n=>WIX_LIVE&&BKS[n]?BKB+'/booking-calendar/'+BKS[n]:'';
-const TT={
- 1:[['06:45','Pyramid Power','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:00','Pyramid Power','High intensity'],['18:00','Pyramid Power','High intensity']],
- 2:[['06:45','Calisthenics','Skill and strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:00','Calisthenics','Skill and strength'],['18:00','Calisthenics','Skill and strength']],
- 3:[['06:45','Mobility & Core','Low intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['16:30','Free 30-minute taster','Free for locals','Free'],['17:00','Strongman','Heavy, low volume'],['18:00','Strongman','Heavy, low volume']],
- 4:[['06:45','Iso-Strength','Controlled strength'],['09:30','Mobility & Core','Low intensity'],['12:15','Lunch Express','45 minutes'],['16:00','Competition prep squad','By invitation'],['17:00','Iso-Strength','Controlled strength'],['18:00','Iso-Strength','Controlled strength']],
- 5:[['06:45','Functional HIIT','High intensity'],['09:30',"Women's Strength & Bone Health",'Beginner to moderate'],['12:15','Lunch Express','45 minutes'],['17:00','Functional HIIT','High intensity'],['18:00','Functional HIIT','High intensity']],
- 6:[['07:00','HIIT – partner format','Community class'],['08:15','HIIT – partner format','Community class'],['09:30','Free 30-minute taster','Visitors welcome','Free'],['10:00',"Women's Strength & Bone Health",'Beginner to moderate'],['16:00','Competition prep','By invitation'],['17:30','Mobility & Core','Low intensity']]
-};
+const BK=n=>WIX_LIVE?BKB+'/booking-calendar/'+KIND[n][1]:'';
+const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['WAIned Down','wained-down','w'],B:['WAI Weekend Bootcamp','wai-weekend-bootcamp','b']};
+// Two-week rotation. Week 1 starts on CYCLE (a Monday); X and C swap in Week 2, D stays.
+const CYCLE=Date.UTC(2027,0,4);
+const TIMES=[['07:15','08:15'],['08:30','09:30'],['15:30','16:30'],['18:00','19:00']];
+const WEEK1={1:'XCCX',2:'CXDC',3:'XCXD',4:'CXCC',5:'XDXX'};
+const swap=k=>({X:'C',C:'X'})[k]||k;
 const now=mu();const today=now.day;
 let sel=today>=1&&today<=6?today:1;
 const days=$('#days');
 days.innerHTML=[1,2,3,4,5,6].map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===sel}">${DAYS[d].slice(0,3)}</button>`).join('');
+const DAY=864e5,todayMs=Math.floor(now.date.getTime()/DAY)*DAY;
+// next date, today included, on which this weekday falls in Week 1 or Week 2
+const nextIn=(d,week)=>{let t=CYCLE+(d-1+(week-1)*7)*DAY;while(t<todayMs)t+=14*DAY;return t};
+const when=t=>t===todayMs?'Today':new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const drawTT=()=>{
- const list=TT[sel];const nm=now.h*60+now.m;
- let next=-1;if(sel===today)next=list.findIndex(r=>{const [h,m]=r[0].split(':').map(Number);return h*60+m>nm});
- $('#dayinfo').textContent=(sel===today?'Today, ':'')+DAYS[sel]+': '+list.length+' sessions';
- $('#sess').setAttribute('aria-label',DAYS[sel]+' sessions');
- $('#sess').innerHTML=list.map((r,i)=>`<li class="${r[3]?'free':''}"><span class="t">${esc(r[0])}</span>${BK(r[1])?`<a class="k" href="${BK(r[1])}">${esc(r[1])}</a>`:`<span class="k">${esc(r[1])}</span>`}${r[3]?`<span class="pill">${esc(r[3])}</span>`:(i===next?'<span class="pill">Next</span>':'')}<span class="d">${esc(r[2])}</span></li>`).join('');
+ const sat=sel===6,rows=sat?[['10:00','11:30','B','B']]:TIMES.map((t,i)=>[...t,WEEK1[sel][i],swap(WEEK1[sel][i])]);
+ const d1=nextIn(sel,1),d2=nextIn(sel,2),nm=now.h*60+now.m;
+ const next=rows.findIndex(r=>{const [h,m]=r[0].split(':').map(Number);return h*60+m>nm});
+ const cell=(k,on)=>{const [n,,c]=KIND[k],u=BK(k);return `${u?`<a class="k ${c}" href="${u}">${esc(n)}</a>`:`<span class="k ${c}">${esc(n)}</span>`}${on?'<span class="pill">Next</span>':''}`};
+ $('#dayinfo').textContent=DAYS[sel]+': '+(sat?'one 90-minute bootcamp, every week':'4 classes. Tap a class to book.');
+ $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
+ $('#sess').innerHTML=(sat?`<thead><tr><th scope="col">Time</th><th scope="col" colspan="2">Every week<small>Next: ${when(Math.min(d1,d2))}</small></th></tr></thead>`
+  :`<thead><tr><th scope="col">Time</th><th scope="col">Week 1<small>${when(d1)}</small></th><th scope="col">Week 2<small>${when(d2)}</small></th></tr></thead>`)
+  +'<tbody>'+rows.map((r,i)=>`<tr><th scope="row">${r[0]}<small>to ${r[1]}</small></th>`+(sat?`<td colspan="2">${cell('B',i===next&&Math.min(d1,d2)===todayMs)}</td>`
+  :`<td>${cell(r[2],i===next&&d1===todayMs)}</td><td>${cell(r[3],i===next&&d2===todayMs)}</td>`)+'</tr>').join('')+'</tbody>';
 };
+$('#prestart').hidden=todayMs>=CYCLE;
 days.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.d;days.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTT()});
 drawTT();
 
@@ -765,7 +787,7 @@ $('#goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 // training types + kettlebell rack
 const TR=[
  {kg:4,t:'Silver Gen',tg:'Mobility and strength for seniors',o:'Strong at every age. Flowing mobility and strength work to fight sarcopenia (age-related muscle loss) and extend your healthspan: stay active, independent and strong for longer.',c:'Balance drills, mobility flows and light bells, progressed at your own pace so each week feels a little easier.'},
- {kg:8,t:'Bone health for women',tg:"Women's Strength & Bone Health",img:'images/kettlebells-bands.jpg',o:'Strong bones are built, not born. Targeted resistance work for women: bone density, posture and confidence at every stage of life.',c:'Squats, carries and presses, coached so women of every age lift with confidence. Mon, Wed and Fri at 09:30, Sat at 10:00'},
+ {kg:8,t:'Bone health for women',tg:"Women's Strength & Bone Health",img:'images/kettlebells-bands.jpg',o:'Strong bones are built, not born. Targeted resistance work for women: bone density, posture and confidence at every stage of life.',c:'Squats, carries and presses, coached so women of every age lift with confidence.'},
  {kg:12,t:'Isometric training',tg:'Static holds, low impact',o:'Don’t move. Get stronger. Static holds that build strength, stability and joint resilience with low impact: perfect alongside other training or on your way back from a break.',c:'Planks, wall sits and holds on the bars and the ceiling rig: time under tension without heavy loading.'},
  {kg:16,t:'Kettlebells',tg:'Strength training',img:'images/kettlebells.jpg',o:'One bell. Total-body power. Progressions from your first swing to seasoned athlete.',c:'Rooted in the method of Pavel Tsatsouline, the coach who brought the Russian kettlebell to the West. Swings, get-ups, cleans and presses: one tool that builds power, grip, posture and stamina.'},
  {kg:20,t:'Strength training',tg:'Functional strength',o:'Strength you can use, in life and in sport. Kettlebells and progressive resistance, from first-timer to experienced athlete.',c:'Each block builds on the last, combining kettlebells, bodyweight and the ceiling rig, so you can see your progress week to week.'},
