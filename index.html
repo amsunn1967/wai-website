@@ -578,7 +578,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="bx"><span class="n">Zone 2</span><h3 id="h-anamore">Anamore Studio</h3>
      <p class="ld">Slow down to go deeper. A calm, multipurpose studio for meditation, yoga, Pilates and dance.</p>
      <p>And why not a discussion group, a book reading or a small curated exhibition? There’s room for ideas here too.</p>
-     <p>Pilates is on its way: <span data-start="starts">start date to be confirmed</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
+     <p>Pilates <span data-start="starts">starts Monday 4 January 2027</span>. Yoga and meditation dates coming soon. See <a href="#timetable" data-studio>the studio timetable</a>.</p>
      <p>Are you a professional? Rent the studio for your own classes, workshops or retreats. <a href="https://wa.me/23059347110">Message us for dates and rates</a>.</p>
      <div class="btns"><a class="btn o" href="#ana-classes">See the studio classes</a></div></div></article>
    <article class="zc" id="monkey-bars" aria-labelledby="h-monkey"><img src="images/monkey-bars-grass.jpg" alt="Illustration of a freestanding monkey bar rig with rings, ropes and ladders on green grass">
@@ -845,8 +845,9 @@ const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['
 // Two-week rotation. X and C swap in Week 2, D stays.
 // CYCLE is the Monday on which Week 1 starts, e.g. Date.UTC(2027,0,4). null = date to be confirmed:
 // no dates are shown.
-const CYCLE=null;
-if(CYCLE)document.querySelectorAll('[data-start]').forEach(x=>x.textContent=x.dataset.start+' '+new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',',''));
+const CYCLE=Date.UTC(2027,0,4);
+const FROM=CYCLE&&new Date(CYCLE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',','');
+document.querySelectorAll('[data-start]').forEach(x=>x.textContent=CYCLE?x.dataset.start+' '+FROM:'start date to be confirmed');
 // WAI Platform, Monday to Friday. TIMES are the four rotating classes, DAILY is the same every weekday.
 // T = personal training, H = coach's choice, G = one hour on demand, for a group or personal training. T and G have a Wix page but are booked on WhatsApp.
 const TIMES=[['07:45','08:45'],['09:00','10:00'],['15:15','16:15'],['17:45','18:45']];
@@ -885,7 +886,7 @@ const drawTT=()=>{const all=space==='studio'?studioSlots:slotsOf(week),rows=[];
  press('#spaces','s',space);press('#wksel','w',week);press('#days','d',sel);$('#wksel').hidden=space==='studio';
  $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
  $('#sess').innerHTML=rows.map(x=>{const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k" href="#class-${g}"><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${mins(x.t)} min. ${SUBT[x.k]}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">No studio class on ${DAYS[sel]} yet.</li>`;
- const date=CYCLE?'Next: '+when(space==='studio'?Math.min(nextIn(sel,1),nextIn(sel,2)):nextIn(sel,week))+'. ':'Start date to be confirmed. ';
+ const date=CYCLE?(todayMs<CYCLE?'Classes start '+FROM+'. ':'')+'Next: '+when(space==='studio'?Math.min(nextIn(sel,1),nextIn(sel,2)):nextIn(sel,week))+'. ':'Start date to be confirmed. ';
  $('#ttnote').textContent=date+(space==='studio'?'Pilates runs at the same times every week. Yoga, stretching and meditation are coming soon.':'X WAI Z and WAI Cyclone swap times every week, so you can try both. “Call to book” opens WhatsApp.');
  const times=[...new Set(all.map(x=>x.t[0]))].sort(),el=$('#gp');
  el.setAttribute('aria-label',space==='studio'?'Anamore Studio, every week':'WAI Platform, week '+week);
