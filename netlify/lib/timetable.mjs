@@ -4,6 +4,7 @@ const EVENTS = '/calendar/v3/events', ZONE = 'Indian/Mauritius', DAYS = ['SUNDAY
 export const today = () => new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
 export const plusDays = (date, n) => new Date(Date.parse(date + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const weekday = date => new Date(date + 'T00:00Z').getUTCDay();
+const slot = c => weekday(c.start.slice(0, 10)) + c.start.slice(10);
 const plusMinutes = (at, n) => new Date(Date.parse(at + ':00Z') + n * 6e4).toISOString().slice(0, 16);
 
 export const keyCall = async (method, path, body) => {
@@ -19,11 +20,16 @@ export async function classes(call, from, to) {
   const events = first.events || [];
   for (let next = first.pagingMetadata?.cursors?.next; next;) { const r = await page(next); events.push(...(r.events || [])); next = r.pagingMetadata?.cursors?.next; }
   const open = new Map(services.map(s => [s.id, s]));
-  return events.filter(e => e.status !== 'CANCELLED' && open.has(e.externalScheduleId) && e.adjustedStart.localDate.slice(0, 10) >= from).map(e => {
+  const list = events.filter(e => e.status !== 'CANCELLED' && open.has(e.externalScheduleId) && e.adjustedStart.localDate.slice(0, 10) >= from).map(e => {
     const s = open.get(e.externalScheduleId);
     return { id: e.id, series: e.recurringEventId || '', every: e.recurringEventId ? e.recurrenceRule?.interval || 1 : 0, revision: e.revision, start: e.adjustedStart.localDate.slice(0, 16), end: e.adjustedEnd.localDate.slice(0, 16),
-      name: s.name, slug: s.mainSlug?.name || '', space: e.location?.name || '', coach: e.resources?.[0]?.name || '', booked: Math.max(0, (e.totalCapacity || 0) - (e.remainingCapacity ?? e.totalCapacity ?? 0)), movedAlone: !!e.recurringEventId && !(e.inheritedFields || []).includes('TIME') };
+      name: s.name, slug: s.mainSlug?.name || '', space: e.location?.name || '', coach: e.resources?.[0]?.name || '', booked: Math.max(0, (e.totalCapacity || 0) - (e.remainingCapacity ?? e.totalCapacity ?? 0)) };
   }).sort((a, b) => (a.start < b.start ? -1 : 1));
+  // movedAlone: this one date is not on the usual weekday and time of its series
+  const usual = {};
+  for (const c of list) if (c.series) { const u = usual[c.series] ||= {}; u[slot(c)] = (u[slot(c)] || 0) + 1; }
+  for (const c of list) c.movedAlone = !!c.series && slot(c) !== Object.entries(usual[c.series]).sort((a, b) => b[1] - a[1])[0][0];
+  return list;
 }
 
 // The classes a suggestion is about. s: {kind: 'move' or 'cancel', scope: 'once' or 'on', classId, series, date, start, toDate, toTime}
@@ -57,15 +63,15 @@ export async function apply(call, s, all) {
       const first = part.start.localDate.slice(0, 16), m = moved(s, { start: first, end: part.end.localDate.slice(0, 16) }), { adjustedUntil, ...rule } = part.recurrenceRule;
       await put(part.id, part.revision, m, { ...rule, days: [DAYS[weekday(m.start.slice(0, 10))]] });
     }
-    // a date that was changed on its own before does not follow its series, so cancel it separately
-    if (s.kind === 'cancel') for (const c of (await classes(call, day, plusDays(day, 180))).filter(n => mine.some(c => same(n, c, c)))) await call('POST', `${EVENTS}/${c.id}/cancel`, {});
   }
-  // look at the next two months: every class is at its new place, and none is left at an old one. Wix can take a few seconds to show a change
-  const near = mine.filter(c => c.start < plusDays(day, 60) && (c === one || s.kind === 'cancel' || !c.movedAlone)), goal = s.kind === 'move' ? near.map(c => moved(s, c)) : [], days = [day, s.kind === 'move' ? s.toDate : day].sort();
-  for (let i = 0; i < 5; i++) {
-    if (i) await new Promise(ok => setTimeout(ok, 1500));
-    const now = await classes(call, days[0], plusDays(days[1], s.scope === 'on' ? 70 : 1)), there = (c, at) => now.some(n => same(n, c, at));
-    if (goal.every((g, j) => there(near[j], g)) && !near.some(c => !goal.some(g => g.start === c.start) && there(c, c))) return true;
+  // Look until every class is at its new place and none is left at an old one. Wix can take a few seconds to show a change.
+  // Dates that were edited on their own before do not always follow their series: after the third look, change those one by one.
+  const near = mine.filter(c => s.kind === 'cancel' || slot(c) === slot(one)), goal = s.kind === 'cancel' ? [] : near.map(c => moved(s, c)), days = [day, s.kind === 'move' ? s.toDate : day].sort();
+  for (let i = 0; i < 7; i++) {
+    await new Promise(ok => setTimeout(ok, 1500));
+    const now = await classes(call, days[0], plusDays(days[1], s.scope === 'on' ? 190 : 1)), left = near.filter(c => !goal.some(g => g.start === c.start)).flatMap(c => now.filter(n => same(n, c, c)).map(n => [n, c]));
+    if (!left.length && goal.every((g, j) => now.some(n => same(n, near[j], g)))) return true;
+    if (i === 2 && s.scope === 'on') for (const [n, c] of left) if (!n.booked) await (s.kind === 'cancel' ? call('POST', `${EVENTS}/${n.id}/cancel`, {}) : put(n.id, n.revision, moved(s, c))).catch(() => {}); // the next look shows if it worked
   }
   return false;
 }
