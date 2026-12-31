@@ -44,10 +44,10 @@ document.addEventListener('click', e => { const a = e.target.closest?.('a[href="
 // "About you": the same questions when an account is created and in My details of a client's account. Saved on the person's own card in Wix, where the team sees them under Contacts.
 // Each key is a field made in Wix. The team may read these answers, so never ask about health here
 const ABOUT = [
-  ['age', 'custom.age-group', 'Age group', ['Under 18', '18 to 24', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65 or over', 'Prefer not to say']],
-  ['gender', 'custom.gender', 'Gender', ['Woman', 'Man', 'Other', 'Prefer not to say']],
-  ['training', 'custom.preferred-training', 'Training you prefer', ['X WAI Z', 'WAI Cyclone', 'WAIned Down', 'WAI Weekend Bootcamp', 'Functional fitness (coach’s choice)', 'Pilates', 'Yoga', 'Stretching', 'Meditation', 'Personal training', 'Private group', 'Not sure yet']],
-  ['time', 'custom.preferred-time', 'Time you prefer', ['Early morning (before 07:45)', 'Morning (07:45 to 10:00)', 'Midday (10:00 to 14:00)', 'Afternoon (14:00 to 17:30)', 'Evening (after 17:30)', 'Saturday', 'Any time']],
+  ['age', 'custom.age-group-dalojtasielmbzkrareagameo', 'Age group', ['Under 18', '18 to 24', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65 or over', 'Prefer not to say']],
+  ['gender', 'custom.gender-okbngiwrcapbnakkdjnfqbmrafue', 'Gender', ['Woman', 'Man', 'Other', 'Prefer not to say']],
+  ['training', 'custom.preferred-training-fmwwtwbfcyeelznt', 'Training you prefer', ['X WAI Z', 'WAI Cyclone', 'WAIned Down', 'WAI Weekend Bootcamp', 'Functional fitness (coach’s choice)', 'Pilates', 'Yoga', 'Stretching', 'Meditation', 'Personal training', 'Private group', 'Not sure yet']],
+  ['time', 'custom.preferred-time-ftabugvrqjxslvynmcbg', 'Time you prefer', ['Early morning (before 07:45)', 'Morning (07:45 to 10:00)', 'Midday (10:00 to 14:00)', 'Afternoon (14:00 to 17:30)', 'Evening (after 17:30)', 'Saturday', 'Any time']],
 ];
 document.querySelectorAll('[data-about]').forEach(x => { const must = x.closest('#signup') ? ' required' : '';
   x.innerHTML = '<label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" pattern="[0-9+\\(\\) .\\-]{7,20}" title="Numbers only, for example +230 5123 4567"></label>'
