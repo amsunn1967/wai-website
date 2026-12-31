@@ -1,0 +1,268 @@
+// Booking window: pick a day, pick a class, leave your details. Opens from every
+// "Book" button and every class in the timetable. Live classes and places come from
+// /api/slots (Wix Bookings). If that isn't available, or a class has no dates, its
+// buttons stay normal links to the Wix booking pages. If Wix refuses a booking, the
+// customer gets a link to the Wix page of that class.
+{
+const WIX = 'https://amsunn.wixsite.com/my-site-1';
+const WHATSAPP = 'https://wa.me/23059347110';
+const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dateOf = s => s.start.slice(0, 10);
+const timeOf = s => s.start.slice(11, 16);
+const minutes = s => Math.round((Date.parse(s.end + 'Z') - Date.parse(s.start + 'Z')) / 6e4);
+const price = s => (s.price ? 'Rs ' + s.price.toLocaleString('en-US') : 'Free');
+const longDate = d => { const x = new Date(d + 'T00:00Z'); return `${DAY_LONG[x.getUTCDay()]} ${x.getUTCDate()} ${MONTH[x.getUTCMonth()]}`; };
+// Two classes can run at the same time in different spaces, so name the space once there is more than one.
+const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
+const place = s => [space(s), s.coach && `with ${s.coach}`].filter(Boolean).join(' ');
+const wixPage = s => `${WIX}/${s.slug ? `booking-calendar/${encodeURIComponent(s.slug)}?from=wai-fitness` : 'book-online'}`;
+const RULE = 'at least 12 hours before class. Later than that, message us on WhatsApp. If you don’t come, the class still counts and must be paid.';
+const placesText = n => (n === 1 ? '1 place left' : `${n} places left`);
+
+let slots = null;      // null until the live places have loaded
+let slug = '';         // show one class only, when opened from that class
+let day = '';
+let chosen = null;
+let opener = null;
+let member = null;     // { token, memberId, name, email } of a signed-in client, from signin.js
+let noPack = false;    // this client has no class left on a pack
+const details = { name: '', email: '', phone: '' }; // kept while the page is open
+
+const box = document.createElement('dialog');
+box.className = 'bk';
+box.setAttribute('aria-labelledby', 'bk-title');
+box.innerHTML = `<div class="bk-top"><button type="button" data-back aria-label="Back to the classes" hidden>&#8592;</button><h2 id="bk-title" tabindex="-1"></h2><button type="button" data-close aria-label="Close booking">&#215;</button></div><div class="bk-main"></div>`;
+document.body.append(box);
+const main = box.querySelector('.bk-main');
+const title = box.querySelector('h2');
+const back = box.querySelector('[data-back]');
+
+async function load() {
+  const res = await fetch('/api/slots');
+  if (!res.ok) throw new Error('slots ' + res.status);
+  slots = (await res.json()).slots;
+}
+
+// signin.js is a separate part of the site. Without it, everyone books as a guest.
+async function whoIsIn() {
+  const before = member?.memberId;
+  member = await window.waiLogin?.().catch(() => null) || null;
+  if (member?.memberId !== before) noPack = false;
+  for (const id of ['name', 'email']) details[id] ||= member?.[id] || '';
+}
+
+function screen(heading, html, canGoBack = false) {
+  title.textContent = heading;
+  back.hidden = !canGoBack;
+  main.innerHTML = html;
+  main.scrollTop = 0;
+  title.focus();
+}
+
+// All classes: the next two weeks. One class: every date we have, so a single class weeks away can be booked.
+const soon = () => new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+const shown = () => slots.filter(s => (slug ? s.slug === slug : dateOf(s) <= soon()));
+
+function showClasses(message = '') {
+  chosen = null;
+  const list = shown();
+  const dates = [...new Set(list.map(dateOf))];
+  if (!dates.includes(day)) day = dateOf(list.find(s => s.state === 'open') || list[0] || { start: '' });
+  const only = slug && (slots.find(s => s.slug === slug)?.name || 'this class');
+  screen('Book a class',
+    (message ? `<p class="bk-err" role="alert">${esc(message)}</p>` : '') +
+    (slug ? `<p>Showing ${esc(only)}. <button type="button" class="bk-link" data-all>Show all classes</button></p>` : '') +
+    (list.length
+      ? `<div class="bk-days" role="group" aria-label="Choose a day">${dates.map(d => {
+          const x = new Date(d + 'T00:00Z');
+          return `<button type="button" data-day="${d}" aria-label="${longDate(d)}" aria-pressed="${d === day}">${DAY[x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTH[x.getUTCMonth()].slice(0, 3)}</button>`;
+        }).join('')}</div><div id="bk-day"></div>`
+      : `<p>No dates ${slug ? 'yet' : 'in the next two weeks'}.</p>`) +
+    `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone or WAIned Down with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
+  if (list.length) {
+    drawDay();
+    main.querySelector('[data-day][aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+}
+
+function drawDay() {
+  main.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
+  main.querySelector('#bk-day').innerHTML = `<p class="bk-soft">${longDate(day)}, Mauritius time</p><ul class="bk-list">${shown().filter(s => dateOf(s) === day).map(s => {
+    const label = s.state === 'full' ? 'Full' : s.state === 'closed' ? 'Closed' : `${s.left} of ${s.total} left`;
+    const wait = s.state === 'full' && s.waitlist; // the waiting list is on the Wix page
+    const [tag, end] = wait ? [`a class="bk-slot full" href="${esc(wixPage(s))}" data-direct`, 'a'] : [`button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}`, 'button'];
+    return `<li><${tag}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${place(s) ? `${esc(place(s))}<br>` : ''}${minutes(s)} min, ${price(s)}${wait ? '<br><u>Join the waiting list</u> on our Wix page' : ''}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></${end}></li>`;
+  }).join('')}</ul>`;
+}
+
+const pick = s => `<div class="bk-pick"><b>${esc(s.name)}</b>${longDate(dateOf(s))} at ${timeOf(s)}, ${minutes(s)} min${place(s) ? `<br>${esc(place(s))}` : ''}`;
+
+function showForm() {
+  const max = Math.min(chosen.perBooking, chosen.left);
+  const field = (id, label, type, auto, hint = '') => `<div><label for="bk-${id}">${label}</label><input id="bk-${id}" name="${id}" type="${type}" autocomplete="${auto}" value="${esc(details[id])}" aria-describedby="bk-${id}-hint bk-${id}-err" required>${hint && `<p class="bk-soft bk-hint" id="bk-${id}-hint">${hint}</p>`}<p class="bk-err" id="bk-${id}-err"></p></div>`;
+  // The ticks use the same words as the Wix booking form. The version is the date on the /waiver page.
+  const tick = (id, label) => `<div class="bk-tick"><input id="bk-${id}" name="${id}" type="checkbox" aria-describedby="bk-${id}-err" required><label for="bk-${id}">${label}</label><p class="bk-err" id="bk-${id}-err"></p></div>`;
+  screen('Your details',
+    `${pick(chosen)}<br>${price(chosen)}${chosen.price ? ' per person, pay at the studio' : ''}${chosen.pack ? ', or use your class pack' : ''}. ${placesText(chosen.left)}.</div>
+    <form novalidate>
+     ${field('name', 'First and last name', 'text', 'name')}
+     ${field('email', 'Email', 'email', 'email', 'Check the spelling, so our emails reach you.')}
+     ${field('phone', 'Phone or WhatsApp', 'tel', 'tel', 'Not a Mauritian number? Start with the country code, such as +33.')}
+     ${max > 1
+       ? `<div><label for="bk-places">Number of people</label><select id="bk-places" name="places">${Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join('')}</select></div>`
+       : '<input type="hidden" name="places" value="1"><p class="bk-soft">One person per booking.</p>'}
+     ${tick('fit', 'I am fit to train, or a doctor has said that I can. I will tell my coach about any injury, medical condition or pregnancy before class.')}
+     ${tick('waiver', 'I have read and accept the <a href="/waiver" target="_blank" rel="noopener">WAI health and injury waiver</a> (version 31 December 2026). If the person training is under 18, I am their parent or guardian.')}
+     <div class="bk-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+     ${!chosen.pack || !window.waiLogin ? '' : member
+       ? `<fieldset class="bk-pay"><legend>How do you want to pay?</legend><label><input type="radio" name="pay" value="pack"${noPack ? '' : ' checked'}> With my class pack</label><label><input type="radio" name="pay" value="studio"${noPack ? ' checked' : ''}> ${price(chosen)} at the studio</label></fieldset>`
+       : '<p class="bk-soft">Have a class pack? <a href="#account" data-close>Sign in first</a>, and we take the class from it right away.</p>'}
+     <p class="bk-err" role="alert" id="bk-form-err"></p>
+     <button class="btn o" type="submit">Confirm booking</button>
+     <p class="bk-soft">Change or cancel ${RULE}</p>
+     <p class="bk-soft">We use your details only to manage your booking.</p>
+    </form>`, true);
+}
+
+const MESSAGES = { name: 'Enter your first and last name.', email: 'Enter a valid email address.', phone: 'Enter a valid phone number, with the country code if it isn’t Mauritian.', fit: 'Please tick this box to book.', waiver: 'Please read the waiver and tick this box to book.' };
+function markErrors(form, wrong) {
+  for (const id of Object.keys(MESSAGES)) {
+    const bad = wrong.includes(id);
+    form[id].setAttribute('aria-invalid', bad);
+    form.querySelector(`#bk-${id}-err`).textContent = bad ? MESSAGES[id] : '';
+  }
+  form.querySelector('[aria-invalid=true]')?.focus();
+}
+
+async function send(form) {
+  const data = Object.fromEntries(new FormData(form));
+  for (const id of Object.keys(details)) details[id] = data[id].trim();
+  const wrong = [];
+  if (!/\S\s+\S/.test(details.name)) wrong.push('name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email)) wrong.push('email');
+  if (!/^\+?[\d\s().-]+$/.test(details.phone) || !/^\d{7,15}$/.test(details.phone.replace(/\D/g, ''))) wrong.push('phone');
+  for (const id of ['fit', 'waiver']) if (!form[id].checked) wrong.push(id);
+  markErrors(form, wrong);
+  if (wrong.length) return;
+
+  const slot = chosen, places = Number(data.places);
+  const button = form.querySelector('[type=submit]');
+  const problem = form.querySelector('#bk-form-err');
+  button.disabled = true;
+  button.textContent = 'Booking, about 10 seconds…';
+  problem.textContent = '';
+  let status = 0, answer = {};
+  if (data.pay === 'pack') await whoIsIn(); // a fresh login token
+  const pack = data.pay === 'pack' && member ? { pay: 'pack', token: member.token, memberId: member.memberId } : {};
+  if (data.pay === 'pack' && !member) answer.error = 'signed_out';
+  else try {
+    const res = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: slot.id, ...details, places, fit: true, waiver: true, website: data.website, ...pack }) });
+    status = res.status;
+    answer = await res.json();
+  } catch { /* handled below as "we can't tell" */ }
+
+  if (answer.left !== undefined) {
+    slot.left = answer.left;
+    if (!slot.left) slot.state = 'full';
+  }
+  if (answer.error === 'closed') slot.state = 'closed';
+  if (chosen !== slot || !box.open) return; // the customer moved on meanwhile
+
+  if (status === 200 && answer.status) return showDone(slot, places, answer.status, Boolean(pack.pay));
+  if (answer.error === 'full') {
+    return showClasses(slot.left ? `Only ${placesText(slot.left)} in that class now. Pick it again for fewer people, or choose another.` : `That class has just filled up. Please choose another${slot.waitlist ? ', or join its waiting list' : ''}.`);
+  }
+  if (answer.error === 'closed') return showClasses('Online booking for that class has closed. Please choose another.');
+  button.disabled = false;
+  button.textContent = 'Confirm booking';
+  if (answer.fields) return markErrors(form, answer.fields);
+  if (answer.error === 'no_pack') {
+    noPack = true;
+    form.querySelector('[value=studio]').checked = true;
+    problem.innerHTML = `Nothing was booked: we found no class left on a pack in your account. You can pay at the studio, or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
+    return;
+  }
+  if (answer.error === 'signed_out') { problem.innerHTML = 'Nothing was booked: please <a href="#account" data-close>sign in again</a> to use your class pack.'; return; }
+  if (status === 429) { problem.textContent = 'Too many tries. Wait a minute, then try again.'; return; }
+  if (answer.error === 'refused') {
+    problem.innerHTML = `Nothing was booked. <a href="${esc(wixPage(slot))}" data-direct>Book this class on our Wix page</a> or <a href="${WHATSAPP}">message us on WhatsApp</a>.`;
+    return;
+  }
+  problem.innerHTML = `We couldn’t confirm this booking. Before you try again, check your email or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
+}
+
+function showDone(slot, places, status, withPack) {
+  const people = places === 1 ? '1 person' : `${places} people`;
+  const cost = withPack ? 'Paid with your class pack' : slot.price ? `Rs ${(slot.price * places).toLocaleString('en-US')} to pay at the studio${slot.pack ? ', or one class from your pack' : ''}` : 'Free';
+  screen(status === 'pending' ? 'Request received' : 'You’re booked',
+    `${pick(slot)}<br>${people}. ${cost}.</div>
+    <p>${status === 'pending' ? 'The coach will confirm your place.' : `Your place is saved under ${esc(details.name)}.`}</p>
+    <p class="bk-soft">Route des Gorges, Petite Rivière Noire. Look for our confirmation email.</p>
+    <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
+    <div class="btns"><button type="button" class="btn m" data-close>Done</button><button type="button" class="btn g" data-all>Book another class</button></div>`);
+}
+
+async function open(classSlug = '') {
+  opener = document.activeElement;
+  slug = classSlug;
+  day = '';
+  box.showModal();
+  document.documentElement.classList.add('bk-open');
+  whoIsIn();
+  if (slots) showClasses();
+  else screen('Book a class', '<p>Loading classes…</p>');
+  try {
+    await load();
+    if (box.open && !chosen && title.textContent === 'Book a class') showClasses();
+  } catch {
+    if (!slots) screen('Book a class', `<p>We can’t load the classes right now. You can still book here:</p><div class="btns"><a class="btn m" href="${WIX}/book-online" data-direct>Open the booking page</a><a class="btn g" href="${WHATSAPP}">WhatsApp us</a></div>`);
+  }
+}
+
+// Keep the buttons as plain links unless live places are available.
+const fromHash = () => {
+  if (location.hash !== '#book' || box.open) return;
+  if (slots?.some(s => dateOf(s) <= soon())) open();
+  else location.replace('#timetable'); // no window to show: go to the class picker and timetable
+};
+const ready = load().catch(() => {}).then(fromHash);
+
+document.addEventListener('click', e => {
+  const link = e.target.closest?.('a');
+  if (!slots || !link || !link.href.startsWith(WIX) || 'direct' in link.dataset || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const wanted = link.href.match(/\/(?:service-page|booking-calendar)\/([^/?#]+)/)?.[1];
+  if (!wanted || !slots.some(s => s.slug === wanted)) return; // account links and the like stay normal links
+  e.preventDefault();
+  e.stopPropagation(); // the page would otherwise show "Opening…" on the button, as if it left for Wix
+  open(wanted);
+}, true);
+addEventListener('wai-login', whoIsIn); // someone signed in or out
+addEventListener('hashchange', () => ready.then(fromHash));
+
+box.addEventListener('click', e => {
+  if (e.target === box || e.target.closest('[data-close]')) return box.close();
+  if (e.target.closest('[data-back]')) return showClasses();
+  if (e.target.closest('[data-all]')) { slug = ''; return showClasses(); }
+  const d = e.target.closest('[data-day]');
+  if (d) { day = d.dataset.day; return drawDay(); }
+  const s = e.target.closest('[data-slot]');
+  if (s) { chosen = slots.find(x => x.id === s.dataset.slot); showForm(); }
+});
+// Clear a field's error as soon as the customer corrects it; it is checked again on send.
+box.addEventListener('input', e => {
+  if (e.target.getAttribute('aria-invalid') !== 'true') return;
+  e.target.setAttribute('aria-invalid', false);
+  main.querySelector(`#bk-${e.target.name}-err`).textContent = '';
+});
+box.addEventListener('submit', e => { e.preventDefault(); send(e.target); });
+box.addEventListener('close', () => {
+  chosen = null;
+  document.documentElement.classList.remove('bk-open');
+  if (location.hash === '#book') history.replaceState(null, '', location.pathname + location.search);
+  opener?.focus?.({ preventScroll: true });
+});
+}
