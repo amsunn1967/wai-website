@@ -20,7 +20,7 @@ const longDate = d => { const x = new Date(d + 'T00:00Z'); return `${DAY_LONG[x.
 const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
 const place = s => [space(s), s.coach && `with ${s.coach}`].filter(Boolean).join(' ');
 const wixPage = s => `${WIX}/${s.slug ? `booking-calendar/${encodeURIComponent(s.slug)}?from=wai-fitness` : 'book-online'}`;
-const RULE = 'at least 12 hours before class. Later than that, message us on WhatsApp. If you don’t come, the class still counts and must be paid.';
+const RULE = 'at least 24 hours before class. Later than that, message us on WhatsApp. If you don’t come, the class still counts and must be paid.';
 const placesText = n => (n === 1 ? '1 place left' : `${n} places left`);
 
 let slots = null;      // null until the live places have loaded
