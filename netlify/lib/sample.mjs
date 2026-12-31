@@ -48,3 +48,12 @@ export function sampleSuggestions(today) {
     { ...base, id: 'demo-4', status: 'declined', kind: 'cancel', scope: 'once', ...about(free), answeredBy: 'Example manager', answeredAt: day(0).toISOString(), note: 'This is our fullest day.' },
   ] };
 }
+
+// Made-up clients for test copies of the website
+export const sampleClients = () => [
+  ['Aisha Example', 'aisha@example.com', '+23050000001', '2027-01-22', '2027-01-24', '25 to 34', 'Woman', 'WAI Cyclone', 'Evening (after 17:30)'],
+  ['Ben Example', 'ben@example.com', '', '2027-01-20', '2027-01-20', '35 to 44', 'Man', 'X WAI Z', 'Early morning (before 07:45)'],
+  ['Chloé Example', 'chloe@example.com', '+23050000003', '2027-01-17', '2027-01-23', '45 to 54', 'Woman', 'Pilates', 'Saturday'],
+  ['Dev Example', 'dev@example.com', '50000004', '2027-01-12', '2027-01-21', '18 to 24', 'Prefer not to say', 'Functional fitness (coach’s choice)', 'Any time'],
+  ['Elena Example', 'elena@example.com', '', '2027-01-08', '2027-01-08', '', '', '', ''],
+].map(([name, email, phone, joined, seen, age, gender, training, time]) => ({ name, email, phone, joined, seen, blocked: false, age, gender, training, time }));

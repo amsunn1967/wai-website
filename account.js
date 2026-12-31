@@ -55,6 +55,7 @@ const draw = async () => {
     if (!r) { if (who && who !== 'client') my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">This account is not in the WAI team yet, so you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, please add my account to the team. My name is: ')}">Ask WAI to add you</a></p>`); return; }
     panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); 
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
+      $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" href="/team/#clients">All clients</a>');
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
   const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
   if (now !== turn) return;
