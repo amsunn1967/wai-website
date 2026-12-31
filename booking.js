@@ -91,7 +91,7 @@ function showClasses(message = '') {
           return `<button type="button" data-day="${d}" aria-label="${longDate(d)}" aria-pressed="${d === day}">${DAY[x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTH[x.getUTCMonth()].slice(0, 3)}</button>`;
         }).join('')}</div><div id="bk-day"></div>`
       : `<p>No dates ${slug ? 'open for booking yet' : 'in the next two weeks'}.</p>`) +
-    (opening() && `<p class="bk-soft">${esc(opening())}</p>`) +
+    (opening() && `<p class="bk-soft" style="margin-top:14px">${esc(opening())}</p>`) +
     `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone or WAIned Down with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
   if (list.length) {
     drawDay();
