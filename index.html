@@ -405,11 +405,11 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:17px}
 .box .role{display:inline-block;background:#03606a;color:#fff!important;margin-bottom:14px;font-weight:600;border-radius:99px;padding:6px 16px;line-height:1.4}
 @media(max-width:480px){.box .role{font-size:16px;padding:6px 12px}}
 .sign .pw{position:relative;display:block}.sign .pw input{padding-right:54px}.sign input::-ms-reveal{display:none}.eye{position:absolute;right:1px;top:0;width:48px;height:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.eye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.eye[aria-pressed=false] .off{display:none}
-.sign{display:grid;gap:14px;max-width:420px}.sign label{display:grid;gap:4px;font-weight:600;font-size:17px}.sign input,.sub select,.sub input{font:inherit;font-size:18px;min-height:48px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.sign{display:grid;gap:14px;max-width:420px}.sign label{display:grid;gap:4px;font-weight:600;font-size:17px}.sign input,.sign select,.sub select,.sub input{font:inherit;font-size:18px;min-height:48px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .acct button.btn.g{background:none}.acct button.btn{font:inherit;font-weight:600;cursor:pointer}.acct .lk{font:inherit;text-align:left;background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;cursor:pointer}.acct [role=status]:empty{display:none}.acct [role=status]{margin:0;padding:12px 14px;border-radius:10px;background:var(--pale)}
 .my h3{margin:22px 0 6px}.my ul{list-style:none;margin:0;padding:0}.my li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.my li small{display:block;color:var(--soft);font-size:16px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-top:18px}.sum p{margin:0;padding:12px 14px;border-radius:12px;background:var(--pale);font-size:16px;line-height:1.35}.sum b{display:block;font-size:26px;line-height:1.2}.nx{margin:12px 0 0;font-size:18px}
-.acct form[hidden]{display:none}.acct [data-who]{padding-top:18px;margin-top:22px;border-top:1px solid var(--line)}
+.acct form[hidden],.about[hidden]{display:none}.sign small{font-weight:400;font-size:16px;color:var(--soft)}.about{margin-top:22px;border-top:1px solid var(--line)}.about summary{padding:14px 0;font-size:19px;font-weight:600;cursor:pointer}.about summary span{font-weight:400;font-size:16px;color:var(--soft)}.acct [data-who]{padding-top:18px;margin-top:22px;border-top:1px solid var(--line)}
 #who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:6px}#who[hidden],#whobar[hidden]{display:none}#who p{grid-column:1/-1;margin:0;font-size:18px}
 #who button{display:grid;gap:2px;text-align:left;font:inherit;min-height:72px;padding:12px 44px 12px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;position:relative}#who button b{font-size:19px}#who button span{color:var(--soft);font-size:16px;line-height:1.35}#who button::after{content:"\203A";position:absolute;right:16px;top:50%;transform:translateY(-55%);font-size:30px;line-height:1;color:light-dark(#036a73,#4fc3cd)}#who button:hover{border-color:var(--teal)}
 #whobar{margin:0 0 12px}#whobar h3{margin:4px 0 0;outline:0}
@@ -562,6 +562,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <label>Last name<input name="last" autocomplete="family-name" required></label>
    <label>Email<input type="email" name="email" autocomplete="username" required></label>
    <label>Password (8 characters or more)<span class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" aria-label="Password (8 characters or more)" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 4l16 16"/></svg></button></span></label>
+   <div class="sign" data-about></div>
    <div id="robot"></div>
    <p role="status"></p>
    <button class="btn o">Create my account</button>
@@ -576,6 +577,9 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </form>
   </div>
   <div class="my" id="my" hidden></div>
+  <details class="about" id="about" hidden><summary>My details <span id="aboutgap"></span></summary>
+   <form class="sign"><div class="sign" data-about></div><p role="status"></p><button class="btn o">Save my details</button></form>
+  </details>
   <div data-who="coach" hidden>
    <p>For coaches who teach or rent space at WAI. See your classes, who is booked and who came, in the free Wix app.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="/guide/wai-coach-guide.pdf" download>Coach guide (PDF)</a></div>
