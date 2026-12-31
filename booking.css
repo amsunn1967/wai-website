@@ -40,6 +40,10 @@
 .bk .bk-tick label{margin:0;font-weight:400;font-size:16px;line-height:1.45;cursor:pointer}
 .bk .bk-tick [aria-invalid=true]{outline:2px solid light-dark(#b3261e,#ff9d94);outline-offset:2px;border:0}
 .bk-tick .bk-err{grid-column:2}
+.bk-pay{margin:0;padding:0;border:0;display:grid;gap:10px}
+.bk-pay legend{font-weight:600;padding:0;margin-bottom:8px}
+.bk .bk-pay label{display:flex;align-items:center;gap:12px;margin:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.bk .bk-pay input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--teal)}
 .bk-trap{position:absolute;left:-9999px}
 .bk .btn{font-family:inherit;font-size:16px;cursor:pointer}
 .bk button.btn.g{background:transparent}

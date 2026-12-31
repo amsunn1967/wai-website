@@ -19,13 +19,13 @@ export class WixError extends Error {
   }
 }
 
-export async function wix(path, body) {
+// With `member`, the login token of a signed-in client, Wix treats the call as that client's own.
+export async function wix(path, body, member = '') {
   const res = await fetch('https://www.wixapis.com' + path, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: process.env.WIX_API_KEY,
-      'wix-site-id': process.env.WIX_SITE_ID,
+      ...(member ? { Authorization: member } : { Authorization: process.env.WIX_API_KEY, 'wix-site-id': process.env.WIX_SITE_ID }),
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000),

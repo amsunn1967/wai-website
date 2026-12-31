@@ -28,6 +28,8 @@ let slug = '';         // show one class only, when opened from that class
 let day = '';
 let chosen = null;
 let opener = null;
+let member = null;     // { token, memberId, name, email } of a signed-in client, from signin.js
+let noPack = false;    // this client has no class left on a pack
 const details = { name: '', email: '', phone: '' }; // kept while the page is open
 
 const box = document.createElement('dialog');
@@ -43,6 +45,14 @@ async function load() {
   const res = await fetch('/api/slots');
   if (!res.ok) throw new Error('slots ' + res.status);
   slots = (await res.json()).slots;
+}
+
+// signin.js is a separate part of the site. Without it, everyone books as a guest.
+async function whoIsIn() {
+  const before = member?.memberId;
+  member = await window.waiLogin?.().catch(() => null) || null;
+  if (member?.memberId !== before) noPack = false;
+  for (const id of ['name', 'email']) details[id] ||= member?.[id] || '';
 }
 
 function screen(heading, html, canGoBack = false) {
@@ -108,6 +118,9 @@ function showForm() {
      ${tick('fit', 'I am fit to train, or a doctor has said that I can. I will tell my coach about any injury, medical condition or pregnancy before class.')}
      ${tick('waiver', 'I have read and accept the <a href="/waiver" target="_blank" rel="noopener">WAI health and injury waiver</a> (version 31 December 2026). If the person training is under 18, I am their parent or guardian.')}
      <div class="bk-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+     ${!chosen.pack || !window.waiLogin ? '' : member
+       ? `<fieldset class="bk-pay"><legend>How do you want to pay?</legend><label><input type="radio" name="pay" value="pack"${noPack ? '' : ' checked'}> With my class pack</label><label><input type="radio" name="pay" value="studio"${noPack ? ' checked' : ''}> ${price(chosen)} at the studio</label></fieldset>`
+       : '<p class="bk-soft">Have a class pack? <a href="#account" data-close>Sign in first</a>, and we take the class from it right away.</p>'}
      <p class="bk-err" role="alert" id="bk-form-err"></p>
      <button class="btn o" type="submit">Confirm booking</button>
      <p class="bk-soft">Change or cancel ${RULE}</p>
@@ -143,8 +156,11 @@ async function send(form) {
   button.textContent = 'Booking…';
   problem.textContent = '';
   let status = 0, answer = {};
-  try {
-    const res = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: slot.id, ...details, places, fit: true, waiver: true, website: data.website }) });
+  if (data.pay === 'pack') await whoIsIn(); // a fresh login token
+  const pack = data.pay === 'pack' && member ? { pay: 'pack', token: member.token, memberId: member.memberId } : {};
+  if (data.pay === 'pack' && !member) answer.error = 'signed_out';
+  else try {
+    const res = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: slot.id, ...details, places, fit: true, waiver: true, website: data.website, ...pack }) });
     status = res.status;
     answer = await res.json();
   } catch { /* handled below as "we can't tell" */ }
@@ -156,7 +172,7 @@ async function send(form) {
   if (answer.error === 'closed') slot.state = 'closed';
   if (chosen !== slot || !box.open) return; // the customer moved on meanwhile
 
-  if (status === 200 && answer.status) return showDone(slot, places, answer.status);
+  if (status === 200 && answer.status) return showDone(slot, places, answer.status, Boolean(pack.pay));
   if (answer.error === 'full') {
     return showClasses(slot.left ? `Only ${placesText(slot.left)} in that class now. Pick it again for fewer people, or choose another.` : `That class has just filled up. Please choose another${slot.waitlist ? ', or join its waiting list' : ''}.`);
   }
@@ -164,6 +180,13 @@ async function send(form) {
   button.disabled = false;
   button.textContent = 'Confirm booking';
   if (answer.fields) return markErrors(form, answer.fields);
+  if (answer.error === 'no_pack') {
+    noPack = true;
+    form.querySelector('[value=studio]').checked = true;
+    problem.innerHTML = `Nothing was booked: we found no class left on a pack in your account. You can pay at the studio, or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
+    return;
+  }
+  if (answer.error === 'signed_out') { problem.innerHTML = 'Nothing was booked: please <a href="#account" data-close>sign in again</a> to use your class pack.'; return; }
   if (status === 429) { problem.textContent = 'Too many tries. Wait a minute, then try again.'; return; }
   if (answer.error === 'refused') {
     problem.innerHTML = `Nothing was booked. <a href="${esc(wixPage(slot))}" data-direct>Book this class on our Wix page</a> or <a href="${WHATSAPP}">message us on WhatsApp</a>.`;
@@ -172,9 +195,9 @@ async function send(form) {
   problem.innerHTML = `We couldn’t confirm this booking. Before you try again, check your email or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
 }
 
-function showDone(slot, places, status) {
+function showDone(slot, places, status, withPack) {
   const people = places === 1 ? '1 person' : `${places} people`;
-  const cost = slot.price ? `Rs ${(slot.price * places).toLocaleString('en-US')} to pay at the studio${slot.pack ? ', or one class from your pack' : ''}` : 'Free';
+  const cost = withPack ? 'Paid with your class pack' : slot.price ? `Rs ${(slot.price * places).toLocaleString('en-US')} to pay at the studio${slot.pack ? ', or one class from your pack' : ''}` : 'Free';
   screen(status === 'pending' ? 'Request received' : 'You’re booked',
     `${pick(slot)}<br>${people}. ${cost}.</div>
     <p>${status === 'pending' ? 'The coach will confirm your place.' : `Your place is saved under ${esc(details.name)}.`}</p>
@@ -189,6 +212,7 @@ async function open(classSlug = '') {
   day = '';
   box.showModal();
   document.documentElement.classList.add('bk-open');
+  whoIsIn();
   if (slots) showClasses();
   else screen('Book a class', '<p>Loading classes…</p>');
   try {
@@ -216,6 +240,7 @@ document.addEventListener('click', e => {
   e.stopPropagation(); // the page would otherwise show "Opening…" on the button, as if it left for Wix
   open(wanted);
 }, true);
+addEventListener('wai-login', whoIsIn); // someone signed in or out
 addEventListener('hashchange', () => ready.then(fromHash));
 
 box.addEventListener('click', e => {
@@ -238,6 +263,6 @@ box.addEventListener('close', () => {
   chosen = null;
   document.documentElement.classList.remove('bk-open');
   if (location.hash === '#book') history.replaceState(null, '', location.pathname + location.search);
-  opener?.focus?.();
+  opener?.focus?.({ preventScroll: true });
 });
 }
