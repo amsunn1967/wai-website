@@ -153,7 +153,7 @@ async function send(form) {
   const button = form.querySelector('[type=submit]');
   const problem = form.querySelector('#bk-form-err');
   button.disabled = true;
-  button.textContent = 'Booking…';
+  button.textContent = data.pay === 'pack' ? 'Booking, about 10 seconds…' : 'Booking…';
   problem.textContent = '';
   let status = 0, answer = {};
   if (data.pay === 'pack') await whoIsIn(); // a fresh login token
