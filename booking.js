@@ -21,6 +21,8 @@ const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
 const place = s => [space(s), s.coach && `with ${s.coach}`].filter(Boolean).join(' ');
 const wixPage = s => `${WIX}/${s.slug ? `booking-calendar/${encodeURIComponent(s.slug)}?from=wai-fitness` : 'book-online'}`;
 const RULE = 'at least 24 hours before class. Later than that, message us on WhatsApp. If you don’t come, the class still counts and must be paid.';
+// A full class is still open to a message: the studio may add someone, or suggest another class.
+const askFull = s => `${WHATSAPP}?text=${encodeURIComponent(`Hello WAI, this class is full online: ${s.name}, ${longDate(dateOf(s))} at ${timeOf(s)}. Can I still book a place? My name is: \nI have read and accept the WAI health and injury waiver: https://wai-fitness.com/waiver`)}`;
 const placesText = n => (n === 1 ? '1 place left' : `${n} places left`);
 
 let slots = null;      // null until the live places have loaded
@@ -93,9 +95,10 @@ function drawDay() {
   main.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
   main.querySelector('#bk-day').innerHTML = `<p class="bk-soft">${longDate(day)}, Mauritius time</p><ul class="bk-list">${shown().filter(s => dateOf(s) === day).map(s => {
     const label = s.state === 'full' ? 'Full' : s.state === 'closed' ? 'Closed' : `${s.left} of ${s.total} left`;
-    const wait = s.state === 'full' && s.waitlist; // the waiting list is on the Wix page
-    const [tag, end] = wait ? [`a class="bk-slot full" href="${esc(wixPage(s))}" data-direct`, 'a'] : [`button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}`, 'button'];
-    return `<li><${tag}><span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${place(s) ? `${esc(place(s))}<br>` : ''}${minutes(s)} min, ${price(s)}${wait ? '<br><u>Join the waiting list</u> on our Wix page' : ''}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span></${end}></li>`;
+    const full = s.state === 'full';
+    const row = `<span class="t">${timeOf(s)}</span><span class="n">${esc(s.name)}</span><span class="d">${place(s) ? `${esc(place(s))}<br>` : ''}${minutes(s)} min, ${price(s)}</span><span class="p${s.state === 'open' && s.left <= 3 ? ' few' : ''}">${label}</span>`;
+    if (!full) return `<li><button type="button" class="bk-slot" data-slot="${esc(s.id)}"${s.state === 'open' ? '' : ' disabled'}>${row}</button></li>`;
+    return `<li class="bk-slot full">${row}<span class="w"><a class="btn m" href="${esc(askFull(s))}" target="_blank" rel="noopener">Book on WhatsApp</a>${s.waitlist ? `<a href="${esc(wixPage(s))}" data-direct>Join the waiting list</a>` : ''}</span></li>`; // the waiting list is on the Wix page
   }).join('')}</ul>`;
 }
 
@@ -174,7 +177,7 @@ async function send(form) {
 
   if (status === 200 && answer.status) return showDone(slot, places, answer.status, Boolean(pack.pay));
   if (answer.error === 'full') {
-    return showClasses(slot.left ? `Only ${placesText(slot.left)} in that class now. Pick it again for fewer people, or choose another.` : `That class has just filled up. Please choose another${slot.waitlist ? ', or join its waiting list' : ''}.`);
+    return showClasses(slot.left ? `Only ${placesText(slot.left)} in that class now. Pick it again for fewer people, or choose another.` : `That class has just filled up. Choose another, or tap “Book on WhatsApp” next to it.`);
   }
   if (answer.error === 'closed') return showClasses('Online booking for that class has closed. Please choose another.');
   button.disabled = false;

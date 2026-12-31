@@ -24,8 +24,10 @@
 .bk-slot:disabled{cursor:not-allowed;background:transparent}
 .bk-slot:disabled .t,.bk-slot:disabled .n{color:var(--soft)}
 .bk-slot:disabled .p{background:var(--soft);color:var(--bg)}
-.bk a.bk-slot.full{text-decoration:none;background:transparent}
-.bk a.bk-slot.full .p{background:var(--soft);color:var(--bg)}
+.bk-slot.full{background:transparent;cursor:default}
+.bk-slot.full:hover{border-color:var(--line)}
+.bk-slot .w{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:10px;font-size:15px;font-weight:600}
+.bk-slot.full .p{background:var(--soft);color:var(--bg)}
 .bk-pick{padding:16px;border-radius:14px;background:var(--pale);margin-bottom:20px}
 .bk-pick b{display:block;font-size:19px}
 .bk form{display:grid;gap:16px}
