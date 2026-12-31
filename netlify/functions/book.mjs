@@ -86,7 +86,7 @@ export default async req => {
   let confirming = false; // until then nothing can have been booked
   try {
     const slot = (await listSlots()).find(s => s.id === input.id);
-    if (!slot || slot.state === 'closed') return json({ error: 'closed' }, 409);
+    if (!slot || slot.state === 'closed' || slot.state === 'early') return json({ error: 'closed' }, 409);
     if (places > slot.perBooking) return json({ error: 'invalid', fields: ['places'] }, 400);
     if (token && (!slot.pack || places !== 1)) return json({ error: 'no_pack' }, 409);
     if (slot.left < places) return json({ error: 'full', left: slot.left }, 409);
