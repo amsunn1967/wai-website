@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The WAI Platform, an open-air training space in a garden in Petite Rivière Noire">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://wai-fitness.com/#website", "url": "https://wai-fitness.com/", "name": "WAI Wellness Athletics Integrated", "alternateName": ["WAI", "WAI Fitness", "wai-fitness.com"], "inLanguage": "en", "publisher": {"@id": "https://wai-fitness.com/#gym"}}, {"@type": "ExerciseGym", "@id": "https://wai-fitness.com/#gym", "name": "WAI Wellness Athletics Integrated", "alternateName": ["WAI", "Wellness Athletics Integrated"], "url": "https://wai-fitness.com/", "description": "Train outdoors by the Black River Gorges: strength, kettlebell and mobility classes, Pilates and personal training in Petite Rivière Noire. Book online.", "slogan": "Lift, Swing and Breathe", "logo": "https://wai-fitness.com/images/logo.png", "image": ["https://wai-fitness.com/images/outdoor-studio-grass.jpg", "https://wai-fitness.com/images/anamore-grass.jpg", "https://wai-fitness.com/images/garden-lawn.jpg"], "telephone": "+23059347110", "address": {"@type": "PostalAddress", "streetAddress": "Route des Gorges", "addressLocality": "Petite Rivière Noire", "addressCountry": "MU"}, "priceRange": "Rs 500 - Rs 950 per class", "currenciesAccepted": "MUR", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "06:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "06:00", "closes": "14:00"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://wai-fitness.com/#website", "url": "https://wai-fitness.com/", "name": "WAI Wellness Athletics Integrated", "alternateName": ["WAI", "WAI Fitness", "wai-fitness.com"], "inLanguage": "en", "publisher": {"@id": "https://wai-fitness.com/#gym"}}, {"@type": "ExerciseGym", "@id": "https://wai-fitness.com/#gym", "name": "WAI Wellness Athletics Integrated", "alternateName": ["WAI", "Wellness Athletics Integrated"], "url": "https://wai-fitness.com/", "description": "Train outdoors by the Black River Gorges: strength, kettlebell and mobility classes, Pilates and personal training in Petite Rivière Noire. Book online.", "slogan": "Lift, Swing and Breathe", "logo": "https://wai-fitness.com/images/logo.png", "image": ["https://wai-fitness.com/images/outdoor-studio-grass.jpg", "https://wai-fitness.com/images/anamore-grass.jpg", "https://wai-fitness.com/images/garden-lawn.jpg"], "telephone": "+23059347110", "address": {"@type": "PostalAddress", "streetAddress": "Route des Gorges", "addressLocality": "Petite Rivière Noire", "addressCountry": "MU"}, "geo": {"@type": "GeoCoordinates", "latitude": -20.36406, "longitude": 57.38344}, "hasMap": "https://maps.app.goo.gl/5jtboYZja4FawzKD6", "priceRange": "Rs 500 - Rs 950 per class", "currenciesAccepted": "MUR", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "06:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "06:00", "closes": "14:00"}]}]}</script>
 <link rel="preload" as="image" href="images/garden-lawn.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -387,8 +387,8 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .map{margin:0;border-radius:18px;overflow:hidden;background:var(--pale);min-height:340px;display:flex;flex-direction:column}
 .map .cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:14px 18px;font-size:15px}
 .map .cap a{font-weight:600;color:var(--teal)}
-.map iframe{border:0;width:100%;flex:1;min-height:300px}
-.map .pin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.map .pin,.map .pin img{display:block;width:100%;height:auto}
+.map .cap .btn{color:inherit}.map .cap{align-items:center}.map .cap small a{font-weight:400}
 @media(max-width:860px){.ct{grid-template-columns:1fr}}
 
 /* footer */
@@ -971,7 +971,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </div>
   <figure class="map">
    <div class="cap"><span>Route des Gorges, Petite Rivière Noire, Mauritius</span><a href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Open in Google Maps</a></div>
-   <div class="pin"><p>Tap for the exact spot, with directions from where you are.</p><a class="btn o" href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a></div>
+   <a class="pin" href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener"><img src="images/wai-map.jpg" alt="Map: WAI, marked with a W, is on Route des Gorges, just off the junction with Royal Road and Coastal Road, near the Shell station. Opens directions in Google Maps" width="1320" height="1060" loading="lazy"></a>
+   <div class="cap"><a class="btn o" href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a><small>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></div>
   </figure>
  </div>
 </section>
