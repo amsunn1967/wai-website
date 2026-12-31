@@ -13,12 +13,12 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F8F9FA,#141516);--ink:light-dark(#1A1A1A,#F8F9FA);--soft:light-dark(#555,#b8bcbf);--panel:light-dark(#fff,#1f2224);--pale:light-dark(#e5f3f4,#0f3436);--line:light-dark(#e2e5e8,#33383b);--bar:light-dark(#048793,#2aa7b4);--orange:#F19A5C}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
 header,main{max-width:1080px;margin:0 auto;padding:0 16px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px}header img{height:42px;width:auto;display:block}header div{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:flex-end}
 main{padding-bottom:64px}
 h1,h2{font-family:"Hammersmith One",Montserrat,sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(28px,6vw,40px)}h2{font-size:22px;margin:32px 0 10px}
-p{margin:0 0 10px}.soft,small{color:var(--soft)}small{font-size:14px}
+p{margin:0 0 10px}.soft,small{color:var(--soft)}small{font-size:16px}
 button,select,.btn{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}button{cursor:pointer}
 .btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;background:var(--orange);color:#1a1a1a;border:0}
 .lk{border:0;background:none;padding:0;text-decoration:underline;color:inherit;min-height:44px;display:inline-flex;align-items:center}
@@ -27,22 +27,25 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{
 .month{display:flex;gap:8px;align-items:center}.month b{min-width:9.5em;text-align:center}
 .demo{background:var(--orange);color:#1a1a1a;border-radius:10px;padding:10px 14px;font-weight:600}
 nav{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}nav [aria-pressed=true]{background:#03606a;color:#fff;border-color:#03606a}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(150px,22%),1fr));gap:10px;margin:16px 0}.tiles div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.tiles b{display:block;font-size:clamp(21px,5.6vw,26px);line-height:1.25;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(175px,46%),22%),1fr));gap:10px;margin:16px 0}.tiles div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.tiles b{display:block;font-size:clamp(21px,5.6vw,26px);line-height:1.25;white-space:nowrap}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 40px}
 .bars{display:grid;gap:10px}.bars div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.bars i{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--line)}.bars i::before{content:"";display:block;height:100%;width:var(--w);min-width:2px;border-radius:inherit;background:var(--bar)}
 .days{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}.days span{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}.days i{display:block;width:100%;max-width:24px;margin:0 auto;height:var(--h);min-height:1px;background:var(--bar);border-radius:4px 4px 0 0}
-.days span:is(:hover,:focus)::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:2}.days span:nth-child(-n+5)::after{left:0;transform:none}.days span:nth-last-child(-n+5)::after{left:auto;right:0;transform:none}
+.days span:is(:hover,:focus)::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:15px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:2}.days span:nth-child(-n+5)::after{left:0;transform:none}.days span:nth-last-child(-n+5)::after{left:auto;right:0;transform:none}
 .ends{display:flex;justify-content:space-between}
 .flt{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}.flt select{max-width:100%}
 .list{border-top:1px solid var(--line)}.list>*{border-bottom:1px solid var(--line);padding:8px 0}
 summary,.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;list-style:none}summary{cursor:pointer;min-height:44px}summary::-webkit-details-marker{display:none}summary>:last-child,.row>:last-child{text-align:right}summary small,.row small{display:block}
 summary b::before{content:"+ ";color:var(--soft)}[open]>summary b::before{content:"– "}
 .ppl{margin:6px 0 4px;padding:10px 14px;background:var(--pale);border-radius:10px;display:grid;gap:4px}.ppl span{display:flex;justify-content:space-between;gap:12px}
-h3{font-size:16px;margin:18px 0 4px}
+h3{font-size:18px;margin:18px 0 4px}
 .ask{display:grid;gap:14px;max-width:560px}.ask label{display:grid;gap:4px;font-weight:600}.ask input,.ask textarea{font:inherit;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.ask select{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ask .btn{justify-self:start;cursor:pointer}
 .sg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;display:grid;gap:6px}.sg p{margin:0}.sg .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.sg .go .btn{cursor:pointer}.warn{border-left:4px solid var(--orange);padding-left:10px}
 @media(max-width:480px){.month{width:100%;justify-content:space-between}}
+/* open foldables and tablets: everything a little larger */
+@media(min-width:600px) and (max-width:1100px) and (pointer:coarse){html{zoom:1.12}}
 </style>
+<script src="/fit.js"></script>
 </head>
 <body>
 <header><a href="/" aria-label="WAI home page"><img src="/images/logo.png" alt="Wellness Athletics Integrated"></a><div><a class="lk" href="/#account">My account</a><button class="lk" id="out" hidden>Sign out</button></div></header>
