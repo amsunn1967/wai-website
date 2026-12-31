@@ -69,6 +69,9 @@ export async function listSlots() {
     const left = Math.max(0, slot.bookableCapacity ?? slot.remainingCapacity ?? 0);
     const price = service.payment?.fixed?.price;
     const policy = service.bookingPolicy?.participantsPolicy;
+    // Wix's booking policy may open each class only some days before it starts. Without that limit, no class is 'early'.
+    const early = slot.bookingPolicyViolations?.tooEarlyToBook === true;
+    const ahead = service.bookingPolicy?.limitEarlyBookingPolicy?.earliestBookingInMinutes;
     return [{
       id: eventId,
       serviceId: service.id,
@@ -85,7 +88,8 @@ export async function listSlots() {
       price: price ? Number(price.value) : 0,
       pack: Boolean(service.payment?.options?.pricingPlan), // class packs cover it
       waitlist: slot.eventInfo.waitingList?.remainingCapacity > 0,
-      state: left === 0 ? 'full' : slot.bookable ? 'open' : 'closed',
+      ...(early && ahead && { opens: new Date(Date.parse(slot.localStartDate + 'Z') - ahead * 6e4).toISOString().slice(0, 19) }), // when booking opens, Mauritius time
+      state: early ? 'early' : left === 0 ? 'full' : slot.bookable ? 'open' : 'closed',
     }];
   });
 }
