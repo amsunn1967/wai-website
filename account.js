@@ -41,19 +41,70 @@ $('#whoback').onclick = () => { const was = who; pick(''); $('#account').scrollI
 // "My account" always opens on the four choices. From the booking window it is a client who wants to use a pack
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href="#account"]'); if (a && !signed) pick(a.closest('.bk') ? 'client' : ''); });
 
+// "About you": the same questions when an account is created and in My details of a client's account. Saved on the person's own card in Wix, where the team sees them under Contacts.
+// Each key is a field made in Wix. The team may read these answers, so never ask about health here
+const ABOUT = [
+  ['age', 'custom.age-group', 'Age group', ['Under 18', '18 to 24', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65 or over', 'Prefer not to say']],
+  ['gender', 'custom.gender', 'Gender', ['Woman', 'Man', 'Other', 'Prefer not to say']],
+  ['training', 'custom.preferred-training', 'Training you prefer', ['X WAI Z', 'WAI Cyclone', 'WAIned Down', 'WAI Weekend Bootcamp', 'Functional fitness (coach’s choice)', 'Pilates', 'Yoga', 'Stretching', 'Meditation', 'Personal training', 'Private group', 'Not sure yet']],
+  ['time', 'custom.preferred-time', 'Time you prefer', ['Early morning (before 07:45)', 'Morning (07:45 to 10:00)', 'Midday (10:00 to 14:00)', 'Afternoon (14:00 to 17:30)', 'Evening (after 17:30)', 'Saturday', 'Any time']],
+];
+document.querySelectorAll('[data-about]').forEach(x => { const must = x.closest('#signup') ? ' required' : '';
+  x.innerHTML = '<label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" pattern="[0-9+\\(\\) .\\-]{7,20}" title="Numbers only, for example +230 5123 4567"></label>'
+  + ABOUT.map(([n, , label, list]) => `<label>${label}<select name="${n}"${must}><option value="">Choose…</option>${list.map(o => `<option>${o}</option>`).join('')}</select></label>`).join('')
+  + '<small>The WAI team uses this to plan classes and to reach you. You can change it in My account at any time. Under 18? Please fill this in with a parent or guardian.</small>'; });
+const about = $('#about'), aboutForm = about.querySelector('form'), aboutSay = aboutForm.querySelector('[role=status]');
+let fresh = null, phones = []; // fresh: answers from "Create your account", kept until that person is signed in
+const answers = f => Object.fromEntries(['phone', ...ABOUT.map(a => a[0])].map(n => [n, f[n].value.trim()]));
+const saveAbout = async (id, a) => {
+  const others = phones.slice(1), path = '/members/v1/members/' + id, list = a.phone ? [a.phone, ...others] : others;
+  await waiCall('PATCH', path, { member: { contact: { ...(list.length && { phones: list }), customFields: Object.fromEntries(ABOUT.map(([n, key]) => [key, { value: a[n] }])) } } });
+  if (!list.length && phones.length) await waiCall('DELETE', path + '/phones'); // Wix ignores an empty list
+  phones = list;
+};
+let saved = {};
+const gapNote = () => {
+  const gap = ABOUT.some(([n]) => !saved[n]), go = $('#aboutgo');
+  $('#aboutgap').textContent = gap ? '(please complete)' : '';
+  if (!gap) go?.remove(); else if (!go && $('#mygo')) { $('#mygo').insertAdjacentHTML('beforeend', '<button type="button" class="btn g" id="aboutgo">Complete my details</button>'); $('#aboutgo').onclick = () => { about.open = true; about.scrollIntoView(); aboutForm.phone.focus({ preventScroll: true }); }; }
+};
+const fillAbout = a => {
+  for (const n in a) { const el = aboutForm[n]; if (el.options && a[n] && ![...el.options].some(o => o.value === a[n])) el.add(new Option(a[n])); el.value = a[n]; }
+  saved = a; gapNote();
+};
+const drawAbout = async (me, now) => {
+  const mineNew = fresh?.email === me.email.toLowerCase() && fresh.a; fresh = null;
+  if (!about.hidden && about.dataset.id === me.memberId && !mineNew) { gapNote(); return; } // don't wipe what someone is typing
+  about.hidden = true; about.open = false; aboutSay.textContent = '';
+  const { member } = await waiCall('GET', '/members/v1/members/my?fieldsets=FULL');
+  if (now !== turn) { if (mineNew) fresh ||= { email: me.email.toLowerCase(), a: mineNew }; return; }
+  const c = member.contact || {}; phones = c.phones || [];
+  let a = { phone: phones[0] || '', ...Object.fromEntries(ABOUT.map(([n, key]) => [n, String(c.customFields?.[key]?.value ?? '')])) };
+  if (mineNew) { const all = { ...mineNew, phone: mineNew.phone || a.phone };
+    try { await saveAbout(me.memberId, all); a = all; } catch { a = all; about.open = true; aboutSay.textContent = 'Your account is ready, but these details were not saved. Please tap “Save my details”.'; } if (now !== turn) return; }
+  fillAbout(a); about.dataset.id = me.memberId; about.hidden = false;
+};
+aboutForm.addEventListener('submit', async e => { e.preventDefault(); const a = answers(aboutForm), b = aboutForm.querySelector('button');
+  b.disabled = true; b.textContent = 'Saving…'; aboutSay.textContent = '';
+  try { await saveAbout(about.dataset.id, a); fillAbout(a); aboutSay.textContent = 'Saved. Thank you.'; } catch (x) { aboutSay.textContent = x.status === 401 ? 'Please sign out, sign in again and save once more.' : LATER; }
+  b.disabled = false; b.textContent = 'Save my details'; });
+
 const draw = async () => {
   const now = ++turn; let me;
   try { me = await waiLogin(); } catch { me = null; msg.textContent = 'No connection. Please try again.'; }
   if (now !== turn) return;
   my.hidden = !me; signed = !!me; panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
   screen();
-  if (!me) { my.innerHTML = ''; return; }
+  if (!me) { my.innerHTML = ''; about.hidden = true; aboutForm.reset(); return; }
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
 <div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
   $('#signout').onclick = () => { who = ''; waiSignOut(); };
+  // My details is for clients only (Anamore), so it waits for the role. Someone who has just created an account is always a client
+  const details = () => drawAbout(me, now).catch(() => {}), isNew = fresh?.email === me.email.toLowerCase();
+  if (isNew) details();
   role(me).then(r => { if (now !== turn) return;
-    if (!r) { if (who && who !== 'client') my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">This account is not in the WAI team yet, so you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, please add my account to the team. My name is: ')}">Ask WAI to add you</a></p>`); return; }
-    panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); 
+    if (!r) { if (!isNew) details(); if (who && who !== 'client') my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">This account is not in the WAI team yet, so you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, please add my account to the team. My name is: ')}">Ask WAI to add you</a></p>`); return; }
+    about.hidden = true; panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); 
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
   const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
@@ -114,7 +165,7 @@ $('#tosignin').onclick = $('#tosignin2').onclick = () => { show('in'); form.emai
 forms.up.addEventListener('submit', e => { e.preventDefault(); const f = forms.up;
   busy(f, 'Creating your account…', async () => {
     if (!robot) say('Please tick “I’m not a robot” first.');
-    const token = robot; robot = '';
+    const token = robot; robot = ''; fresh = { email: f.email.value.trim().toLowerCase(), a: answers(f) };
     try { await waiSignUp({ first: f.first.value.trim(), last: f.last.value.trim(), email: f.email.value.trim(), password: f.password.value, robot: token }); }
     catch (x) { if (x.code === '-19995') say('This email already has an account. Go back to sign in, or tap “Forgot your password?” there.'); if (/^-1997[01]$/.test(x.code)) say('Please tick “I’m not a robot” again.'); throw x; }
     finally { box?.then(id => grecaptcha.enterprise.reset(id)).catch(() => {}); }
