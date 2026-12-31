@@ -31,7 +31,9 @@ let who = '', signed = false, panel = ''; // panel: the help shown to someone si
 const screen = () => {
   $('#who').hidden = !!who || signed; $('#whobar').hidden = $('#signbox').hidden = !who || signed;
   if (who) [$('#whoname').textContent, $('#whotext').textContent] = WHO[who];
-  $('#tosignup').hidden = who !== 'client'; $('#whonew').hidden = who === 'client';
+  // The team creates an account here too, without the client questions. It has only client rights until WAI adds it to the team, whatever was chosen
+  const team = !!who && who !== 'client', ask = $('#signup [data-about]'); ask.hidden = team; ask.querySelectorAll('input,select').forEach(x => { x.disabled = team; });
+  $('#uptext').textContent = team ? `Create your ${WHO[who][0].replace(' sign-in', '')} account. Anamore will then confirm your access.` : 'Create your account. Use the email address you book with.';
   document.querySelectorAll('#account [data-who]').forEach(x => { x.hidden = x.dataset.who !== (signed ? panel : who); });
   document.querySelectorAll('#account [data-out]').forEach(x => { x.hidden = signed; });
 };
@@ -52,7 +54,7 @@ const ABOUT = [
 document.querySelectorAll('[data-about]').forEach(x => { const must = x.closest('#signup') ? ' required' : '';
   x.innerHTML = '<label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" pattern="[0-9+\\(\\) .\\-]{7,20}" title="Numbers only, for example +230 5123 4567"></label>'
   + ABOUT.map(([n, , label, list]) => `<label>${label}<select name="${n}"${must}><option value="">Choose…</option>${list.map(o => `<option>${o}</option>`).join('')}</select></label>`).join('')
-  + '<small>The WAI team uses this to plan classes and to reach you. You can change it in My account at any time. Under 18? Please fill this in with a parent or guardian.</small>'; });
+  + '<small>The WAI team and the coaches of your classes can see this, to plan classes and to reach you. You can change it in My account at any time. Under 18? Please fill this in with a parent or guardian.</small>'; });
 const about = $('#about'), aboutForm = about.querySelector('form'), aboutSay = aboutForm.querySelector('[role=status]');
 let fresh = null, phones = []; // fresh: answers from "Create your account", kept until that person is signed in
 const answers = f => Object.fromEntries(['phone', ...ABOUT.map(a => a[0])].map(n => [n, f[n].value.trim()]));
@@ -99,13 +101,16 @@ const draw = async () => {
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
 <div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
   $('#signout').onclick = () => { who = ''; waiSignOut(); };
-  // My details is for clients only (Anamore), so it waits for the role. Someone who has just created an account is always a client
-  const details = () => drawAbout(me, now).catch(() => {}), isNew = fresh?.email === me.email.toLowerCase();
+  // My details is for clients only (Anamore), so it waits for the role. Someone who has just created an account under Client is always a client
+  const details = () => drawAbout(me, now).catch(() => {}), isTeam = !!who && who !== 'client', isNew = !isTeam && fresh?.email === me.email.toLowerCase();
+  if (isTeam) { about.hidden = true; fresh = null; }
   if (isNew) details();
   role(me).then(r => { if (now !== turn) return;
-    if (!r) { if (!isNew) details(); if (who && who !== 'client') my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">This account is not in the WAI team yet, so you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, please add my account to the team. My name is: ')}">Ask WAI to add you</a></p>`); return; }
+    if (!r) { if (!isNew && !isTeam) details(); if (isTeam) my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">Your account is ready. Anamore will confirm your access as ${esc(WHO[who][0].replace(' sign-in', ''))}. Until then you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, I have created my account. Please confirm my access as ' + WHO[who][0].replace(' sign-in', '') + '. My name is: ' + me.name)}">Tell WAI on WhatsApp</a></p>`); return; }
     about.hidden = true; panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); 
+    if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
+      $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" href="/team/#clients">All clients</a>');
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
   const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
   if (now !== turn) return;
@@ -165,7 +170,7 @@ $('#tosignin').onclick = $('#tosignin2').onclick = () => { show('in'); form.emai
 forms.up.addEventListener('submit', e => { e.preventDefault(); const f = forms.up;
   busy(f, 'Creating your account…', async () => {
     if (!robot) say('Please tick “I’m not a robot” first.');
-    const token = robot; robot = ''; fresh = { email: f.email.value.trim().toLowerCase(), a: answers(f) };
+    const token = robot; robot = ''; fresh = { email: f.email.value.trim().toLowerCase(), a: who === 'client' ? answers(f) : null };
     try { await waiSignUp({ first: f.first.value.trim(), last: f.last.value.trim(), email: f.email.value.trim(), password: f.password.value, robot: token }); }
     catch (x) { if (x.code === '-19995') say('This email already has an account. Go back to sign in, or tap “Forgot your password?” there.'); if (/^-1997[01]$/.test(x.code)) say('Please tick “I’m not a robot” again.'); throw x; }
     finally { box?.then(id => grecaptcha.enterprise.reset(id)).catch(() => {}); }

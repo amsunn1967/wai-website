@@ -3,7 +3,7 @@
 //   role "manager" (Executive Team) or "head-coach": everything
 //   role "coach-<full name in Wix>", e.g. coach-first-last: that coach's own classes, clients and income, and their own share
 //   anything else: nothing
-const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function access(role) {
   if (role === 'manager' || role === 'head-coach') return { all: true, role };
