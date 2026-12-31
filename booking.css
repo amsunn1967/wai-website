@@ -8,9 +8,9 @@
 .bk-top button{width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .bk-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px}
 .bk-main p{margin:0 0 14px}
-.bk-soft{color:var(--soft);font-size:15px}
+.bk-soft{color:var(--soft);font-size:17px}
 .bk-days{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 16px;padding:4px 20px 8px;scroll-snap-type:x proximity}
-.bk-days button{flex:none;width:64px;min-height:72px;scroll-snap-align:center;font:inherit;font-size:14px;line-height:1.25;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer}
+.bk-days button{flex:none;width:64px;min-height:72px;scroll-snap-align:center;font:inherit;font-size:16px;line-height:1.25;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer}
 .bk-days b{display:block;font-size:21px}
 .bk-days button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .bk-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -18,15 +18,15 @@
 .bk-slot:hover:not(:disabled){border-color:var(--teal)}
 .bk-slot .t{grid-row:span 2;font-size:20px;font-weight:700}
 .bk-slot .n{font-weight:600}
-.bk-slot .d{grid-column:2;font-size:14px;color:var(--soft)}
-.bk-slot .p{grid-column:3;grid-row:1/3;font-size:14px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--pale)}
+.bk-slot .d{grid-column:2;font-size:16px;color:var(--soft)}
+.bk-slot .p{grid-column:3;grid-row:1/3;font-size:16px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--pale)}
 .bk-slot .p.few{background:var(--orange);color:var(--orange-ink)}
 .bk-slot:disabled{cursor:not-allowed;background:transparent}
 .bk-slot:disabled .t,.bk-slot:disabled .n{color:var(--soft)}
 .bk-slot:disabled .p{background:var(--soft);color:var(--bg)}
 .bk-slot.full{background:transparent;cursor:default}
 .bk-slot.full:hover{border-color:var(--line)}
-.bk-slot .w{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:10px;font-size:15px;font-weight:600}
+.bk-slot .w{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:10px;font-size:17px;font-weight:600}
 .bk-slot.full .p{background:var(--soft);color:var(--bg)}
 .bk-pick{padding:16px;border-radius:14px;background:var(--pale);margin-bottom:20px}
 .bk-pick b{display:block;font-size:19px}
@@ -34,12 +34,12 @@
 .bk label{display:block;font-weight:600;margin-bottom:6px}
 .bk input,.bk select{width:100%;min-height:48px;padding:0 14px;font:inherit;border:1px solid var(--soft);border-radius:10px;background:var(--panel);color:var(--ink)}
 .bk [aria-invalid=true]{border:2px solid light-dark(#b3261e,#ff9d94)}
-.bk-err{color:light-dark(#b3261e,#ff9d94);font-size:15px;margin:6px 0 0!important}
+.bk-err{color:light-dark(#b3261e,#ff9d94);font-size:17px;margin:6px 0 0!important}
 .bk-err:empty{display:none}
 .bk .bk-hint{margin:6px 0 0}
 .bk-tick{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 12px}
 .bk .bk-tick input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--teal);cursor:pointer}
-.bk .bk-tick label{margin:0;font-weight:400;font-size:16px;line-height:1.45;cursor:pointer}
+.bk .bk-tick label{margin:0;font-weight:400;font-size:18px;line-height:1.45;cursor:pointer}
 .bk .bk-tick [aria-invalid=true]{outline:2px solid light-dark(#b3261e,#ff9d94);outline-offset:2px;border:0}
 .bk-tick .bk-err{grid-column:2}
 .bk-pay{margin:0;padding:0;border:0;display:grid;gap:10px}
@@ -47,9 +47,12 @@
 .bk .bk-pay label{display:flex;align-items:center;gap:12px;margin:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
 .bk .bk-pay input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--teal)}
 .bk-trap{position:absolute;left:-9999px}
-.bk .btn{font-family:inherit;font-size:16px;cursor:pointer}
+.bk .btn{font-family:inherit;font-size:18px;cursor:pointer}
 .bk button.btn.g{background:transparent}
 .bk .btn:disabled{opacity:.6;cursor:default}
 .bk-link{font:inherit;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bk-foot{margin-top:22px!important;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:640px){.bk{height:100dvh;border-radius:0}}
+@media(max-width:480px){.bk-slot{grid-template-columns:3.6em minmax(0,1fr)}.bk-slot .t{grid-row:1}.bk-slot .p{grid-column:2;grid-row:auto;justify-self:start;margin-top:6px}}
+/* index.html enlarges the page by 1.12 on open foldables and tablets */
+@media(min-width:600px) and (max-width:1100px) and (pointer:coarse){.bk{height:min(780px,100dvh / 1.12)}}

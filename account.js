@@ -78,7 +78,7 @@ form.addEventListener('submit', e => { e.preventDefault(); busy(form, 'Signing i
 // Create an account without leaving the website. Wix asks for Google's "I'm not a robot" box here. It is loaded only when someone opens this form
 let robot = '', box;
 const loadRobot = () => box ||= new Promise((ok, no) => {
-  window.waiRobot = () => ok(grecaptcha.enterprise.render('robot', { sitekey: '6Ld0J8IcAAAAANyrnxzrRlX1xrrdXsOmsepUYosy', size: innerWidth < 360 ? 'compact' : 'normal', callback: t => { robot = t; }, 'expired-callback': () => { robot = ''; } })); // Wix's own public number, from its documentation
+  window.waiRobot = () => ok(grecaptcha.enterprise.render('robot', { sitekey: '6Ld0J8IcAAAAANyrnxzrRlX1xrrdXsOmsepUYosy', size: forms.up.clientWidth < 304 ? 'compact' : 'normal', callback: t => { robot = t; }, 'expired-callback': () => { robot = ''; } })); // Wix's own public number, from its documentation
   const s = document.createElement('script'); s.src = 'https://www.google.com/recaptcha/enterprise.js?render=explicit&onload=waiRobot'; s.onerror = no; document.head.append(s);
 }).catch(() => { box = null; $('#robot').innerHTML = `<p>The “I’m not a robot” check could not load. Try again in a minute, or <a href="${WA}${encodeURIComponent('Hello WAI, please help me create my account. My name is: ')}">ask us on WhatsApp</a>.</p>`; });
 $('#tosignup').onclick = () => { show('up'); forms.up.email.value = form.email.value; loadRobot(); forms.up.first.focus(); };
