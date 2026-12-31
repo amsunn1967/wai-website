@@ -21,3 +21,11 @@
   for = "/guide/wai-manager-guide.pdf"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Team reports: figures come from /api/team after sign-in. Never shown inside another website
+[[headers]]
+  for = "/team/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Frame-Options = "DENY"
+    Cache-Control = "public, max-age=0, must-revalidate"
