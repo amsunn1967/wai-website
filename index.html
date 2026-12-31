@@ -399,6 +399,8 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .inapp{display:none}
 .is-app .getapp,.is-app .getapp-link{display:none}.is-app .inapp{display:block}
 .hw{font-size:15px;margin:10px 0 0}
+.box .role{display:inline-block;background:#03606a;color:#fff!important;margin-bottom:14px;font-weight:600;border-radius:99px;padding:6px 16px;line-height:1.4}
+@media(max-width:480px){#who{display:grid;grid-template-columns:1fr 1fr}#who button{padding:0 8px}.box .role{font-size:14.5px;padding:6px 12px}}
 .acct{padding:0 0 clamp(24px,4vw,48px)}.acct [data-who]>p:first-child{font-size:18px;max-width:62ch}.acct .note{margin:14px 0 0}.acct .dl{margin:6px 0 0}
 .guide{margin-top:14px}.guide ol{margin:4px 0 20px;padding-left:24px;display:grid;gap:12px;max-width:62ch}.guide p{margin:0 0 12px;max-width:62ch}.dl{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.dl b{flex:1 0 100%}.dl a{display:inline-flex;align-items:center;min-height:44px}
 .how{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--panel);color:var(--ink)}
@@ -515,6 +517,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="seg" role="group" aria-label="I am a" id="who">
    <button type="button" data-p="client" aria-pressed="true">Client</button>
    <button type="button" data-p="coach" aria-pressed="false">Coach</button>
+   <button type="button" data-p="head" aria-pressed="false">Head coach</button>
    <button type="button" data-p="manager" aria-pressed="false">Manager</button>
   </div>
   <div data-who="client">
@@ -525,10 +528,16 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <p class="dl"><a href="/guide/wai-client-guide.pdf" download>Client guide (PDF)</a></p>
   </div>
   <div data-who="coach" hidden>
-   <p>See your classes, who is booked and who came, in the free Wix app.</p>
+   <p>For coaches who teach or rent space at WAI. See your classes, who is booked and who came, in the free Wix app.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="/guide/wai-coach-guide.pdf" download>Coach guide (PDF)</a></div>
    <p class="note">First time? Ask the manager for an invitation, then sign in with the same email address.</p>
    <p class="dl"><b>Can’t teach a class?</b><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20need%20a%20substitute%20coach.%20My%20name%20is%3A%20%0AClass%2C%20day%20and%20time%3A%20">Ask for a substitute on WhatsApp</a></p>
+  </div>
+  <div data-who="head" hidden>
+   <p><b>Sergii, Operations Manager and Head Coach.</b> Your own classes, the coaches and the daily running of WAI, in the free Wix app or on a computer.</p>
+   <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="https://manage.wix.com/" target="_blank" rel="noopener">Open on a computer</a></div>
+   <p class="note">Sign in with the email address that was invited, then open <b>WAI Booking</b>.</p>
+   <p class="dl"><b>Guides (PDF)</b><a href="/guide/wai-coach-guide.pdf" download>Coach guide</a><a href="/guide/wai-manager-guide.pdf" download>Manager guide</a></p>
   </div>
   <div data-who="manager" hidden>
    <p>Run classes, bookings, payments and packs, in the free Wix app or on a computer.</p>
@@ -813,9 +822,10 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <article class="box sb l"><h3>Eddy</h3><p class="pun">On your marks. Get set. Eddy.</p><p>A track and field national champion, now on the starting line of a new story: WAI.</p></article>
    <article class="box sb r"><h3>Amanda</h3><p class="pun">Grandfather. Father. Now daughter.</p><p>Three generations, one family, and sport on every shelf. In the early 1950s, their sports shops, K.&nbsp;Sunassee and Sons, were the first to sell adidas in Mauritius. Le Coq Sportif and other brands lined up beside it. Now it’s Amanda’s turn, and the next chapter is WAI.</p></article>
    <article class="box sb l coach" id="coach">
-   <figure><img src="images/sergii.jpg" alt="Sergii Kostianyi, WAI coach" width="900" height="900" loading="lazy"></figure>
+   <figure><img src="images/sergii.jpg" alt="Sergii Kostianyi, Operations Manager and Head Coach at WAI" width="900" height="900" loading="lazy"></figure>
    <div>
-    <h3>Sergii Kostianyi, your coach</h3>
+    <h3>Sergii Kostianyi</h3>
+    <p class="role">Operations Manager and Head Coach</p>
     <p class="pun">Swim. Bike. Run. Leap.</p>
     <p>Former semi-professional swimmer. Ironman finisher. Sergii has trained and competed at a high level for years, and he knows exactly what it takes to build strength, endurance and the discipline to keep going.</p>
     <p>Then there’s the leap. After studying sports science at Humboldt University of Berlin, Germany, he took a leap of faith and brought his knowledge and skills to this small island. Here, he has built his family. Now he’s here to help you build your strength.</p>
@@ -1051,10 +1061,10 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;week=+b.dataset.w;space=k==='P'?'studio':'platform';drawTT();
   $('.ctl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
 
-// my account: client, coach or manager. The phone remembers the choice
+// my account: client, coach (outside coaches), head coach (Sergii) or manager. The phone remembers the choice
 {const who=$('#who'),show=p=>{press('#who','p',p);document.querySelectorAll('[data-who]').forEach(x=>x.hidden=x.dataset.who!==p)};
  who.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.p);try{localStorage.setItem('wai-who',b.dataset.p)}catch{}});
- try{const p=localStorage.getItem('wai-who');if(p==='coach'||p==='manager')show(p)}catch{}}
+ try{const p=localStorage.getItem('wai-who');if(['coach','head','manager'].includes(p))show(p)}catch{}}
 
 // installed app. sw.js keeps no copy of this page, so the app always opens the newest one
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,os=ios?'ios':/Android/.test(ua)?'android':'pc';
