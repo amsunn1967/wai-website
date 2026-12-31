@@ -1089,7 +1089,7 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  for(let i=0;i<14;i++){const t=todayMs+i*DAY,d=new Date(t).getUTCDay();
   const list=[...(t>=CYCLE&&d?slotsOf(Math.floor((t-CYCLE)/(7*DAY))%2+1).filter(x=>x.d===d&&!KIND[x.k][3]):[]),...ONCE.filter(x=>x.date===t)].sort((a,b)=>a.t[0]<b.t[0]?-1:1);
   if(list.length)by[longDate(t)]=list.map(x=>x.t[0]+' '+KIND[x.k][0].replace(/ \(.*/,''))}
- f.slot.innerHTML='<option value="">Choose your class</option>'+Object.entries(by).map(([d,l])=>`<optgroup label="${d}">${l.map(x=>`<option value="${esc(d+', '+x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')+'<option value="another class: ">Another class</option>';
+ f.slot.innerHTML='<option value="">Choose your class</option>'+Object.entries(by).map(([d,l])=>`<optgroup label="${d}">${l.map(x=>`<option value="${esc(d+', '+x)}">${esc(d.replace(/^(...)\S* (\d+) (...).*/,'$1 $2 $3')+', '+x)}</option>`).join('')}</optgroup>`).join('')+'<option value="another class: ">Another class</option>';
  f.addEventListener('submit',e=>{e.preventDefault();location.href=WA+'?text='+encodeURIComponent('Hello WAI, I need a substitute coach.\nClass: '+f.slot.value+'\nCoach: '+f.name.value.trim())})}
 
 // count visits: no cookie, nothing about the person (netlify/functions/visit.mjs). The team, when signed in, is not counted
