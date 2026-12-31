@@ -52,7 +52,7 @@ const ABOUT = [
 document.querySelectorAll('[data-about]').forEach(x => { const must = x.closest('#signup') ? ' required' : '';
   x.innerHTML = '<label>Phone (optional)<input type="tel" name="phone" autocomplete="tel" pattern="[0-9+\\(\\) .\\-]{7,20}" title="Numbers only, for example +230 5123 4567"></label>'
   + ABOUT.map(([n, , label, list]) => `<label>${label}<select name="${n}"${must}><option value="">Choose…</option>${list.map(o => `<option>${o}</option>`).join('')}</select></label>`).join('')
-  + '<small>The WAI team uses this to plan classes and to reach you. You can change it in My account at any time. Under 18? Please fill this in with a parent or guardian.</small>'; });
+  + '<small>The WAI team and the coaches of your classes can see this, to plan classes and to reach you. You can change it in My account at any time. Under 18? Please fill this in with a parent or guardian.</small>'; });
 const about = $('#about'), aboutForm = about.querySelector('form'), aboutSay = aboutForm.querySelector('[role=status]');
 let fresh = null, phones = []; // fresh: answers from "Create your account", kept until that person is signed in
 const answers = f => Object.fromEntries(['phone', ...ABOUT.map(a => a[0])].map(n => [n, f[n].value.trim()]));
@@ -105,6 +105,7 @@ const draw = async () => {
   role(me).then(r => { if (now !== turn) return;
     if (!r) { if (!isNew) details(); if (who && who !== 'client') my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">This account is not in the WAI team yet, so you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, please add my account to the team. My name is: ')}">Ask WAI to add you</a></p>`); return; }
     about.hidden = true; panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); 
+    if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" href="/team/#clients">All clients</a>');
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
