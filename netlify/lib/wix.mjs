@@ -11,10 +11,11 @@ const STAFF = '1cd44cf8-756f-41c3-bd90-3e2ffcaf1155'; // Wix's resource type for
 export const configured = () => Boolean(process.env.WIX_API_KEY && process.env.WIX_SITE_ID);
 
 export class WixError extends Error {
-  constructor(status, code) {
+  constructor(status, code, fields = []) {
     super(`Wix answered ${status} ${code}`);
     this.status = status;
     this.code = code;
+    this.fields = fields; // the booking form fields that Wix didn't accept
   }
 }
 
@@ -30,7 +31,11 @@ export async function wix(path, body) {
     signal: AbortSignal.timeout(8000),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new WixError(res.status, data?.details?.applicationError?.code || '');
+  if (!res.ok) {
+    const { applicationError: app, validationError: invalid } = data?.details || {};
+    const wrong = [app, ...(invalid?.fieldViolations || [])].flatMap(x => x?.data?.formViolations || []);
+    throw new WixError(res.status, app?.code || '', [...new Set(wrong.map(v => v.fieldName))]);
+  }
   return data;
 }
 
@@ -78,6 +83,8 @@ export async function listSlots() {
       // Wix's booking policy: how many people one booking may include
       perBooking: policy?.enabled ? policy.maxParticipantsPerBooking : 1,
       price: price ? Number(price.value) : 0,
+      pack: Boolean(service.payment?.options?.pricingPlan), // class packs cover it
+      waitlist: slot.eventInfo.waitingList?.remainingCapacity > 0,
       state: left === 0 ? 'full' : slot.bookable ? 'open' : 'closed',
     }];
   });

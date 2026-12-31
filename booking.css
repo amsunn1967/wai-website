@@ -24,6 +24,8 @@
 .bk-slot:disabled{cursor:not-allowed;background:transparent}
 .bk-slot:disabled .t,.bk-slot:disabled .n{color:var(--soft)}
 .bk-slot:disabled .p{background:var(--soft);color:var(--bg)}
+.bk a.bk-slot.full{text-decoration:none;background:transparent}
+.bk a.bk-slot.full .p{background:var(--soft);color:var(--bg)}
 .bk-pick{padding:16px;border-radius:14px;background:var(--pale);margin-bottom:20px}
 .bk-pick b{display:block;font-size:19px}
 .bk form{display:grid;gap:16px}
@@ -33,6 +35,11 @@
 .bk-err{color:light-dark(#b3261e,#ff9d94);font-size:15px;margin:6px 0 0!important}
 .bk-err:empty{display:none}
 .bk .bk-hint{margin:6px 0 0}
+.bk-tick{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 12px}
+.bk .bk-tick input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--teal);cursor:pointer}
+.bk .bk-tick label{margin:0;font-weight:400;font-size:16px;line-height:1.45;cursor:pointer}
+.bk .bk-tick [aria-invalid=true]{outline:2px solid light-dark(#b3261e,#ff9d94);outline-offset:2px;border:0}
+.bk-tick .bk-err{grid-column:2}
 .bk-trap{position:absolute;left:-9999px}
 .bk .btn{font-family:inherit;font-size:16px;cursor:pointer}
 .bk button.btn.g{background:transparent}
