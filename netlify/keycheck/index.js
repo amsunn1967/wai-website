@@ -1,6 +1,7 @@
 // Temporary: does the saved Wix key let the reports read each part of Wix? Shows answers codes and the number of classes only.
+import { writeFileSync } from 'node:fs';
 import { monthFromWix } from '../lib/wixmonth.mjs';
-export const onPostBuild = async ({ utils }) => {
+export const onBuild = async ({ utils }) => {
   const seen = {}, key = process.env.WIX_API_KEY; let end = 'no key';
   if (key) try {
     const m = await monthFromWix(async (method, path, body) => {
@@ -10,5 +11,7 @@ export const onPostBuild = async ({ utils }) => {
     }, '2027-01-01', '2027-02-01');
     end = `classes ${m.classes.length}, bookings all matched to a class ${m.bookings.length > 0 && m.bookings.filter(b => b.state === 'booked').every(b => m.classes.some(c => c.id === b.classId))}`;
   } catch (e) { end = 'stopped: ' + e.name; }
+  const n = 'keycheck-' + Object.entries(seen).map(([p, c]) => p.split('/')[1] + '_' + p.split('/').at(-1) + '_' + c).join('-') + '-' + end.replace(/[^a-z0-9]+/gi, '_') + '.html';
+  writeFileSync(n, '<p>' + n);
   utils.status.show({ title: 'Key check', summary: `${end}; ${JSON.stringify(seen)}` });
 };
