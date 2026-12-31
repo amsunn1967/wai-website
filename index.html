@@ -70,12 +70,13 @@ header{position:sticky;top:0;z-index:50;background:light-dark(rgba(248,249,250,.
 .tabs ul{display:flex;justify-content:space-between;gap:4px;list-style:none;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .tabs ul::-webkit-scrollbar{display:none}
 .tabs li{flex:none}
+.tabs .more{position:absolute;right:0;top:0;bottom:0;width:60px;border:0;padding:0 10px 4px 0;text-align:right;font:400 30px/1 Montserrat,sans-serif;color:light-dark(#036a73,#4fc3cd);background:linear-gradient(to right,transparent,var(--bg) 45%);cursor:pointer}.tabs .more[hidden]{display:none}
 .tabs a{display:flex;align-items:center;height:46px;padding:0 12px;border-bottom:3px solid transparent;font-size:17px;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .tabs a:hover{color:light-dark(#036a73,#4fc3cd)}
 .tabs a:focus-visible{outline-offset:-3px}
 .tabs a[aria-current]{color:light-dark(#036a73,#4fc3cd);border-bottom-color:var(--mint)}
 .tabs a.me{height:34px;margin:6px 4px;padding:0 14px;border:0;border-radius:99px;background:#03606a;color:#fff}.tabs a.me:hover{color:#fff;background:#024b53}.tabs a.me[aria-current]{color:#fff;box-shadow:0 0 0 2px var(--mint)}
-@media(max-width:1180px){.tabs ul{justify-content:flex-start}.tabs::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(to right,transparent,var(--bg))}.tabs li:last-child{padding-right:28px}}
+@media(max-width:1180px){.tabs ul{justify-content:flex-start}.tabs li:last-child{padding-right:28px}}
 @media(max-width:480px){:root{--head:110px}.hd{height:62px;gap:10px}.logo img{height:36px}.top{gap:6px}.top .btn{padding:0 12px;font-size:16px}}
 
 /* hero */
@@ -402,12 +403,16 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:17px}
 .is-app .getapp,.is-app .getapp-link{display:none}.is-app .inapp{display:block}
 .hw{font-size:17px;margin:10px 0 0}
 .box .role{display:inline-block;background:#03606a;color:#fff!important;margin-bottom:14px;font-weight:600;border-radius:99px;padding:6px 16px;line-height:1.4}
-@media(max-width:480px){#who{display:grid;grid-template-columns:1fr 1fr}#who button{padding:0 8px}.box .role{font-size:16px;padding:6px 12px}}
+@media(max-width:480px){.box .role{font-size:16px;padding:6px 12px}}
 .sign{display:grid;gap:14px;max-width:420px}.sign label{display:grid;gap:4px;font-weight:600;font-size:17px}.sign input,.sub select,.sub input{font:inherit;font-size:18px;min-height:48px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .acct button.btn.g{background:none}.acct button.btn{font:inherit;font-weight:600;cursor:pointer}.acct .lk{font:inherit;background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;cursor:pointer}.acct [role=status]:empty{display:none}.acct [role=status]{margin:0;padding:12px 14px;border-radius:10px;background:var(--pale)}
 .my h3{margin:22px 0 6px}.my ul{list-style:none;margin:0;padding:0}.my li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.my li small{display:block;color:var(--soft);font-size:16px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-top:18px}.sum p{margin:0;padding:12px 14px;border-radius:12px;background:var(--pale);font-size:16px;line-height:1.35}.sum b{display:block;font-size:26px;line-height:1.2}.nx{margin:12px 0 0;font-size:18px}
-.acct form[hidden]{display:none}.helpfor{margin-top:26px;border-top:1px solid var(--line);padding-top:10px}.helpfor>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}.helpfor>summary::-webkit-details-marker{display:none}.helpfor>summary::after{content:"+";font-size:24px;font-weight:400}.helpfor[open]>summary::after{content:"–"}.sub{display:grid;gap:12px;max-width:420px;margin-top:18px}.sub h3{margin:0}.sub label{display:grid;gap:4px;font-weight:600;font-size:17px}
+.acct form[hidden]{display:none}.acct [data-who]{padding-top:18px;margin-top:22px;border-top:1px solid var(--line)}
+#who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:6px}#who[hidden],#whobar[hidden]{display:none}#who p{grid-column:1/-1;margin:0;font-size:18px}
+#who button{display:grid;gap:2px;text-align:left;font:inherit;min-height:72px;padding:12px 44px 12px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;position:relative}#who button b{font-size:19px}#who button span{color:var(--soft);font-size:16px;line-height:1.35}#who button::after{content:"\203A";position:absolute;right:16px;top:50%;transform:translateY(-55%);font-size:30px;line-height:1;color:light-dark(#036a73,#4fc3cd)}#who button:hover{border-color:var(--teal)}
+#whobar{margin:0 0 12px}#whobar h3{margin:4px 0 0;outline:0}
+.sub{display:grid;gap:12px;max-width:420px;margin-top:18px}.sub h3{margin:0}.sub label{display:grid;gap:4px;font-weight:600;font-size:17px}
 .acct{padding:0 0 clamp(24px,4vw,48px)}.acct [data-who]>p:first-child{font-size:19px;max-width:62ch}.acct .note{margin:14px 0 0}.acct .dl{margin:6px 0 0}
 .guide{margin-top:14px}.guide ol{margin:4px 0 20px;padding-left:24px;display:grid;gap:12px;max-width:62ch}.guide p{margin:0 0 12px;max-width:62ch}.dl{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.dl b{flex:1 0 100%}.dl a{display:inline-flex;align-items:center;min-height:44px}
 .how{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--panel);color:var(--ink)}
@@ -437,8 +442,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 @media(min-width:340px) and (max-width:480px){.ctl .seg{flex-wrap:nowrap}.ctl .seg button{padding:0 6px;white-space:nowrap}}
 /* open foldables and tablets: everything a little larger */
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){html{zoom:1.12}.how{max-height:calc(100dvh / 1.12 - 32px)}}
-/* wai-fitness.com/phone (see fit.js): a short menu that fits the screen, the other sections are in the footer. .column: that link on a computer */
-.phone .tabs li:nth-child(2),.phone .tabs li:nth-child(n+5),.phone .tabs::after{display:none}.phone .tabs ul{justify-content:space-between}.phone .tabs a{padding:0 6px}
+@media(min-width:1181px){.tabs a{padding:0 9px}}
+/* .column: wai-fitness.com/phone on a computer (see fit.js) */
 .column body{max-width:480px;margin:0 auto}.column .bk{max-width:480px}
 </style>
 <script src="/fit.js"></script>
@@ -465,7 +470,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <li><a href="#resources">Train your brain</a></li>
   <li><a href="#cafe">Cafe Y</a></li>
   <li><a href="#contact">Contact</a></li>
- </ul></nav>
+ </ul><button type="button" class="more" tabindex="-1" aria-hidden="true" hidden>&#8250;</button></nav>
 </header>
 
 <main id="main">
@@ -530,13 +535,23 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <section class="acct" id="account" aria-labelledby="h-acct">
  <div class="wrap"><div class="card">
   <h2 id="h-acct">My account</h2>
+  <div id="who" role="group" aria-labelledby="h-acct">
+   <p>Choose yours to sign in.</p>
+   <button type="button" data-p="client"><b>Client</b><span>My classes and packs</span></button>
+   <button type="button" data-p="coach"><b>Coach</b><span>My own classes and guide</span></button>
+   <button type="button" data-p="head"><b>Head coach</b><span>Timetable, coaches and reports</span></button>
+   <button type="button" data-p="manager"><b>Executive Team</b><span>Reports and running WAI</span></button>
+  </div>
+  <div id="whobar" hidden><h3 id="whoname" tabindex="-1"></h3><button type="button" class="lk" id="whoback">&#8249; Back to the four choices</button></div>
+  <div id="signbox" hidden>
   <form class="sign" id="signin">
-   <p style="margin:0">One sign-in for clients, coaches and the WAI team.</p>
+   <p style="margin:0" id="whotext"></p>
    <label>Email<input type="email" name="email" autocomplete="username" required></label>
    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
    <p role="status" id="signmsg"></p>
    <button class="btn o">Sign in</button>
    <div class="dl"><button type="button" class="lk" id="forgot">Forgot your password?</button><button type="button" class="lk" id="tosignup">First time? Create your account</button></div>
+   <p class="note" style="margin:0" id="whonew">No account yet? Create one under Client, then ask WAI to add you.</p>
   </form>
   <form class="sign" id="signup" hidden>
    <p style="margin:0">Create your account. Use the email address you book with.</p>
@@ -557,24 +572,12 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <button class="btn o">Open my account</button>
    <div class="dl"><button type="button" class="lk" id="tosignin2">Back to sign in</button></div>
   </form>
+  </div>
   <div class="my" id="my" hidden></div>
-  <details class="helpfor" id="helpfor"><summary>Guides and help</summary>
-  <div class="seg" role="group" aria-label="I am a" id="who">
-   <button type="button" data-p="client" aria-pressed="true">Client</button>
-   <button type="button" data-p="coach" aria-pressed="false">Coach</button>
-   <button type="button" data-p="head" aria-pressed="false">Head coach</button>
-   <button type="button" data-p="manager" aria-pressed="false">Executive Team</button>
-  </div>
-  <div data-who="client">
-   <p>Sign in above to see your next and past classes, and how many are left in your pack. You can cancel there too, up to 24 hours before class.</p>
-   <p class="note">First time? Tap “Create your account” above and use the email address you book with.</p>
-   <p class="dl"><b>Message us on WhatsApp</b><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20renew%20my%20class%20pack.%20My%20name%20is%3A%20%0AMy%20email%3A%20%0APack%20%2810%2C%2020%20or%2030%20classes%29%3A%20%0AI%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A//wai-fitness.com/waiver">Renew my pack</a><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20the%20class%20I%20wanted%20is%20full.%20Please%20tell%20me%20if%20a%20place%20opens.%20My%20name%20is%3A%20%0AClass%2C%20day%20and%20time%3A%20">My class is full</a></p>
-   <p class="dl"><a href="/guide/wai-client-guide.pdf" download>Client guide (PDF)</a></p>
-  </div>
   <div data-who="coach" hidden>
    <p>For coaches who teach or rent space at WAI. See your classes, who is booked and who came, in the free Wix app.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="/guide/wai-coach-guide.pdf" download>Coach guide (PDF)</a></div>
-   <p class="note">First time? Ask the manager for an invitation, then sign in with the same email address.</p>
+   <p class="note">The Wix app has its own sign-in. First time? Ask the manager for an invitation, then use the same email address there.</p>
    <form class="sub" id="sub"><h3>Can’t teach a class?</h3>
     <label>Class<select name="slot" required></select></label>
     <label>Your name<input name="name" autocomplete="name" required></label>
@@ -584,18 +587,22 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div data-who="head" hidden>
    <p><b>Sergii, Operations Manager and Head Coach.</b> Your own classes, the coaches and the daily running of WAI, in the free Wix app or on a computer.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="https://manage.wix.com/" target="_blank" rel="noopener">Open on a computer</a></div>
-   <p class="dl"><b>Timetable</b><a href="/team/#timetable">Suggest a timetable change</a></p>
-   <p class="note">Sign in with the email address that was invited, then open <b>WAI Booking</b>.</p>
+   <p class="note">The Wix app has its own sign-in: use the email address that was invited, then open <b>WAI Booking</b>.</p>
    <p class="dl"><b>Guides (PDF)</b><a href="/guide/wai-coach-guide.pdf" download>Coach guide</a><a href="/guide/wai-manager-guide.pdf" download>Executive Team guide</a></p>
   </div>
   <div data-who="manager" hidden>
    <p>Run classes, bookings, payments and packs, in the free Wix app or on a computer.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="https://manage.wix.com/" target="_blank" rel="noopener">Open on a computer</a></div>
-   <p class="note">Sign in with the email address that was invited, then open <b>WAI Booking</b>.</p>
+   <p class="note">The Wix app has its own sign-in: use the email address that was invited, then open <b>WAI Booking</b>.</p>
    <p class="dl"><b>New client?</b><a href="https://wa.me/?text=Join%20WAI%3A%20see%20the%20classes%20and%20book%20at%20https%3A//wai-fitness.com%0AYour%20bookings%20and%20packs%3A%20https%3A//wai-fitness.com/%23account" target="_blank" rel="noopener">Send them the WAI link on WhatsApp</a></p>
-   <p class="dl"><a href="/guide/wai-manager-guide.pdf" download>Executive Team guide (PDF)</a></p>
+   <p class="dl"><b>Guides (PDF)</b><a href="/guide/wai-manager-guide.pdf" download>Executive Team guide</a><a href="/guide/wai-coach-guide.pdf" download>Coach guide</a><a href="/guide/wai-client-guide.pdf" download>Client guide</a></p>
   </div>
-  </details>
+  <div data-who="client" hidden>
+   <p data-out>Sign in above to see your next and past classes, and how many are left in your pack. You can cancel there too, up to 24 hours before class.</p>
+   <p class="note" data-out>First time? Tap “Create your account” above and use the email address you book with.</p>
+   <p class="dl"><b>Message us on WhatsApp</b><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20renew%20my%20class%20pack.%20My%20name%20is%3A%20%0AMy%20email%3A%20%0APack%20%2810%2C%2020%20or%2030%20classes%29%3A%20%0AI%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A//wai-fitness.com/waiver">Renew my pack</a><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20the%20class%20I%20wanted%20is%20full.%20Please%20tell%20me%20if%20a%20place%20opens.%20My%20name%20is%3A%20%0AClass%2C%20day%20and%20time%3A%20">My class is full</a></p>
+   <p class="dl"><a href="/guide/wai-client-guide.pdf" download>Client guide (PDF)</a></p>
+  </div>
  </div></div>
 </section>
 
@@ -1127,11 +1134,6 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;week=+b.dataset.w;space=k==='P'?'studio':'platform';drawTT();
   $('.ctl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
 
-// my account: client, coach (outside coaches), head coach (Sergii) or manager. The phone remembers the choice
-{const who=$('#who'),show=p=>{press('#who','p',p);document.querySelectorAll('[data-who]').forEach(x=>x.hidden=x.dataset.who!==p)};
- who.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.p);try{localStorage.setItem('wai-who',b.dataset.p)}catch{}});
- try{const p=localStorage.getItem('wai-who');if(['coach','head','manager'].includes(p))show(p)}catch{}}
-
 // a coach asks for a substitute: picks one of the classes of the next 14 days, and WhatsApp opens with the message ready
 const drawSub=()=>{const f=$('#sub'),by={},was=f.slot.value;
  for(let i=0;i<14;i++){const t=todayMs+i*DAY,d=new Date(t).getUTCDay();
@@ -1221,7 +1223,11 @@ setMove(0);
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=se.length-1;
   if(k===cur)return;cur=k;nl.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
   const a=nl[Math.max(k,0)];ul.scrollTo({left:k<0?0:a.offsetLeft-(ul.clientWidth-a.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- const q=()=>{if(!tick)tick=requestAnimationFrame(mark)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);mark()}
+ const q=()=>{if(!tick)tick=requestAnimationFrame(mark)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);mark();
+ // the arrow shows that there are more tabs, and moves to them
+ const more=$('.tabs .more'),end=()=>{more.hidden=ul.scrollLeft+ul.clientWidth>=ul.scrollWidth-8};
+ more.addEventListener('click',()=>ul.scrollBy({left:ul.clientWidth*.7,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+ ul.addEventListener('scroll',end,{passive:true});addEventListener('resize',end);addEventListener('load',end);end()}
 
 // pack planner
 let pack=20;const rng=$('#perwk');
@@ -1290,8 +1296,8 @@ if(location.hash)requestAnimationFrame(()=>{const t=reveal(location.hash);if(t)t
 
 // training types + kettlebell rack
 const TR=[
- {kg:4,t:'Silver Gen',tg:'Mobility and strength for seniors',img:'images/kettlebells-4kg.jpg',o:'Strong at every age. Flowing mobility and strength work to fight sarcopenia (age-related muscle loss) and extend your healthspan: stay active, independent and strong for longer.',c:'Balance drills, mobility flows and light bells, progressed at your own pace so each week feels a little easier.'},
- {kg:8,t:'Bone health for women',tg:"Women's Strength & Bone Health",img:'images/kettlebells-8kg.jpg',o:'Strong bones are built, not born. Targeted resistance work for women: bone density, posture and confidence at every stage of life.',c:'Squats, carries and presses, coached so women of every age lift with confidence.'},
+ {kg:4,t:'Silver Gen',tg:'Mobility and strength',img:'images/kettlebells-4kg.jpg',o:'Strong at every age. Flowing mobility and strength work to fight sarcopenia (age-related muscle loss) and extend your healthspan: stay active, independent and strong for longer.',c:'Balance drills, mobility flows and light bells, progressed at your own pace so each week feels a little easier.'},
+ {kg:8,t:'Bone health',tg:'Strength and posture',img:'images/kettlebells-8kg.jpg',o:'Strong bones are built, not born. Targeted resistance work for bone density, posture and confidence at every stage of life.',c:'Squats, carries and presses, coached so you lift with confidence at every age.'},
  {kg:12,t:'Isometric training',tg:'Static holds, low impact',img:'images/kettlebells-12kg.jpg',o:'Don’t move. Get stronger. Static holds that build strength, stability and joint resilience with low impact: perfect alongside other training or on your way back from a break.',c:'Planks, wall sits and holds on the bars and the ceiling rig: time under tension without heavy loading.'},
  {kg:16,t:'Kettlebells',tg:'Strength training',img:'images/kettlebells-16kg.jpg',o:'One bell. Total-body power. Progressions from your first swing to seasoned athlete.',c:'Rooted in the method of Pavel Tsatsouline, the coach who brought the Russian kettlebell to the West. Swings, get-ups, cleans and presses: one tool that builds power, grip, posture and stamina.'},
  {kg:20,t:'Strength training',tg:'Functional strength',img:'images/kettlebells-20kg.jpg',o:'Strength you can use, in life and in sport. Kettlebells and progressive resistance, from first-timer to experienced athlete.',c:'Each block builds on the last, combining kettlebells, bodyweight and the ceiling rig, so you can see your progress week to week.'},
