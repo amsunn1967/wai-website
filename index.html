@@ -404,6 +404,7 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .sign{display:grid;gap:14px;max-width:420px}.sign label{display:grid;gap:4px;font-weight:600;font-size:15px}.sign input,.sub select,.sub input{font:inherit;font-size:16px;min-height:48px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .acct button.btn.g{background:none}.acct button.btn{font:inherit;font-weight:600;cursor:pointer}.acct .lk{font:inherit;background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;cursor:pointer}.acct [role=status]:empty{display:none}.acct [role=status]{margin:0;padding:12px 14px;border-radius:10px;background:var(--pale)}
 .my h3{margin:22px 0 6px}.my ul{list-style:none;margin:0;padding:0}.my li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.my li small{display:block;color:var(--soft);font-size:14px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-top:18px}.sum p{margin:0;padding:12px 14px;border-radius:12px;background:var(--pale);font-size:14px;line-height:1.35}.sum b{display:block;font-size:26px;line-height:1.2}.nx{margin:12px 0 0;font-size:16px}
 .acct form[hidden]{display:none}.helpfor{margin-top:26px;border-top:1px solid var(--line);padding-top:10px}.helpfor>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}.helpfor>summary::-webkit-details-marker{display:none}.helpfor>summary::after{content:"+";font-size:24px;font-weight:400}.helpfor[open]>summary::after{content:"–"}.sub{display:grid;gap:12px;max-width:420px;margin-top:18px}.sub h3{margin:0}.sub label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .acct{padding:0 0 clamp(24px,4vw,48px)}.acct [data-who]>p:first-child{font-size:18px;max-width:62ch}.acct .note{margin:14px 0 0}.acct .dl{margin:6px 0 0}
 .guide{margin-top:14px}.guide ol{margin:4px 0 20px;padding-left:24px;display:grid;gap:12px;max-width:62ch}.guide p{margin:0 0 12px;max-width:62ch}.dl{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.dl b{flex:1 0 100%}.dl a{display:inline-flex;align-items:center;min-height:44px}
@@ -524,7 +525,25 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
    <p role="status" id="signmsg"></p>
    <button class="btn o">Sign in</button>
-   <div class="dl"><button type="button" class="lk" id="forgot">Forgot your password?</button><a href="https://amsunn.wixsite.com/my-site-1/my-bookings">First time? Create your account</a></div>
+   <div class="dl"><button type="button" class="lk" id="forgot">Forgot your password?</button><button type="button" class="lk" id="tosignup">First time? Create your account</button></div>
+  </form>
+  <form class="sign" id="signup" hidden>
+   <p style="margin:0">Create your account. Use the email address you book with.</p>
+   <label>First name<input name="first" autocomplete="given-name" required></label>
+   <label>Last name<input name="last" autocomplete="family-name" required></label>
+   <label>Email<input type="email" name="email" autocomplete="username" required></label>
+   <label>Password (8 characters or more)<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+   <div id="robot"></div>
+   <p role="status"></p>
+   <button class="btn o">Create my account</button>
+   <div class="dl"><button type="button" class="lk" id="tosignin">I already have an account</button></div>
+  </form>
+  <form class="sign" id="signcode" hidden>
+   <p style="margin:0">You have booked with us before, so we sent a code to your email. Type it here. Look in spam too.</p>
+   <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+   <p role="status"></p>
+   <button class="btn o">Open my account</button>
+   <div class="dl"><button type="button" class="lk" id="tosignin2">Back to sign in</button></div>
   </form>
   <div class="my" id="my" hidden></div>
   <details class="helpfor" id="helpfor"><summary>Guides and help</summary>
@@ -535,8 +554,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <button type="button" data-p="manager" aria-pressed="false">Executive Team</button>
   </div>
   <div data-who="client">
-   <p>Sign in above to see your classes and how many are left in your pack. You can cancel there too, up to 12 hours before class.</p>
-   <p class="note">First time? Create your account with the email address you book with, then come back here and sign in.</p>
+   <p>Sign in above to see your next and past classes, and how many are left in your pack. You can cancel there too, up to 12 hours before class.</p>
+   <p class="note">First time? Tap “Create your account” above and use the email address you book with.</p>
    <p class="dl"><b>Message us on WhatsApp</b><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20renew%20my%20class%20pack.%20My%20name%20is%3A%20%0AMy%20email%3A%20%0APack%20%2810%2C%2020%20or%2030%20classes%29%3A%20%0AI%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A//wai-fitness.com/waiver">Renew my pack</a><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20the%20class%20I%20wanted%20is%20full.%20Please%20tell%20me%20if%20a%20place%20opens.%20My%20name%20is%3A%20%0AClass%2C%20day%20and%20time%3A%20">My class is full</a></p>
    <p class="dl"><a href="/guide/wai-client-guide.pdf" download>Client guide (PDF)</a></p>
   </div>

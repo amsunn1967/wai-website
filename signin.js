@@ -33,12 +33,22 @@ window.waiLogin = () => busy ||= (async () => {
   } finally { busy = null; }
 })();
 
-window.waiSignIn = async (email, password) => {
-  const v = await visitor(), r = await call('POST', '/_api/iam/authentication/v2/login', { loginId: { email }, password }, v);
-  if (r.state !== 'SUCCESS') throw Object.assign(new Error(r.state), { code: r.state });
+// Someone who already booked without an account gets a code by email first: Wix then says REQUIRE_EMAIL_VERIFICATION, and waiCode() finishes it
+let waiting; // {state, email} while Wix waits for that code
+const enter = (r, v, email) => {
+  if (r.state === 'SUCCESS') { waiting = null; return finish(r.sessionToken, v, email); }
+  if (r.stateToken) waiting = { state: r.stateToken, email };
+  throw Object.assign(new Error(r.state), { code: r.state });
+};
+window.waiSignIn = async (email, password) => { const v = await visitor(); return enter(await call('POST', '/_api/iam/authentication/v2/login', { loginId: { email }, password }, v), v, email); };
+window.waiSignUp = async ({ first, last, email, password, robot }) => { const v = await visitor();
+  return enter(await call('POST', '/_api/iam/authentication/v2/register', { loginId: { email }, password, profile: { firstName: first, lastName: last }, captchaTokens: [{ Recaptcha: robot }] }, v), v, email); };
+window.waiCode = async code => { const v = await visitor(), { state, email } = waiting; return enter(await call('POST', '/_api/iam/verification/v1/auth/verify', { code, stateToken: state }, v), v, email); };
+
+const finish = async (sessionToken, v, email) => {
   // swap the short sign-in for a lasting one: Wix answers through a hidden frame
   const secret = random(32), state = random(16), hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
-  const go = await call('POST', '/_api/redirects-api/v1/redirect-session', { auth: { authRequest: { clientId: ID, codeChallenge: btoa(String.fromCharCode(...hash)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''), codeChallengeMethod: 'S256', responseMode: 'web_message', responseType: 'code', scope: 'offline_access', state, sessionToken: r.sessionToken } } }, v);
+  const go = await call('POST', '/_api/redirects-api/v1/redirect-session', { auth: { authRequest: { clientId: ID, codeChallenge: btoa(String.fromCharCode(...hash)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, ''), codeChallengeMethod: 'S256', responseMode: 'web_message', responseType: 'code', scope: 'offline_access', state, sessionToken } } }, v);
   const url = go.redirectSession.fullUrl, frame = document.createElement('iframe');
   const code = await new Promise((ok, no) => {
     const end = f => { removeEventListener('message', hear); clearTimeout(late); frame.remove(); f(); };
