@@ -2,13 +2,12 @@
 // 1. Chrome on Android can ask for the "desktop site", also inside the WAI app. It then lays the page out 980 pixels wide and shrinks it
 //    to the screen: on a closed foldable, text comes out at a third of its size. The page's viewport line is ignored in that mode.
 //    This finds that case, enlarges the page by the same amount, and gives the styles the real screen width.
-// 2. wai-fitness.com/phone opens /?phone: always the phone layout, with a short menu (.phone in index.html), on any screen.
+// 2. wai-fitness.com/phone opens /?phone: always the phone layout, on any screen.
 // Otherwise it changes nothing: phones in normal mode, iPhones, iPads and computers.
 {
 const PHONE = 480; // the styles show the phone layout up to this width
 const device = window.screen, root = document.documentElement, was = new Map(); // was: the styles as written
 const phone = new URLSearchParams(location.search).has('phone');
-root.classList.toggle('phone', phone);
 const each = (list, f) => { for (const r of list) { f(r); if (r.cssRules) each(r.cssRules, f); } };
 const set = (rule, part, key, change) => {
   if (!was.has(rule)) was.set(rule, part[key]);
