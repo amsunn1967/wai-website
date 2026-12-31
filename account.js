@@ -29,7 +29,9 @@ const draw = async () => {
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
 <div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
   $('#signout').onclick = () => waiSignOut();
-  role(me).then(r => { if (now !== turn || !r) return; $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); $(`#who [data-p="${PANEL[r]}"]`)?.click(); $('#helpfor').open = true; }).catch(() => {});
+  role(me).then(r => { if (now !== turn || !r) return; $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); $(`#who [data-p="${PANEL[r]}"]`)?.click(); $('#helpfor').open = true;
+    if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
+      if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
   const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
   if (now !== turn) return;
   if ([c, p, o].some(x => x.reason?.status === 401)) { msg.textContent = 'Please sign in again.'; return waiSignOut(); }

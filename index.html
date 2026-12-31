@@ -574,6 +574,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div data-who="head" hidden>
    <p><b>Sergii, Operations Manager and Head Coach.</b> Your own classes, the coaches and the daily running of WAI, in the free Wix app or on a computer.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="https://manage.wix.com/" target="_blank" rel="noopener">Open on a computer</a></div>
+   <p class="dl"><b>Timetable</b><a href="/team/#timetable">Suggest a timetable change</a></p>
    <p class="note">Sign in with the email address that was invited, then open <b>WAI Booking</b>.</p>
    <p class="dl"><b>Guides (PDF)</b><a href="/guide/wai-coach-guide.pdf" download>Coach guide</a><a href="/guide/wai-manager-guide.pdf" download>Executive Team guide</a></p>
   </div>
@@ -1014,6 +1015,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.btn[href*="wix
 const back=a=>{if(a.dataset.t){a.textContent=a.dataset.t;delete a.dataset.t}};
 addEventListener('pageshow',()=>document.querySelectorAll('a[data-t]').forEach(back));
 const KIND={X:['X WAI Z','x-wai-z','x'],C:['WAI Cyclone','wai-cyclone','c'],D:['WAIned Down','wained-down','w'],B:['WAI Weekend Bootcamp','wai-weekend-bootcamp','b']};
+// The classes and times below come from Wix (/api/timetable, see "live" further down), so a change is made once, in Wix.
+// The plan written here is only shown until that answer arrives, or when Wix can't be reached. Personal training, on-demand hours
+// and "Coming soon" are not classes in Wix, so they are always taken from here, except where a class from Wix is at the same time.
 // Two-week rotation. X and C swap in Week 2, D stays.
 // CYCLE is the Monday on which Week 1 starts, e.g. Date.UTC(2027,0,4). null = date to be confirmed:
 // no dates are shown.
@@ -1047,36 +1051,46 @@ const DAY=864e5,todayMs=Math.floor(now.date.getTime()/DAY)*DAY;
 const nextIn=(d,week)=>{let t=CYCLE+(d-1+(week-1)*7)*DAY;while(t<todayMs)t+=14*DAY;return t};
 const when=t=>t===todayMs?'Today':new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const D3=d=>DAYS[d].slice(0,3),WDAYS=[1,2,3,4,5,6];
-const slotsOf=week=>WDAYS.flatMap(d=>d===6?[{d,t:['10:00','11:30'],k:'B'}]:[...TIMES.map((t,i)=>({d,t,k:week===2?swap(WEEK1[d][i]):WEEK1[d][i]})),...(EXTRA[d]||[]).map(x=>({d,t:[x[0],x[1]],k:x[week+1]})),...DAILY.filter(x=>!(EXTRA[d]||[]).some(y=>y[0]===x[0])).map(x=>({d,t:[x[0],x[1]],k:x[2]}))]);
+const planOf=week=>WDAYS.flatMap(d=>d===6?[{d,t:['10:00','11:30'],k:'B'}]:[...TIMES.map((t,i)=>({d,t,k:week===2?swap(WEEK1[d][i]):WEEK1[d][i]})),...(EXTRA[d]||[]).map(x=>({d,t:[x[0],x[1]],k:x[week+1]})),...DAILY.filter(x=>!(EXTRA[d]||[]).some(y=>y[0]===x[0])).map(x=>({d,t:[x[0],x[1]],k:x[2]}))]);
+let live=null; // classes from Wix: [{date, t: [start, end], k, studio}], or null
+const over=(a,b)=>a.t[0]<b.t[1]&&b.t[0]<a.t[1];
+// Week 1 and Week 2 each show, for every weekday, the next date in that week
+const slotsOf=week=>live?WDAYS.flatMap(d=>{const t=nextIn(d,week),l=live.filter(x=>!x.studio&&x.date===t).map(x=>({d,t:x.t,k:x.k}));
+ return [...l,...(d===6?[]:DAILY).map(x=>({d,t:[x[0],x[1]],k:x[2]})).filter(x=>KIND[x.k][3]&&!l.some(y=>over(x,y)))]}):planOf(week);
 const mins=t=>t.map(x=>x.slice(0,2)*60+ +x.slice(3)).reduce((a,b)=>b-a);
 const LINK=k=>KIND[k][3]?WA+'?text='+encodeURIComponent('Hello WAI, I would like to book '+KIND[k][3]+'. I have read and accept the WAI health and injury waiver: https://wai-fitness.com/waiver'):BK(k);
-const studioSlots=WDAYS.flatMap(d=>{const one=ONCE.filter(x=>x.date>=todayMs&&new Date(x.date).getUTCDay()===d).map(x=>({d,...x}));
- return [...one,...STIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'&&!one.some(o=>o.t[0]<x.t[1]&&x.t[0]<o.t[1]))]});
-const STUDIO_P=Object.values(STUDIO).some(x=>x.includes('P')); // true once Pilates is weekly again
+const once=()=>live?live.filter(x=>x.studio):ONCE.filter(x=>x.date>=todayMs);
+// studio classes: the next date of each. again = there is another one two weeks later or sooner, so it isn't "only" on that date
+const studioSlots=()=>WDAYS.flatMap(d=>{const all=once().filter(x=>new Date(x.date).getUTCDay()===d),like=(a,b)=>a.k===b.k&&a.t[0]===b.t[0];
+ const one=all.filter((x,i)=>all.findIndex(y=>like(x,y))===i).map(x=>({d,...x,again:all.some(y=>like(x,y)&&y.date>x.date&&y.date-x.date<15*DAY)}));
+ return [...one,...STIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'&&!one.some(o=>over(o,x)))]});
+const STUDIO_P=()=>studioSlots().some(x=>x.k==='P'&&(x.again||!x.date)); // true once Pilates is weekly again
 const longDate=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',','');
 const dayMonth=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
-const nextOnce=ONCE.filter(x=>x.date>=todayMs).sort((a,b)=>a.date-b.date)[0];
-document.querySelectorAll('[data-once]').forEach(x=>x.textContent=nextOnce?'Our Pilates class is on '+longDate(nextOnce.date)+' at '+nextOnce.t[0]+'.':'Pilates dates are coming soon.');
+const nextOnce=()=>once().filter(x=>x.k==='P').sort((a,b)=>a.date-b.date)[0];
+const drawOnce=()=>{const o=nextOnce();document.querySelectorAll('[data-once]').forEach(x=>x.textContent=o?(STUDIO_P()?'Our next Pilates class':'Our Pilates class')+' is on '+longDate(o.date)+' at '+o.t[0]+'.':'Pilates dates are coming soon.')};
 const SUBT={X:'Strength and performance',C:'Conditioning and fitness',D:'Mobility and movement',B:'90-minute group training',P:'With Mathilde',T:'One-to-one with Sergii',H:'Morning group class',G:'Different coaches. Coaches can also rent the space'};
 let mark='',week=CYCLE&&todayMs>=CYCLE?Math.floor((todayMs-CYCLE)/(7*DAY))%2+1:1; // mark = class picked in the descriptions
 const press=(id,key,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===String(v)));
-const drawTT=()=>{const all=space==='studio'?studioSlots:slotsOf(week),rows=[];
+let shaky=false; // true = Wix could not be reached, so a change made there may be missing
+const drawTT=()=>{const all=space==='studio'?studioSlots():slotsOf(week),rows=[];
  all.filter(x=>x.d===sel).sort((a,b)=>a.t[0]<b.t[0]?-1:1).forEach(x=>{const l=rows[rows.length-1];if(l&&x.k==='G'&&l.k==='G'){l.at.push(x.t[0]);l.t=[l.t[0],x.t[1]]}else rows.push({...x,at:[x.t[0]]})}); // back-to-back group slots share one row
  press('#spaces','s',space);press('#wksel','w',week);press('#days','d',sel);$('#wksel').hidden=space==='studio';
  $('#sess').setAttribute('aria-label',DAYS[sel]+' classes');
- $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k" href="#class-${g}"><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]} are coming soon.</li>`;
+ $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date?dayMonth(x.date)+(x.again?'. ':' only. '):''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${DAYS[sel]} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]} are coming soon.</li>`;
  const date=CYCLE?(todayMs<CYCLE?'WAI Platform classes start '+FROM+'. ':'')+'Next: '+when(nextIn(sel,week))+'. ':'Start date to be confirmed. ';
- $('#ttnote').textContent=space==='studio'?(nextOnce?'Pilates: '+longDate(nextOnce.date)+' at '+nextOnce.t[0]+'. ':'')+'More studio classes are coming soon.':date+('X WAI Z and WAI Cyclone swap times every week, so you can try both. “Call to book” opens WhatsApp.');
+ const o=nextOnce(),w2=slotsOf(2),xc=slotsOf(1).filter(x=>'XC'.includes(x.k)),swaps=xc.length&&xc.every(x=>w2.some(y=>y.d===x.d&&y.t[0]===x.t[0]&&y.k===swap(x.k)));
+ $('#ttnote').textContent=(space==='studio'?(o?'Pilates: '+longDate(o.date)+' at '+o.t[0]+'. ':'')+'More studio classes are coming soon.':date+(swaps?'X WAI Z and WAI Cyclone swap times every week, so you can try both. ':'')+'“Call to book” opens WhatsApp.')+(shaky?' We can’t check for new changes right now. The date and time you see when you book are always right.':'');
  const times=[...new Set(all.map(x=>x.t[0]))].sort(),el=$('#gp');
  el.setAttribute('aria-label',space==='studio'?'Anamore Studio':'WAI Platform, week '+week);
- el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+WDAYS.map(d=>{const x=all.find(y=>y.d===d&&y.t[0]===t);return '<td>'+(x?x.k==='S'?'<span class="cs">Coming soon</span>':`<a class="${KIND[x.k][2]}" href="#class-${KIND[x.k][1]}">${esc(KIND[x.k][0])}<small>${x.date?dayMonth(x.date)+' only. ':''}${mins(x.t)} min${x.k==='G'?'. Different coaches. Also for rental':''}</small></a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
+ el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]}${CYCLE&&space!=='studio'?' '+new Date(nextIn(d,week)).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}):''}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+WDAYS.map(d=>{const x=all.find(y=>y.d===d&&y.t[0]===t);return '<td>'+(x?x.k==='S'?'<span class="cs">Coming soon</span>':`<a class="${KIND[x.k][2]}"${$('#class-'+KIND[x.k][1])?` href="#class-${KIND[x.k][1]}"`:''}>${esc(KIND[x.k][0])}<small>${x.date?dayMonth(x.date)+(x.again?'. ':' only. '):''}${mins(x.t)} min${x.k==='G'?'. Different coaches. Also for rental':''}</small></a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
 $('#spaces').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';space=b.dataset.s;drawTT()}});
 $('#wksel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){week=+b.dataset.w;drawTT()}});
 days.addEventListener('click',e=>{const b=e.target.closest('button');if(b){mark='';sel=+b.dataset.d;drawTT()}});
 document.querySelector('[data-studio]').addEventListener('click',()=>{space='studio';drawTT()});
 // after a reload for a newer page, keep the day and week that were chosen
 try{const k=JSON.parse(sessionStorage.getItem('wai-tt'));sessionStorage.removeItem('wai-tt');if(k)[space,week,sel,mark]=k}catch{}
-drawTT();
+drawTT();drawOnce();
 
 // tap a class in the day list: its details open here, with the day, the time and the Book button, so nobody loses their place
 {const box=document.createElement('dialog');box.setAttribute('aria-labelledby','h-det');document.body.append(box);
@@ -1092,11 +1106,13 @@ drawTT();
   box.replaceChildren(h,at,...c.childNodes,b);box.showModal();box.scrollTop=0})}
 
 // class descriptions: the days come from the timetable, and a tap goes back to it
-document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
- if(k==='P'&&!STUDIO_P){el.innerHTML=nextOnce?`<p>One class</p><div><button type="button" data-w="1" data-d="${new Date(nextOnce.date).getUTCDay()}"><b>${when(nextOnce.date)}</b> ${nextOnce.t[0]}</button></div>`:'<p>Dates coming soon</p>'}else{
+const drawWhen=()=>document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when,o=nextOnce();
+ if(k==='P'&&!STUDIO_P()){el.innerHTML=o?`<p>One class</p><div><button type="button" data-w="1" data-d="${new Date(o.date).getUTCDay()}"><b>${when(o.date)}</b> ${o.t[0]}</button></div>`:'<p>Dates coming soon</p>'}else{
  const chips=(list,w)=>'<div>'+WDAYS.map(d=>{const t=list.filter(x=>(x.k===k||k==='T'&&x.k==='G')&&x.d===d).map(x=>x.t[0]).sort();return t.length?`<button type="button" data-w="${w}" data-d="${d}"><b>${D3(d)}</b> ${t.join(', ')}</button>`:''}).join('')+'</div>';
- const w1=chips(k==='P'?studioSlots:slotsOf(1),1),w2=k==='P'?w1:chips(slotsOf(2),2);
- el.innerHTML=w1===w2.replaceAll('data-w="2"','data-w="1"')?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2}
+ const w1=chips(k==='P'?studioSlots():slotsOf(1),1),w2=k==='P'?w1:chips(slotsOf(2),2);
+ el.innerHTML=!/button/.test(w1+w2)?'<p>Dates coming soon</p>':w1===w2.replaceAll('data-w="2"','data-w="1"')?'<p>Every week</p>'+w1:'<p>Week 1</p>'+w1+'<p>Week 2</p>'+w2}});
+drawWhen();
+document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mark=k;sel=+b.dataset.d;week=+b.dataset.w;space=k==='P'?'studio':'platform';drawTT();
   $('.ctl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});days.querySelector('[aria-pressed=true]').focus({preventScroll:true})})});
 
@@ -1106,12 +1122,23 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  try{const p=localStorage.getItem('wai-who');if(['coach','head','manager'].includes(p))show(p)}catch{}}
 
 // a coach asks for a substitute: picks one of the classes of the next 14 days, and WhatsApp opens with the message ready
-{const f=$('#sub'),by={};
+const drawSub=()=>{const f=$('#sub'),by={},was=f.slot.value;
  for(let i=0;i<14;i++){const t=todayMs+i*DAY,d=new Date(t).getUTCDay();
-  const list=[...(t>=CYCLE&&d?slotsOf(Math.floor((t-CYCLE)/(7*DAY))%2+1).filter(x=>x.d===d&&!KIND[x.k][3]):[]),...ONCE.filter(x=>x.date===t)].sort((a,b)=>a.t[0]<b.t[0]?-1:1);
+  const list=(live?live.filter(x=>x.date===t):[...(t>=CYCLE&&d?planOf(Math.floor((t-CYCLE)/(7*DAY))%2+1).filter(x=>x.d===d&&!KIND[x.k][3]):[]),...ONCE.filter(x=>x.date===t)]).sort((a,b)=>a.t[0]<b.t[0]?-1:1);
   if(list.length)by[longDate(t)]=list.map(x=>x.t[0]+' '+KIND[x.k][0].replace(/ \(.*/,''))}
- f.slot.innerHTML='<option value="">Choose your class</option>'+Object.entries(by).map(([d,l])=>`<optgroup label="${d}">${l.map(x=>`<option value="${esc(d+', '+x)}">${esc(d.replace(/^(...)\S* (\d+) (...).*/,'$1 $2 $3')+', '+x)}</option>`).join('')}</optgroup>`).join('')+'<option value="another class: ">Another class</option>';
- f.addEventListener('submit',e=>{e.preventDefault();location.href=WA+'?text='+encodeURIComponent('Hello WAI, I need a substitute coach.\nClass: '+f.slot.value+'\nCoach: '+f.name.value.trim())})}
+ f.slot.innerHTML='<option value="">Choose your class</option>'+Object.entries(by).map(([d,l])=>`<optgroup label="${d}">${l.map(x=>`<option value="${esc(d+', '+x)}">${esc(d.replace(/^(...)\S* (\d+) (...).*/,'$1 $2 $3')+', '+x)}</option>`).join('')}</optgroup>`).join('')+'<option value="another class: ">Another class</option>';f.slot.value=was;if(f.slot.selectedIndex<0)f.slot.value=''};
+drawSub();
+{const f=$('#sub');f.addEventListener('submit',e=>{e.preventDefault();location.href=WA+'?text='+encodeURIComponent('Hello WAI, I need a substitute coach.\nClass: '+f.slot.value+'\nCoach: '+f.name.value.trim())})}
+
+// the classes as they are in Wix now (netlify/functions/timetable.mjs). Drawn again only when something is different
+let asked=0;
+const BYSLUG=Object.fromEntries(Object.entries(KIND).map(([k,x])=>[x[1],k]));
+const getLive=async()=>{asked=Date.now();const as=()=>JSON.stringify([shaky,slotsOf(1),slotsOf(2),studioSlots(),live?.filter(x=>x.date<todayMs+14*DAY).map(x=>[x.date,x.t,x.k])]),was=as();
+ try{const res=await fetch('/api/timetable');if(!res.ok)throw 0;const {classes}=await res.json();if(!classes.length)throw 0;
+  live=classes.map(c=>{const k=BYSLUG[c.slug]||c.slug||c.name;KIND[k]||=[c.name,c.slug,''];return{date:Date.parse(c.start.slice(0,10)),t:[c.start.slice(11),c.end.slice(11)],k,studio:/studio/i.test(c.space)}});shaky=false;
+ }catch{shaky=true}
+ if(as()!==was){drawTT();drawOnce();drawWhen();drawSub()}};
+getLive();
 
 // count visits: no cookie, nothing about the person (netlify/functions/visit.mjs). The team, when signed in, is not counted
 if(location.hostname==='wai-fitness.com'){const send=x=>{try{navigator.sendBeacon('/api/visit',JSON.stringify(x))}catch{}},ref=(()=>{try{return new URL(document.referrer).hostname}catch{return ''}})();
@@ -1146,7 +1173,7 @@ if(location.hostname==='wai-fitness.com'){const send=x=>{try{navigator.sendBeaco
  const reload=()=>{try{sessionStorage.setItem('wai-tt',JSON.stringify([space,week,sel,mark]))}catch{}location.reload()};
  const busy=()=>how.open||scrollY>innerHeight&&Date.now()-touched<4e3;let touched=0;
  ['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>touched=Date.now(),{passive:true}));
- const check=async back=>{if(document.hidden||Date.now()-last<15e3)return;last=Date.now();
+ const check=async back=>{if(document.hidden||Date.now()-last<15e3)return;last=Date.now();if(shaky||Date.now()-asked>3e5)getLive();
   try{const res=await fetch('/',{cache:'no-cache'});if(!res.ok)return;
    const d=new DOMParser().parseFromString(await res.text(),'text/html'),m=d.querySelector('main'),t=[...d.querySelectorAll('body script:not([src])')].pop();
    if(!m||!t)return;const live=sent(m,t);if(live===MINE)return;
