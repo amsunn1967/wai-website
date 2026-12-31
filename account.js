@@ -91,7 +91,11 @@ my.addEventListener('click', async e => {
 const ERR = x => x.code === 'REQUIRE_OWNER_APPROVAL' ? 'WAI still has to approve your account.' : null;
 const LATER = 'That did not work just now. Please try again in a minute.';
 const forms = { in: form, up: $('#signup'), code: $('#signcode') };
-const show = k => { for (const f in forms) forms[f].hidden = f !== k; };
+// The eye in a password box shows or hides what is typed. It hides again when the form is sent off successfully or changed for another one
+const eye = (b, on) => { b.previousElementSibling.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', on); };
+const hide = f => f.querySelectorAll('.eye').forEach(b => eye(b, false));
+document.querySelectorAll('#account .eye').forEach(b => { b.onclick = () => eye(b, b.getAttribute('aria-pressed') === 'false'); b.closest('form').addEventListener('reset', e => hide(e.target)); });
+const show = k => { for (const f in forms) { forms[f].hidden = f !== k; hide(forms[f]); } };
 const busy = async (f, text, work) => { const b = f.querySelector('button.btn'), was = b.textContent, say = f.querySelector('[role=status]'); b.disabled = true; b.textContent = text; say.textContent = '';
   try { await work(); f.reset(); } catch (x) { if (x.code === 'REQUIRE_EMAIL_VERIFICATION') { f.reset(); show('code'); forms.code.code.focus(); } else say.textContent = x.say || ERR(x) || LATER; }
   b.disabled = false; b.textContent = was; };

@@ -404,8 +404,9 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:17px}
 .hw{font-size:17px;margin:10px 0 0}
 .box .role{display:inline-block;background:#03606a;color:#fff!important;margin-bottom:14px;font-weight:600;border-radius:99px;padding:6px 16px;line-height:1.4}
 @media(max-width:480px){.box .role{font-size:16px;padding:6px 12px}}
+.sign .pw{position:relative;display:block}.sign .pw input{padding-right:54px}.sign input::-ms-reveal{display:none}.eye{position:absolute;right:1px;top:0;width:48px;height:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}.eye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.eye[aria-pressed=false] .off{display:none}
 .sign{display:grid;gap:14px;max-width:420px}.sign label{display:grid;gap:4px;font-weight:600;font-size:17px}.sign input,.sub select,.sub input{font:inherit;font-size:18px;min-height:48px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.acct button.btn.g{background:none}.acct button.btn{font:inherit;font-weight:600;cursor:pointer}.acct .lk{font:inherit;background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;cursor:pointer}.acct [role=status]:empty{display:none}.acct [role=status]{margin:0;padding:12px 14px;border-radius:10px;background:var(--pale)}
+.acct button.btn.g{background:none}.acct button.btn{font:inherit;font-weight:600;cursor:pointer}.acct .lk{font:inherit;text-align:left;background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;cursor:pointer}.acct [role=status]:empty{display:none}.acct [role=status]{margin:0;padding:12px 14px;border-radius:10px;background:var(--pale)}
 .my h3{margin:22px 0 6px}.my ul{list-style:none;margin:0;padding:0}.my li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.my li small{display:block;color:var(--soft);font-size:16px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-top:18px}.sum p{margin:0;padding:12px 14px;border-radius:12px;background:var(--pale);font-size:16px;line-height:1.35}.sum b{display:block;font-size:26px;line-height:1.2}.nx{margin:12px 0 0;font-size:18px}
 .acct form[hidden]{display:none}.acct [data-who]{padding-top:18px;margin-top:22px;border-top:1px solid var(--line)}
@@ -547,7 +548,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <form class="sign" id="signin">
    <p style="margin:0" id="whotext"></p>
    <label>Email<input type="email" name="email" autocomplete="username" required></label>
-   <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+   <label>Password<span class="pw"><input type="password" name="password" autocomplete="current-password" aria-label="Password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 4l16 16"/></svg></button></span></label>
    <p role="status" id="signmsg"></p>
    <button class="btn o">Sign in</button>
    <div class="dl"><button type="button" class="lk" id="forgot">Forgot your password?</button><button type="button" class="lk" id="tosignup">First time? Create your account</button></div>
@@ -558,7 +559,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <label>First name<input name="first" autocomplete="given-name" required></label>
    <label>Last name<input name="last" autocomplete="family-name" required></label>
    <label>Email<input type="email" name="email" autocomplete="username" required></label>
-   <label>Password (8 characters or more)<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+   <label>Password (8 characters or more)<span class="pw"><input type="password" name="password" autocomplete="new-password" minlength="8" aria-label="Password (8 characters or more)" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" class="eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 4l16 16"/></svg></button></span></label>
    <div id="robot"></div>
    <p role="status"></p>
    <button class="btn o">Create my account</button>
