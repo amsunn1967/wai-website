@@ -5,7 +5,7 @@ const CLASSES = {
   'wai-cyclone': ['WAI Cyclone', 60],
   'wained-down': ['WAIned Down', 60],
   'wai-weekend-bootcamp': ['WAI Weekend Bootcamp', 90],
-  'coach-s-choice': ["Coach's Choice (Functional Fitness and Calisthenics)", 45],
+  'coach-s-choice': ["Coach's Choice (Functional Fitness)", 45],
   'pilates': ['Pilates', 60],
 };
 const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
