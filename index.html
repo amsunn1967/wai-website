@@ -73,6 +73,7 @@ header{position:sticky;top:0;z-index:50;background:light-dark(rgba(248,249,250,.
 .tabs a:hover{color:light-dark(#036a73,#4fc3cd)}
 .tabs a:focus-visible{outline-offset:-3px}
 .tabs a[aria-current]{color:light-dark(#036a73,#4fc3cd);border-bottom-color:var(--mint)}
+.tabs a.me{height:34px;margin:6px 4px;padding:0 14px;border:0;border-radius:99px;background:#03606a;color:#fff}.tabs a.me:hover{color:#fff;background:#024b53}.tabs a.me[aria-current]{color:#fff;box-shadow:0 0 0 2px var(--mint)}
 @media(max-width:1180px){.tabs ul{justify-content:flex-start}.tabs::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(to right,transparent,var(--bg))}.tabs li:last-child{padding-right:28px}}
 @media(max-width:480px){:root{--head:110px}.hd{height:62px;gap:10px}.logo img{height:36px}.top{gap:6px}.top .btn{padding:0 12px;font-size:14px}}
 
@@ -88,6 +89,7 @@ header{position:sticky;top:0;z-index:50;background:light-dark(rgba(248,249,250,.
 .hero h1{font-size:clamp(46px,7.4vw,84px);font-weight:400;margin-bottom:.35em}
 .hero h1 span{display:inline}.hero h1 span:last-child{display:block;color:var(--mint)}
 .hero p{font-size:clamp(18px,1.7vw,21px);color:#ececec;max-width:30em}
+.hero .big{flex:1 0 100%;max-width:440px;min-height:58px;font-size:19px;background:#03606a}
 .hero .btn.g{color:#fff;border-color:rgba(255,255,255,.4)}
 
 /* booking card under the hero */
@@ -436,7 +438,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  </div>
  <nav class="tabs" aria-label="Main"><ul class="wrap">
   <li><a href="#timetable">Book a class</a></li>
-  <li><a href="#account">My account</a></li>
+  <li><a class="me" href="#account">My account</a></li>
   <li><a href="#classes">Our classes</a></li>
   <li><a href="#schedule">Prices</a></li>
   <li><a href="#space">The space</a></li>
@@ -459,6 +461,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="btns">
    <a class="btn o" href="#timetable">Book a class</a>
    <a class="btn g" href="#classes">See the classes</a>
+   <a class="btn m big" href="#account">My account</a>
   </div>
  </div></div>
 </section>
