@@ -17,24 +17,48 @@ const packs = async () => {
   const [b, o] = await Promise.all([waiCall('POST', '/benefit-programs/v1/balances/query', { query: {} }), waiCall('GET', '/pricing-plans/v2/member/orders')]);
   return (b.balances || []).filter(x => x.poolInfo?.status === 'ACTIVE').map(x => { const p = (o.orders || []).find(y => y.id === x.poolInfo.externalProgramId); return p && p.status === 'ACTIVE' && { name: p.planName, left: +x.amount.available, of: +x.poolInfo.creditAmount, end: p.endDate }; }).filter(Boolean);
 };
-const role = async me => { const m = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 7), r = await fetch('/api/team?only=role&month=' + m, { headers: { authorization: me.token } }); return r.ok ? (await r.json()).role : null; };
+const role = async me => { const m = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 7), r = await fetch('/api/team?only=role&month=' + m, { headers: { authorization: me.token } }); if (r.status === 403) return null; if (!r.ok) throw new Error('role ' + r.status); return (await r.json()).role; };
 const PANEL = { manager: 'manager', 'head-coach': 'head', coach: 'coach' };
+
+// Four choices, each with its own sign-in screen. Behind them is the same WAI account: what someone may see depends on the account, never on the choice
+const WHO = {
+  client: ['Client sign-in', 'See your classes and packs, or cancel a class.'],
+  coach: ['Coach sign-in', 'See the reports on your own classes.'],
+  head: ['Head coach sign-in', 'See the reports and suggest timetable changes.'],
+  manager: ['Executive Team sign-in', 'See the reports and approve timetable changes.'],
+};
+let who = '', signed = false, panel = ''; // panel: the help shown to someone signed in
+const screen = () => {
+  $('#who').hidden = !!who || signed; $('#whobar').hidden = $('#signbox').hidden = !who || signed;
+  if (who) [$('#whoname').textContent, $('#whotext').textContent] = WHO[who];
+  $('#tosignup').hidden = who !== 'client'; $('#whonew').hidden = who === 'client';
+  document.querySelectorAll('#account [data-who]').forEach(x => { x.hidden = x.dataset.who !== (signed ? panel : who); });
+  document.querySelectorAll('#account [data-out]').forEach(x => { x.hidden = signed; });
+};
+const pick = p => { who = p; if (!signed) show('in'); msg.textContent = ''; screen(); };
+$('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick(b.dataset.p); $('#account').scrollIntoView(); $('#whoname').focus({ preventScroll: true }); });
+$('#whoback').onclick = () => { const was = who; pick(''); $('#account').scrollIntoView(); $(`#who [data-p="${was}"]`).focus({ preventScroll: true }); };
+// "My account" always opens on the four choices. From the booking window it is a client who wants to use a pack
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href="#account"]'); if (a && !signed) pick(a.closest('.bk') ? 'client' : ''); });
 
 const draw = async () => {
   const now = ++turn; let me;
   try { me = await waiLogin(); } catch { me = null; msg.textContent = 'No connection. Please try again.'; }
   if (now !== turn) return;
-  my.hidden = !me; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
+  my.hidden = !me; signed = !!me; panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
+  screen();
   if (!me) { my.innerHTML = ''; return; }
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
 <div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
-  $('#signout').onclick = () => waiSignOut();
-  role(me).then(r => { if (now !== turn || !r) return; $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); $(`#who [data-p="${PANEL[r]}"]`)?.click();
+  $('#signout').onclick = () => { who = ''; waiSignOut(); };
+  role(me).then(r => { if (now !== turn) return;
+    if (!r) { if (who && who !== 'client') my.firstElementChild.insertAdjacentHTML('afterend', `<p role="status" style="margin-top:12px">This account is not in the WAI team yet, so you see the client view. <a href="${WA}${encodeURIComponent('Hello WAI, please add my account to the team. My name is: ')}">Ask WAI to add you</a></p>`); return; }
+    panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); 
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
   const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
   if (now !== turn) return;
-  if ([c, p, o].some(x => x.reason?.status === 401)) { msg.textContent = 'Please sign in again.'; return waiSignOut(); }
+  if ([c, p, o].some(x => x.reason?.status === 401)) { who ||= panel; msg.textContent = 'Please sign in again.'; return waiSignOut(); }
   const oops = what => `<p role="status">We could not get your ${what} just now. Please try again in a minute.</p>`;
   const left = p.value?.reduce((n, x) => n + x.left, 0), first = c.value?.[0]?.booking;
   $('#mylists').innerHTML = `<div class="sum"><p><b>${c.value ? c.value.length : '–'}</b>${c.value?.length === 1 ? 'class' : 'classes'} booked</p><p><b>${left ?? '–'}</b>${left === 1 ? 'class' : 'classes'} left in my packs</p></div>`
