@@ -4,6 +4,7 @@
 //   TEAM_PEOPLE                who is in the team: {"account number": "manager"}, see ../lib/report.mjs for the roles
 //   TEAM_RULES                 coaches' share, see ../lib/report.mjs
 import { access, report } from '../lib/report.mjs';
+import { person } from '../lib/person.mjs';
 import { sampleMonth } from '../lib/sample.mjs';
 import { monthVisits } from '../lib/visits.mjs';
 import { monthFromWix } from '../lib/wixmonth.mjs';
@@ -17,14 +18,9 @@ export default async (req, context) => {
   let who, name = '';
   if (demo) who = access(demo); // test copies of the site: made-up figures only, so no login needed
   else {
-    const token = req.headers.get('authorization');
-    if (!token) return say(401, { error: 'login' });
-    // Wix checks the login itself, every time. The answer is the person's own account, so nobody can pretend to be someone else
-    const r = await fetch('https://www.wixapis.com/members/v1/members/my?fieldsets=FULL', { headers: { authorization: token } }), m = r.ok ? (await r.json()).member : null;
-    if (!m?.id) return say(r.status < 500 ? 401 : 503, { error: 'login' });
-    let people = {}; try { people = JSON.parse(process.env.TEAM_PEOPLE || '{}'); } catch { console.error('TEAM_PEOPLE is not valid JSON'); }
-    who = Object.hasOwn(people, m.id) ? access(people[m.id]) : null; // by account number, never by email: anyone can type an email when they sign up
-    name = [m.contact?.firstName, m.contact?.lastName].filter(Boolean).join(' ');
+    const p = await person(req);
+    if (!p.id) return say(p.status, { error: 'login' });
+    ({ who, name } = p);
   }
   if (!who) return say(403, { error: 'role' });
   if (q.get('only') === 'role') return say(200, { role: who.role });

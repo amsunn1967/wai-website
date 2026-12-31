@@ -39,6 +39,8 @@ summary,.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;
 summary b::before{content:"+ ";color:var(--soft)}[open]>summary b::before{content:"– "}
 .ppl{margin:6px 0 4px;padding:10px 14px;background:var(--pale);border-radius:10px;display:grid;gap:4px}.ppl span{display:flex;justify-content:space-between;gap:12px}
 h3{font-size:16px;margin:18px 0 4px}
+.ask{display:grid;gap:14px;max-width:560px}.ask label{display:grid;gap:4px;font-weight:600}.ask input,.ask textarea{font:inherit;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.ask select{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ask .btn{justify-self:start;cursor:pointer}
+.sg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;display:grid;gap:6px}.sg p{margin:0}.sg .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.sg .go .btn{cursor:pointer}.warn{border-left:4px solid var(--orange);padding-left:10px}
 @media(max-width:480px){.month{width:100%;justify-content:space-between}}
 </style>
 </head>
@@ -63,6 +65,7 @@ if(/^20\d\d-(0[1-9]|1[0-2])$/.test(q.get('month')))month=q.get('month');
 const move=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=d.toISOString().slice(0,7);load()};
 $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
 $('#out').onclick=()=>{waiSignOut();try{localStorage.removeItem('wai-team')}catch{};load()};
+if(location.hash==='#timetable')tab='plan';
 
 const wall=t=>{R=null;$('#msg').innerHTML=t;$('#msg').hidden=false;$('#tabs').hidden=$('#demo').hidden=$('#month').hidden=true;$('#view').innerHTML=''};
 async function load(){const mine=++turn;$('#mname').textContent=date(month+'-01',{weekday:undefined,day:undefined,month:'long',year:'numeric'});$('#view').style.opacity=.5;
@@ -72,7 +75,7 @@ async function load(){const mine=++turn;$('#mname').textContent=date(month+'-01'
   if(r.status===401)return wall('<p>Please sign in again.</p><p><a class="btn" href="/#account">Sign in</a></p>');
   if(r.status===403)return wall('<p>You are signed in, but this page is only for the WAI team. If you are in the team, ask WAI to add you.</p>');
   if(!r.ok)throw 0;const j=await r.json();if(mine!==turn)return;R=j;if(!as)try{localStorage.setItem('wai-team',1)}catch{}
-  $('#msg').hidden=true;$('#month').hidden=$('#tabs').hidden=false;$('#demo').hidden=!R.sample;pick={title:'',coach:'',when:''};draw();
+  $('#msg').hidden=true;$('#month').hidden=$('#tabs').hidden=false;$('#demo').hidden=!R.sample;pick={title:'',coach:'',when:''};P=null;draw();
  }catch{if(mine===turn){wall('<p>The figures could not be loaded just now.</p><p><button id="again">Try again</button></p>');$('#again').onclick=load}}
  finally{if(mine===turn)$('#view').style.opacity=1}}
 
@@ -107,9 +110,10 @@ visits(){const l=(R.visits||[]).slice().sort((a,b)=>a.date<b.date?-1:1),all=sum(
  return tiles([[all,'visits to the website'],[Math.round(all/l.length),'a day on average'],[sum(book,x=>x[1]),'taps on a Book button']])+`<h2>Visits each day</h2><div class="days">${l.map(d=>`<span tabindex="0" data-t="${date(d.date)}: ${+d.visits}" aria-label="${date(d.date)}: ${+d.visits} visits"><i style="--h:${d.visits/top*100}%"></i></span>`).join('')}</div><div class="ends"><small>${date(l[0].date)}</small><small>highest day: ${top}</small><small>${date(l[l.length-1].date)}</small></div><div class="cols"><div><h2>Where they came from</h2>${bars(share(add('from'),n=>n))}</div><div><h2>Country</h2>${bars(share(add('country'),n=>{try{return n==='??'?'Unknown':land.of(n)}catch{return n}}))}</div><div><h2>Taps on Book</h2>${bars(share(book,n=>B[n]||n))}</div></div><p class="soft" style="margin-top:16px">Counted without cookies and without anything about the person. Someone who visits twice counts twice. The team’s own visits are left out once they have opened this page.</p>`}};
 
 const chosen=()=>R.classes.filter(c=>(!pick.title||c.title===pick.title)&&(!pick.coach||c.coach===pick.coach)&&(!pick.when||(pick.when==='Held'?held(c):!held(c)&&!c.cancelled)));
-const TABS={over:'Overview',list:'Classes',coach:'Coaches',money:'Money',visits:'Website visits'};
+const TABS={over:'Overview',list:'Classes',coach:'Coaches',money:'Money',visits:'Website visits',plan:'Timetable'};
 function draw(){const t=Object.keys(TABS).filter(k=>R.all||k==='over'||k==='list');if(!t.includes(tab))tab='over';
  $('#tabs').innerHTML=t.map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${!R.all&&k==='list'?'My classes':TABS[k]}</button>`).join('');
+ $('#month').hidden=tab==='plan';
  $('#view').innerHTML=!R.all&&!R.coach?'<p style="margin-top:16px">You have no classes in this month.</p>':V[tab]()}
 $('#tabs').addEventListener('click',e=>{const k=e.target.dataset.t;if(k){tab=k;draw()}});
 $('#view').addEventListener('change',e=>{const k=e.target.dataset.f;if(k){pick[k]=e.target.value;draw();$(`[data-f="${k}"]`).focus()}});
@@ -121,6 +125,55 @@ $('#view').addEventListener('click',e=>{const k=e.target.dataset.csv;if(!k)retur
  const cell=v=>typeof v==='number'?v:'"'+String(v).replace(/^[=+\-@\t]/,"'$&").replace(/"/g,'""')+'"';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T[k]().map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`wai-${k}-${month}${R.sample?'-example':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)});
 addEventListener('storage',e=>{if(e.key==='wai-login')load()});
+addEventListener('hashchange',()=>{if(location.hash==='#timetable'&&R){tab='plan';draw()}});
+
+// Timetable changes: a suggestion from the team, and the answer of a manager. The server (/api/suggest) decides who may do what
+let P=null,said='';
+const api=async body=>{const me=as?null:await waiLogin(),r=await fetch('/api/suggest'+(as?'?as='+encodeURIComponent(as):''),{method:body?'POST':'GET',headers:{...(me&&{authorization:me.token}),'content-type':'application/json'},body:body&&JSON.stringify(body)});return{ok:r.ok,...await r.json().catch(()=>({}))}};
+const at=x=>date(x)+(x[10]?', '+x.slice(11,16):''),often=n=>n===1?'every week':`every ${n} weeks`;
+const says=s=>s.kind==='other'?`From ${at(s.start)}: ${s.what}`:`${s.kind==='move'?'Move':'Cancel'} ${s.title} on ${at(s.start)}${s.kind==='move'?` to ${at(s.toDate+'T'+s.toTime)}`:''}. ${s.scope==='on'?`This date and ${often(s.every)} after it.`:'Only this date.'}`;
+const people=n=>n===1?'1 person is':n+' people are';
+const card=s=>{const n=s.now,w=[];
+ if(s.status==='waiting'&&n&&!n.found)w.push('This class has changed in Wix since. Decline this one and make a new suggestion.');
+ if(n?.booked)w.push(`${people(n.booked)} already booked. If you approve, the website leaves Wix as it is: tell them first, then make the change in Wix.`);
+ if(n?.clash)w.push(`At the new time there is already ${n.clash.name} on ${at(n.clash.start)}, in the same space or with the same coach.`);
+ if(s.status==='approved')w.push({booked:'People are booked: tell them, then make this change in Wix.',other:'Make this change in Wix.',check:'The website could not finish this change. Check these classes in Wix and correct them there.'}[s.hand]);
+ const does=s.status==='waiting'?(P.can.decide?`<label class="soft">Message with your answer (optional)<input data-note maxlength="300" style="font:inherit;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)"></label><div class="go">${n&&!n.found?'':`<button class="btn" data-do="approve">${n?.booked||n?.clash?'Approve anyway':'Approve'}</button>`}<button data-do="decline">Decline</button>${s.mine?'<button data-do="withdraw">Take back</button>':''}</div>`:s.mine?'<div class="go"><button data-do="withdraw">Take back</button></div>':''):s.status==='approved'&&P.can.decide?'<div class="go"><a class="btn" href="https://manage.wix.com/" target="_blank" rel="noopener">Open Wix</a><button data-do="done">It is done in Wix</button></div>':'';
+ return `<div class="sg" data-id="${esc(s.id)}"><p><b>${esc(says(s))}</b></p>${s.why?`<p>Why: ${esc(s.why)}</p>`:''}<small>${esc(s.name||'No name')}, ${date(s.at)}${s.late?'. <b>Sent after the 20th</b>':''}</small>${s.answeredAt?`<small>${{done:'Approved and changed',approved:'Approved',declined:'Declined',withdrawn:'Taken back'}[s.status]} by ${esc(s.answeredBy||'no name')}, ${date(s.answeredAt)}${s.note?': '+esc(s.note):''}</small>`:''}${w.map(x=>`<p class="warn">${esc(x)}</p>`).join('')}${does}<p role="status"></p></div>`};
+const month1=()=>{const d=new Date(P.today.slice(0,7)+'-01T00:00Z');d.setUTCMonth(d.getUTCMonth()+(P.today.slice(8)>'20'?2:1));const e=new Date(d);e.setUTCMonth(e.getUTCMonth()-1);const f=x=>x.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'});return `Send changes for ${f(d)} by 20 ${f(e)}. Earlier dates are possible, but they are marked as sent after the 20th.`};
+V.plan=()=>{if(!P){getPlan();return '<p class="soft" style="margin-top:16px">Getting the suggestions…</p>'}
+ const by=(...k)=>P.list.filter(s=>k.includes(s.status)),wait=by('waiting'),hand=by('approved'),old=by('done','declined','withdrawn').slice(0,20);
+ return `<h2>Waiting for an answer</h2>${wait.map(card).join('')||'<p class="soft">Nothing is waiting.</p>'}${hand.length?'<h2>Approved, still to change in Wix</h2>'+hand.map(card).join(''):''}
+ <h2>Suggest a change</h2><p>${esc(month1())} Nothing changes until a manager approves it. For a substitute, message WAI on WhatsApp at any time.</p>
+ ${P.classes?`<form class="ask" id="ask"><label>What should change?<select name="kind"><option value="move">Move a class to another time</option><option value="cancel">Cancel a class</option><option value="other">Something else, such as a new class</option></select></label>
+ <label><span data-d>Date of the class</span><input type="date" name="date" min="${P.today}" required></label>
+ <label data-k="move cancel">Class<select name="cls" required><option value="">Choose the date first</option></select></label>
+ <label data-k="move cancel">For how long?<select name="scope"><option value="once">Only this date</option></select></label>
+ <div class="two" data-k="move"><label>New date<input type="date" name="toDate" min="${P.today}" required></label><label>New start time<input type="time" name="toTime" required></label></div>
+ <label data-k="other" hidden>What would you like?<textarea name="what" rows="3" maxlength="500" required disabled></textarea></label>
+ <label>Why? (optional)<textarea name="why" rows="2" maxlength="500"></textarea></label>
+ <p role="status" style="margin:0">${said}</p><button class="btn">Send for approval</button></form>`:'<p>The classes could not be loaded from Wix just now. <button data-again>Try again</button></p>'}
+ ${old.length?`<h2>Answered</h2>${old.map(card).join('')}`:''}`};
+async function getPlan(){let j;try{j=await api()}catch{}if(j?.ok)P=j;if(tab!=='plan')return;if(P)draw();else{$('#view').innerHTML='<p style="margin-top:16px">The suggestions could not be loaded just now.</p><p><button data-again>Try again</button></p>'}}
+const swapIn=x=>{const i=P.list.findIndex(s=>s.id===x.id);i<0?P.list.unshift(x):P.list[i]=x};
+const fit=f=>{const k=f.kind.value,c=P.classes.find(c=>c.id+c.start===f.cls.value);
+ f.querySelectorAll('[data-k]').forEach(x=>{x.hidden=!x.dataset.k.includes(k);x.querySelectorAll('input,select,textarea').forEach(y=>y.disabled=x.hidden)});
+ f.querySelector('[data-d]').textContent=k==='other'?'From which date?':'Date of the class';
+ const was=f.scope.value;f.scope.innerHTML=`<option value="once">Only this date</option>${c?.every?`<option value="on">This date and ${often(c.every)} after it</option>`:''}`;if(c?.every)f.scope.value=was||'once'};
+$('#view').addEventListener('change',e=>{const f=e.target.form;if(f?.id!=='ask')return;
+ if(e.target.name==='date'){const l=P.classes.filter(c=>c.start.startsWith(f.date.value));f.cls.innerHTML=l.length?'<option value="">Choose the class</option>'+l.map(c=>`<option value="${esc(c.id+c.start)}">${c.start.slice(11)} ${esc(c.name)}${c.booked?`, ${c.booked} booked`:''}</option>`).join(''):`<option value="">${f.date.value?'No class on this date':'Choose the date first'}</option>`;f.toDate.value=f.date.value}
+ if(['kind','date','cls'].includes(e.target.name))fit(f)});
+$('#view').addEventListener('submit',async e=>{const f=e.target;if(f.id!=='ask')return;e.preventDefault();
+ const b=f.querySelector('.btn'),msg=f.querySelector('[role=status]'),c=P.classes.find(c=>c.id+c.start===f.cls.value);b.disabled=true;msg.textContent='Sending…';
+ let r={};try{r=await api({action:'suggest',kind:f.kind.value,scope:f.scope.value,classId:c?.id,start:c?.start,date:f.date.value,toDate:f.toDate.value,toTime:f.toTime.value,what:f.what.value,why:f.why.value})}catch{}
+ if(!r.ok){b.disabled=false;msg.textContent=r.error==='gone'?'This class has just changed in Wix. Open this page again and choose it once more.':r.error==='form'?'Please check the dates and the time. The new time must be different, and not in the past.':'This was not sent. Please try again in a minute.';return}
+ swapIn(r.item);said=`Sent. <a href="https://wa.me/?text=${encodeURIComponent('Timetable suggestion for WAI: '+says(r.item)+' Answer it here: https://wai-fitness.com/team/#timetable')}" target="_blank" rel="noopener">Tell a manager on WhatsApp</a>`;draw();$('#ask [role=status]').scrollIntoView({block:'center'});said=''});
+$('#view').addEventListener('click',async e=>{if('again' in e.target.dataset){P=null;return draw()}
+ const a=e.target.dataset.do;if(!a)return;const box=e.target.closest('.sg'),s=P.list.find(s=>s.id===box.dataset.id),msg=box.querySelector('[role=status]'),all=box.querySelectorAll('button');
+ all.forEach(b=>b.disabled=true);msg.textContent=a==='approve'&&s.kind!=='other'&&!s.now?.booked?'Changing it in Wix. This can take 20 seconds…':'One moment…';
+ let r={};try{r=await api({action:a,id:s.id,note:box.querySelector('[data-note]')?.value,seen:s.now?.booked})}catch{}
+ if(r.item)swapIn(r.item);if(r.ok||r.item){draw();const n=[...document.querySelectorAll('.sg')].find(x=>x.dataset.id===s.id)?.querySelector('[role=status]');if(n&&!r.ok)n.textContent=r.error==='booked'?'Someone has booked in the meantime. Please look again.':r.error==='answered'?'Someone has already answered this.':'';if(r.ok&&a==='approve'&&r.item.status==='done')P.classes&&getPlan();return}
+ all.forEach(b=>b.disabled=false);msg.textContent='That did not work. Open this page again to see where it stands.'});
 load();
 }
 </script>
