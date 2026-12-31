@@ -401,6 +401,11 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:15px}
 .hw{font-size:15px;margin:10px 0 0}
 .box .role{display:inline-block;background:#03606a;color:#fff!important;margin-bottom:14px;font-weight:600;border-radius:99px;padding:6px 16px;line-height:1.4}
 @media(max-width:480px){#who{display:grid;grid-template-columns:1fr 1fr}#who button{padding:0 8px}.box .role{font-size:14.5px;padding:6px 12px}}
+.sign{display:grid;gap:14px;max-width:420px}.sign label{display:grid;gap:4px;font-weight:600;font-size:15px}.sign input,.sub select,.sub input{font:inherit;font-size:16px;min-height:48px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.acct button.btn.g{background:none}.acct button.btn{font:inherit;font-weight:600;cursor:pointer}.acct .lk{font:inherit;background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;cursor:pointer}.acct [role=status]:empty{display:none}.acct [role=status]{margin:0;padding:12px 14px;border-radius:10px;background:var(--pale)}
+.my h3{margin:22px 0 6px}.my ul{list-style:none;margin:0;padding:0}.my li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.my li small{display:block;color:var(--soft);font-size:14px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin-top:18px}.sum p{margin:0;padding:12px 14px;border-radius:12px;background:var(--pale);font-size:14px;line-height:1.35}.sum b{display:block;font-size:26px;line-height:1.2}.nx{margin:12px 0 0;font-size:16px}
+.acct form[hidden]{display:none}.helpfor{margin-top:26px;border-top:1px solid var(--line);padding-top:10px}.helpfor>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}.helpfor>summary::-webkit-details-marker{display:none}.helpfor>summary::after{content:"+";font-size:24px;font-weight:400}.helpfor[open]>summary::after{content:"–"}.sub{display:grid;gap:12px;max-width:420px;margin-top:18px}.sub h3{margin:0}.sub label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .acct{padding:0 0 clamp(24px,4vw,48px)}.acct [data-who]>p:first-child{font-size:18px;max-width:62ch}.acct .note{margin:14px 0 0}.acct .dl{margin:6px 0 0}
 .guide{margin-top:14px}.guide ol{margin:4px 0 20px;padding-left:24px;display:grid;gap:12px;max-width:62ch}.guide p{margin:0 0 12px;max-width:62ch}.dl{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.dl b{flex:1 0 100%}.dl a{display:inline-flex;align-items:center;min-height:44px}
 .how{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--panel);color:var(--ink)}
@@ -502,7 +507,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <li>Pay at the studio: cash, card or MCB Juice.</li>
    </ol>
    <p><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, at least 12 hours before class. Later than that, message us on WhatsApp. If you don’t come, the class still counts and must be paid.</p>
-   <p data-pack><b>Class pack:</b> <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20buy%20a%20class%20pack.%20My%20name%20is%3A%20%0AMy%20email%3A%20%0APack%20(10%2C%2020%20or%2030%20classes)%3A%20%0AI%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A%2F%2Fwai-fitness.com%2Fwaiver">message us on WhatsApp</a>, pay at the studio, and we add the pack to your name. Then book as usual, with the same email address, and we take each class from your pack. Packs are for X WAI Z, WAI Cyclone and WAIned Down.</p>
+   <p data-pack><b>Class pack:</b> <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20buy%20a%20class%20pack.%20My%20name%20is%3A%20%0AMy%20email%3A%20%0APack%20(10%2C%2020%20or%2030%20classes)%3A%20%0AI%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A%2F%2Fwai-fitness.com%2Fwaiver">message us on WhatsApp</a>, pay at the studio, and we add the pack to your name. Then book as usual, with the same email address, and we take each class from your pack. See what is left under <a href="#account">My account</a>. Packs are for X WAI Z, WAI Cyclone and WAIned Down.</p>
    <p><b>Help:</b> <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20need%20help%20with%20a%20booking.">ask us on WhatsApp</a>.</p>
    <p class="dl"><b>Download the guide (PDF):</b> <a href="/guide/wai-client-guide.pdf" download>Clients</a> <a href="/guide/wai-coach-guide.pdf" download>Coaches</a> <a href="/guide/wai-manager-guide.pdf" download>Executive Team</a></p>
   </details>
@@ -510,10 +515,38 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  </div></div>
 </section>
 
-<!-- MY ACCOUNT: clients, coaches, head coach and Executive Team (data-p="manager"). Accounts live in Wix. This page is public: nothing private here -->
+<!-- MY ACCOUNT: one sign-in for everyone, with the person's WAI account in Wix (signin.js). This page is public: nothing private here, the private parts are fetched after sign-in -->
 <section class="acct" id="account" aria-labelledby="h-acct">
  <div class="wrap"><div class="card">
   <h2 id="h-acct">My account</h2>
+  <form class="sign" id="signin">
+   <p style="margin:0">One sign-in for clients, coaches and the WAI team.</p>
+   <label>Email<input type="email" name="email" autocomplete="username" required></label>
+   <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+   <p role="status" id="signmsg"></p>
+   <button class="btn o">Sign in</button>
+   <div class="dl"><button type="button" class="lk" id="forgot">Forgot your password?</button><button type="button" class="lk" id="tosignup">First time? Create your account</button></div>
+  </form>
+  <form class="sign" id="signup" hidden>
+   <p style="margin:0">Create your account. Use the email address you book with.</p>
+   <label>First name<input name="first" autocomplete="given-name" required></label>
+   <label>Last name<input name="last" autocomplete="family-name" required></label>
+   <label>Email<input type="email" name="email" autocomplete="username" required></label>
+   <label>Password (8 characters or more)<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+   <div id="robot"></div>
+   <p role="status"></p>
+   <button class="btn o">Create my account</button>
+   <div class="dl"><button type="button" class="lk" id="tosignin">I already have an account</button></div>
+  </form>
+  <form class="sign" id="signcode" hidden>
+   <p style="margin:0">You have booked with us before, so we sent a code to your email. Type it here. Look in spam too.</p>
+   <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+   <p role="status"></p>
+   <button class="btn o">Open my account</button>
+   <div class="dl"><button type="button" class="lk" id="tosignin2">Back to sign in</button></div>
+  </form>
+  <div class="my" id="my" hidden></div>
+  <details class="helpfor" id="helpfor"><summary>Guides and help</summary>
   <div class="seg" role="group" aria-label="I am a" id="who">
    <button type="button" data-p="client" aria-pressed="true">Client</button>
    <button type="button" data-p="coach" aria-pressed="false">Coach</button>
@@ -521,9 +554,8 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <button type="button" data-p="manager" aria-pressed="false">Executive Team</button>
   </div>
   <div data-who="client">
-   <p>See the classes you booked and the packs you bought.</p>
-   <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/my-bookings">My bookings</a><a class="btn g" href="https://amsunn.wixsite.com/my-site-1/my-subscriptions">My packs</a></div>
-   <p class="note">First time? Sign up with the email address you book with. Already signed up? Tap <b>Log In</b>.</p>
+   <p>Sign in above to see your next and past classes, and how many are left in your pack. You can cancel there too, up to 12 hours before class.</p>
+   <p class="note">First time? Tap “Create your account” above and use the email address you book with.</p>
    <p class="dl"><b>Message us on WhatsApp</b><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20renew%20my%20class%20pack.%20My%20name%20is%3A%20%0AMy%20email%3A%20%0APack%20%2810%2C%2020%20or%2030%20classes%29%3A%20%0AI%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A//wai-fitness.com/waiver">Renew my pack</a><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20the%20class%20I%20wanted%20is%20full.%20Please%20tell%20me%20if%20a%20place%20opens.%20My%20name%20is%3A%20%0AClass%2C%20day%20and%20time%3A%20">My class is full</a></p>
    <p class="dl"><a href="/guide/wai-client-guide.pdf" download>Client guide (PDF)</a></p>
   </div>
@@ -531,7 +563,11 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <p>For coaches who teach or rent space at WAI. See your classes, who is booked and who came, in the free Wix app.</p>
    <div class="btns"><a class="btn o" href="https://www.wix.com/mobile/wix-app" target="_blank" rel="noopener">Get the Wix app</a><a class="btn g" href="/guide/wai-coach-guide.pdf" download>Coach guide (PDF)</a></div>
    <p class="note">First time? Ask the manager for an invitation, then sign in with the same email address.</p>
-   <p class="dl"><b>Can’t teach a class?</b><a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20need%20a%20substitute%20coach.%20My%20name%20is%3A%20%0AClass%2C%20day%20and%20time%3A%20">Ask for a substitute on WhatsApp</a></p>
+   <form class="sub" id="sub"><h3>Can’t teach a class?</h3>
+    <label>Class<select name="slot" required></select></label>
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <button class="btn g">Ask for a substitute on WhatsApp</button>
+    <p class="note" style="margin:0">WhatsApp opens with the message ready. Your class stays yours until WAI confirms a substitute.</p></form>
   </div>
   <div data-who="head" hidden>
    <p><b>Sergii, Operations Manager and Head Coach.</b> Your own classes, the coaches and the daily running of WAI, in the free Wix app or on a computer.</p>
@@ -546,6 +582,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <p class="dl"><b>New client?</b><a href="https://wa.me/?text=Join%20WAI%3A%20see%20the%20classes%20and%20book%20at%20https%3A//wai-fitness.com%0AYour%20bookings%20and%20packs%3A%20https%3A//wai-fitness.com/%23account" target="_blank" rel="noopener">Send them the WAI link on WhatsApp</a></p>
    <p class="dl"><a href="/guide/wai-manager-guide.pdf" download>Executive Team guide (PDF)</a></p>
   </div>
+  </details>
  </div></div>
 </section>
 
@@ -1066,6 +1103,20 @@ document.querySelectorAll('[data-when]').forEach(el=>{const k=el.dataset.when;
  who.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.p);try{localStorage.setItem('wai-who',b.dataset.p)}catch{}});
  try{const p=localStorage.getItem('wai-who');if(['coach','head','manager'].includes(p))show(p)}catch{}}
 
+// a coach asks for a substitute: picks one of the classes of the next 14 days, and WhatsApp opens with the message ready
+{const f=$('#sub'),by={};
+ for(let i=0;i<14;i++){const t=todayMs+i*DAY,d=new Date(t).getUTCDay();
+  const list=[...(t>=CYCLE&&d?slotsOf(Math.floor((t-CYCLE)/(7*DAY))%2+1).filter(x=>x.d===d&&!KIND[x.k][3]):[]),...ONCE.filter(x=>x.date===t)].sort((a,b)=>a.t[0]<b.t[0]?-1:1);
+  if(list.length)by[longDate(t)]=list.map(x=>x.t[0]+' '+KIND[x.k][0].replace(/ \(.*/,''))}
+ f.slot.innerHTML='<option value="">Choose your class</option>'+Object.entries(by).map(([d,l])=>`<optgroup label="${d}">${l.map(x=>`<option value="${esc(d+', '+x)}">${esc(d.replace(/^(...)\S* (\d+) (...).*/,'$1 $2 $3')+', '+x)}</option>`).join('')}</optgroup>`).join('')+'<option value="another class: ">Another class</option>';
+ f.addEventListener('submit',e=>{e.preventDefault();location.href=WA+'?text='+encodeURIComponent('Hello WAI, I need a substitute coach.\nClass: '+f.slot.value+'\nCoach: '+f.name.value.trim())})}
+
+// count visits: no cookie, nothing about the person (netlify/functions/visit.mjs). The team, when signed in, is not counted
+if(location.hostname==='wai-fitness.com'){const send=x=>{try{navigator.sendBeacon('/api/visit',JSON.stringify(x))}catch{}},ref=(()=>{try{return new URL(document.referrer).hostname}catch{return ''}})();
+ let team=false;try{team=!!localStorage.getItem('wai-team')}catch{}
+ if(!team){if(ref!==location.hostname&&performance.getEntriesByType('navigation')[0]?.type==='navigate')send({from:matchMedia('(display-mode: standalone)').matches?'app':ref});
+  document.addEventListener('click',e=>{const m=/\/(?:booking-calendar|service-page)\/([a-z0-9-]+)/.exec(e.target.closest('a')?.href||'');if(m)send({book:m[1]})},true)}}
+
 // installed app. sw.js keeps no copy of this page, so the app always opens the newest one
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1,os=ios?'ios':/Android/.test(ua)?'android':'pc';
  const store={ios:'https://apps.apple.com/app/wix-website-builder/id1545924344',android:'https://play.google.com/store/apps/details?id=com.wix.admin'}[os];
@@ -1244,5 +1295,7 @@ const tick=()=>{const n=mu();$('#clock').textContent=String(n.h).padStart(2,'0')
 tick();setInterval(tick,15000);
 }
 </script>
+<script src="/signin.js"></script>
+<script src="/account.js"></script>
 </body>
 </html>
