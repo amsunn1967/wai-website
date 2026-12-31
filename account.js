@@ -35,7 +35,7 @@ const screen = () => {
   document.querySelectorAll('#account [data-who]').forEach(x => { x.hidden = x.dataset.who !== (signed ? panel : who); });
   document.querySelectorAll('#account [data-out]').forEach(x => { x.hidden = signed; });
 };
-const pick = p => { who = p; if (!signed) show('in'); msg.textContent = ''; screen(); };
+const pick = p => { who = p; if (!signed) show('in'); msg.textContent = $('#forgotmsg').textContent = ''; screen(); };
 $('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick(b.dataset.p); $('#account').scrollIntoView(); $('#whoname').focus({ preventScroll: true }); });
 $('#whoback').onclick = () => { const was = who; pick(''); $('#account').scrollIntoView(); $(`#who [data-p="${was}"]`).focus({ preventScroll: true }); };
 // "My account" always opens on the four choices. From the booking window it is a client who wants to use a pack
@@ -120,10 +120,16 @@ forms.up.addEventListener('submit', e => { e.preventDefault(); const f = forms.u
     finally { box?.then(id => grecaptcha.enterprise.reset(id)).catch(() => {}); }
   }); });
 forms.code.addEventListener('submit', e => { e.preventDefault(); busy(forms.code, 'Checking…', () => waiCode(forms.code.code.value.trim()).catch(x => { if (!ERR(x) && x.status >= 400 && x.status < 500 && x.status !== 429) say('This code is not right, or it is too old. Check the newest email from WAI.'); throw x; })); });
-$('#forgot').addEventListener('click', async () => {
-  if (!form.email.reportValidity()) return;
-  try { await waiNewPassword(form.email.value.trim()); } catch (x) { if (!(x.status >= 400 && x.status < 500)) { msg.textContent = 'That did not work just now. Please try again in a minute.'; return; } }
-  msg.textContent = 'If this email has an account, a message to set a new password is on its way. Look in spam too.';
+// "Forgot your password?": Wix sends the email. The button then rests for a minute, because each new email makes people unsure which one to use
+$('#forgot').addEventListener('click', async e => {
+  const b = e.currentTarget, m = $('#forgotmsg'), email = form.email.value.trim();
+  msg.textContent = '';
+  if (!email || !form.email.checkValidity()) { m.textContent = 'First type your email address in the box above. Then tap “Forgot your password?” again.'; form.email.focus(); return; }
+  if (b.disabled) return;
+  b.disabled = true; m.textContent = 'Sending the email…';
+  try { await waiNewPassword(email); } catch (x) { if (!(x.status >= 400 && x.status < 500 && x.status !== 429)) { m.textContent = LATER; b.disabled = false; return; } }
+  m.textContent = `Now open your email (${email}). Look for “Reset your password” from Wix.com, in spam too, and use the newest one. Nothing after 5 minutes? This address may not have an account yet.`;
+  b.textContent = 'Email requested'; setTimeout(() => { b.disabled = false; b.textContent = 'Forgot your password?'; }, 60000);
 });
 addEventListener('wai-login', draw);
 addEventListener('storage', e => { if (e.key === 'wai-login') draw(); });
