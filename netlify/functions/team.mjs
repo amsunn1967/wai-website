@@ -1,6 +1,6 @@
 // Figures for wai-fitness.com/team. Sent only to people who are signed in, and only what their role may see (see ../lib/report.mjs).
 // Settings kept in Netlify, never in this public repository. Without WIX_API_KEY, the page shows made-up figures.
-//   WIX_API_KEY, WIX_SITE_ID   to read bookings and payments from Wix
+//   WIX_API_KEY                to read bookings and payments from Wix
 //   TEAM_PEOPLE                who is in the team: {"account number": "manager"}, see ../lib/report.mjs for the roles
 //   TEAM_RULES                 coaches' share, see ../lib/report.mjs
 import { access, report } from '../lib/report.mjs';
@@ -11,11 +11,11 @@ import { monthFromWix } from '../lib/wixmonth.mjs';
 const say = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
 
 export default async (req, context) => {
-  const q = new URL(req.url).searchParams, month = q.get('month') || '', key = process.env.WIX_API_KEY, live = context.deploy?.context === 'production';
+  const q = new URL(req.url).searchParams, month = q.get('month') || '', key = process.env.WIX_API_KEY, demo = context.deploy?.context !== 'production' && q.get('as');
   if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(month)) return say(400, { error: 'month' });
 
   let who, name = '';
-  if (!live && !key && q.get('as')) who = access(q.get('as')); // test copies of the site: made-up figures only, so no login needed
+  if (demo) who = access(demo); // test copies of the site: made-up figures only, so no login needed
   else {
     const token = req.headers.get('authorization');
     if (!token) return say(401, { error: 'login' });
@@ -33,17 +33,17 @@ export default async (req, context) => {
   let rules = {}, raw;
   try { rules = JSON.parse(process.env.TEAM_RULES || '{}'); } catch { console.error('TEAM_RULES is not valid JSON'); }
   try {
-    if (!key) raw = sampleMonth(from, to);
+    if (demo || !key) raw = sampleMonth(from, to);
     else {
       raw = await monthFromWix(async (method, path, body) => {
-        const r = await fetch('https://www.wixapis.com' + path, { method, headers: { authorization: key, 'wix-site-id': process.env.WIX_SITE_ID, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+        const r = await fetch('https://www.wixapis.com' + path, { method, headers: { authorization: key, 'wix-site-id': process.env.WIX_SITE_ID || '7a80d406-da5f-4533-9239-e8d708a1b1f8', 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
         if (!r.ok) throw new Error(`Wix ${r.status} on ${path.split('?')[0]}`);
         return r.json();
       }, from, to);
       raw.now = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 16);
     }
-    if (key && who.all) raw.visits = await monthVisits(month);
+    if (key && !demo && who.all) raw.visits = await monthVisits(month);
   } catch (e) { console.error(e); return say(502, { error: 'wix' }); }
-  return say(200, { month, name, sample: !key, ...report(raw, who, rules) });
+  return say(200, { month, name, sample: !!demo || !key, ...report(raw, who, rules) });
 };
 export const config = { path: '/api/team' };
