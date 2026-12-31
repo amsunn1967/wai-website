@@ -437,6 +437,9 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 @media(min-width:340px) and (max-width:480px){.ctl .seg{flex-wrap:nowrap}.ctl .seg button{padding:0 6px;white-space:nowrap}}
 /* open foldables and tablets: everything a little larger */
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){html{zoom:1.12}.how{max-height:calc(100dvh / 1.12 - 32px)}}
+/* wai-fitness.com/phone (see fit.js): a short menu that fits the screen, the other sections are in the footer. .column: that link on a computer */
+.phone .tabs li:nth-child(2),.phone .tabs li:nth-child(n+5),.phone .tabs::after{display:none}.phone .tabs ul{justify-content:space-between}.phone .tabs a{padding:0 6px}
+.column body{max-width:480px;margin:0 auto}.column .bk{max-width:480px}
 </style>
 <script src="/fit.js"></script>
 </head>
