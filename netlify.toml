@@ -29,3 +29,11 @@
     X-Robots-Tag = "noindex"
     X-Frame-Options = "DENY"
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Google Play app: proves that the app com.waifitness.app belongs to this website, so it opens without an address bar.
+# After the first upload, add the "App signing key" fingerprint from Play Console to this file, beside the upload key
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=0, must-revalidate"

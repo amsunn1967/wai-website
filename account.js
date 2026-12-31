@@ -6,6 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const day = (d, year) => new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(year && { year: 'numeric' }), timeZone: 'Indian/Mauritius' });
 const hour = d => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Indian/Mauritius' });
 const WA = 'https://wa.me/23059347110?text=';
+const GONE = WA + encodeURIComponent('Hello WAI, please delete my personal information. My name is: \nThe email address I book with: ');
 let turn = 0; // only the newest answer is shown
 
 const mine = async (more, sort, limit, offset = 0, all) => { const r = await waiCall('POST', '/_api/bookings-reader/v2/extended-bookings/query', { withBookingAllowedActions: true,
@@ -27,8 +28,16 @@ const draw = async () => {
   my.hidden = !me; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
   if (!me) { my.innerHTML = ''; return; }
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
-<div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
+<div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><div class="dl"><button type="button" class="lk" id="signout">Sign out</button><button type="button" class="lk" id="goodbye">Delete my account</button></div>
+<div id="sure" hidden><p style="margin-top:14px"><b>Delete your account for good?</b> You can no longer sign in, or use classes left in your packs. Please cancel your booked classes first. <a href="/delete-account">What is deleted</a></p>
+<p role="status"></p><div class="btns"><button type="button" class="btn g" id="keep">Keep my account</button><button type="button" class="btn m" id="erase">Delete it</button></div></div>`;
   $('#signout').onclick = () => waiSignOut();
+  $('#goodbye').onclick = () => { $('#sure').hidden = false; $('#keep').focus(); };
+  $('#keep').onclick = () => { $('#sure').hidden = true; $('#goodbye').focus(); };
+  // Google Play asks for this: whoever can create an account in the app can also delete it there
+  $('#erase').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Deleting…';
+    try { await waiCall('DELETE', '/members/v1/members/my'); } catch { b.disabled = false; b.textContent = 'Delete it'; $('#sure [role=status]').innerHTML = `Your account could not be deleted just now. Try again in a minute, or <a href="${GONE}">ask us on WhatsApp</a>.`; return; }
+    waiSignOut(); msg.innerHTML = `Your account is deleted. To have your past bookings and contact details deleted too, <a href="${GONE}">ask us on WhatsApp</a>.`; };
   role(me).then(r => { if (now !== turn || !r) return; $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>'); $(`#who [data-p="${PANEL[r]}"]`)?.click(); $('#helpfor').open = true;
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});

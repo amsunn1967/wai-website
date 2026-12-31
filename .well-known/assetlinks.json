@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.waifitness.app",
+    "sha256_cert_fingerprints": [
+      "C8:BF:28:BC:61:E1:65:E5:60:45:7F:49:6E:F9:6F:5B:E5:C5:1B:11:FF:D8:9C:35:A9:FB:BD:E2:FC:6E:45:32"
+    ]
+  }
+}]
