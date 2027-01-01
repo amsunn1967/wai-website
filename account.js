@@ -34,12 +34,13 @@ const WHO = {
 let who = '', signed = false, panel = ''; // panel: the help shown to someone signed in
 // The Executive Team and the head coach keep the four choices after signing in, to look at each view (Anamore). It holds their account number, once the server has said their role.
 // It only changes what this page shows: what the reports, clients and access pages give is still decided by the server, from the account
-let every = '';
+let every = '', crew = false; // crew: anyone in the team, outside coaches too. They also book classes as clients, so their own classes are on every view (Anamore)
 const screen = () => {
   const all = signed && !!every;
   $('#who').hidden = signed ? !all : !!who; $('#who').classList.toggle('sw', all); $('#who p').textContent = all ? 'Choose a view.' : 'Choose yours to sign in.';
   document.querySelectorAll('#who button').forEach(b => { all ? b.setAttribute('aria-pressed', b.dataset.p === panel) : b.removeAttribute('aria-pressed'); });
-  my.querySelectorAll('[data-for]').forEach(x => { x.hidden = all ? !x.dataset.for.includes(panel) : x.matches('.note'); });
+  my.querySelectorAll('[data-for]').forEach(x => { x.hidden = all ? !x.dataset.for.includes(panel) : x.matches('.note, #tomine'); });
+  const h = $('#nexth'); if (h) h.textContent = crew ? 'Classes I have booked' : 'Next classes';
   $('#whobar').hidden = $('#signbox').hidden = !who || signed;
   if (who) [$('#whoname').textContent, $('#whotext').textContent] = WHO[who];
   // The team creates an account here too. It has only client rights until it is approved, whatever was chosen
@@ -109,12 +110,12 @@ const draw = async () => {
   const now = ++turn; let me; hoping = false; drawn = Date.now();
   try { me = await waiLogin(); } catch { me = null; msg.textContent = 'No connection. Please try again.'; }
   if (now !== turn) return;
-  my.hidden = !me; signed = !!me; if (every !== me?.memberId) every = ''; if (!every) panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
+  my.hidden = !me; signed = !!me; if (every !== me?.memberId) { every = ''; crew = false; } if (!every) panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
   screen();
   if (!me) { my.innerHTML = ''; about.hidden = true; aboutForm.reset(); return; }
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
 <p class="note" data-for="coach" hidden>A coach sees only their own classes and clients in the reports. Yours show everyone’s.</p>
-<div id="mylists" data-for="client"><p role="status" style="margin-top:14px">Getting your classes…</p></div><div class="dl"><button type="button" class="lk" id="signout">Sign out</button><button type="button" class="lk" id="goodbye">Delete my account</button></div>
+<div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><div class="dl"><button type="button" class="lk" id="signout">Sign out</button><button type="button" class="lk" id="goodbye">Delete my account</button></div>
 <div id="sure" hidden><p style="margin-top:14px"><b>Delete your account for good?</b> You can no longer sign in, or use classes left in your packs. Please cancel your booked classes first. <a href="/delete-account">What is deleted</a></p>
 <p role="status"></p><div class="btns"><button type="button" class="btn g" id="keep">Keep my account</button><button type="button" class="btn m" id="erase">Delete it</button></div></div>`;
   $('#signout').onclick = () => { who = ''; waiSignOut(); };
@@ -131,7 +132,7 @@ const draw = async () => {
     if (!r && mine?.role && !asked) asked = await askRole(me, mine.role).catch(() => null);
     if (now !== turn) { if (mine && !asked) fresh ||= mine; return; }
     if (!r) {
-      if (every) { every = ''; panel = 'client'; screen(); }
+      if (crew) { every = ''; crew = false; panel = 'client'; screen(); }
       const note = () => {
         const name = TITLE[asked?.role || wish], tell = `<a href="https://wa.me/?text=${encodeURIComponent(`Hello, I have created my WAI account and asked for ${name} access. My name is ${me.name}, my email is ${me.email}. You can answer here: https://wai-fitness.com/team/#access`)}" target="_blank" rel="noopener">Tell WAI on WhatsApp</a>`;
         $('#asked')?.remove();
@@ -142,9 +143,8 @@ const draw = async () => {
       if (asked?.status === 'waiting' || wish) note();
       if (asked?.status !== 'waiting' && !mine?.role) drawAbout(me, now, !!mine).catch(() => {});
       return; }
-    waiTeam(); about.hidden = true; every = r === 'coach' ? '' : me.memberId; panel = every && who || PANEL[r]; $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" data-for="coach head manager" href="/team/">Open the reports</a>');
+    waiTeam(); about.hidden = true; crew = true; every = r === 'coach' ? '' : me.memberId; panel = every && who || PANEL[r]; if (r === 'coach') screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" data-for="coach head manager" href="/team/">Open the reports</a>');
     if (r !== 'coach') $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#access">Team access${j.waiting ? ` (${j.waiting} waiting)` : ''}</a>`);
-    if (r === 'coach') screen();
     if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" data-for="head manager" href="/team/#clients">All clients</a>');
@@ -157,13 +157,15 @@ const draw = async () => {
   const left = p.value?.reduce((n, x) => n + x.left, 0), first = c.value?.[0]?.booking;
   $('#mylists').innerHTML = `<div class="sum"><p><b>${c.value ? c.value.length : '–'}</b>${c.value?.length === 1 ? 'class' : 'classes'} booked</p><p><b>${left ?? '–'}</b>${left === 1 ? 'class' : 'classes'} left in my packs</p></div>`
   + (first ? `<p class="nx"><b>Next:</b> ${esc(first.bookedEntity.title)}, ${day(first.startDate)}, ${hour(first.startDate)}</p>` : '')
-  + '<h3>Next classes</h3>' + (c.status === 'rejected' ? oops('classes') : c.value.length ? '<ul>' + c.value.map(({ booking: b, allowedActions: a }) => {
+  + '<h3 id="nexth">Next classes</h3>' + (c.status === 'rejected' ? oops('classes') : c.value.length ? '<ul>' + c.value.map(({ booking: b, allowedActions: a }) => {
     const s = b.bookedEntity, pack = b.selectedPaymentOption === 'MEMBERSHIP', paid = b.paymentStatus === 'PAID';
     return `<li data-id="${esc(b.id)}" data-rev="${esc(b.revision)}"${pack ? ' data-pack' : ''}><span><b>${esc(s.title)}</b><small>${day(b.startDate)}, ${hour(b.startDate)}. ${pack ? 'From your pack' : paid ? 'Paid' : 'Pay at the studio'}</small></span>${a?.cancel ? '<button type="button" class="lk" data-cancel>Cancel</button>' : '<small>To change this class, message us on WhatsApp</small>'}</li>`; }).join('') + '</ul>'
     : '<p>No classes booked yet. A class you booked with another email address is not shown here, but it is still booked.</p>')
-  + '<h3>My packs</h3>' + (p.status === 'rejected' ? oops('packs') : p.value.length ? '<ul>' + p.value.map(x => `<li><span><b>${esc(x.name)}</b><small>${x.end ? 'Use it by ' + day(x.end) : ''}</small></span><b>${x.left} of ${x.of} left</b></li>`).join('') + '</ul>'
+  + '<button type="button" class="lk" id="tomine" data-for="coach head manager" hidden>My packs and past classes</button><div data-for="client"><h3>My packs</h3>' + (p.status === 'rejected' ? oops('packs') : p.value.length ? '<ul>' + p.value.map(x => `<li><span><b>${esc(x.name)}</b><small>${x.end ? 'Use it by ' + day(x.end) : ''}</small></span><b>${x.left} of ${x.of} left</b></li>`).join('') + '</ul>'
     : `<p>No pack at the moment. <a href="${WA}${encodeURIComponent('Hello WAI, I would like to buy a class pack. My name is: ' + me.name + '\nPack (10, 20 or 30 classes): ')}">Ask for a pack on WhatsApp</a></p>`)
-  + '<h3>Past classes</h3>' + (o.status === 'rejected' ? oops('past classes') : o.value.list.length ? '<ul id="past">' + o.value.list.map(pastRow).join('') + '</ul>' + (o.value.more ? '<button type="button" class="lk" id="older">Show older classes</button>' : '') : '<p>Your past classes will be listed here.</p>');
+  + '<h3>Past classes</h3>' + (o.status === 'rejected' ? oops('past classes') : o.value.list.length ? '<ul id="past">' + o.value.list.map(pastRow).join('') + '</ul>' + (o.value.more ? '<button type="button" class="lk" id="older">Show older classes</button>' : '') : '<p>Your past classes will be listed here.</p>') + '</div>';
+  screen();
+  $('#tomine').onclick = () => { who = panel = 'client'; screen(); $('#account').scrollIntoView(); $('#who [data-p=client]').focus({ preventScroll: true }); };
   const older = $('#older'); if (older) older.onclick = async () => {
     older.disabled = true;
     try { const r = await past($('#past').children.length); $('#past').insertAdjacentHTML('beforeend', r.list.map(pastRow).join('')); if (!r.more) return older.remove(); } catch { older.textContent = 'That did not work. Try again'; }
