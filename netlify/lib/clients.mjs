@@ -98,6 +98,6 @@ export async function clientsFromWix(call, team = {}) {
   return [...members.values()].filter(m => !Object.hasOwn(team, m.id)).map(m => {
     const c = m.contact || {}, own = Object.entries(c.customFields || {});
     const about = Object.fromEntries(Object.entries(FIELDS).map(([n, start]) => [n, String(own.find(([k]) => k === start || k.startsWith(start + '-'))?.[1]?.value ?? '')]));
-    return { id: m.id, contact: m.contactId, name: [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || m.profile?.nickname || '', email: m.loginEmail || '', phone: c.phones?.[0] || '', joined: local(m.createdDate), seen: local(m.lastLoginDate), blocked: m.status === 'BLOCKED', ...about };
+    return { id: m.id, contact: m.contactId, name: [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || m.profile?.nickname || '', email: m.loginEmail || '', verified: m.loginEmailVerified === true, phone: c.phones?.[0] || '', joined: local(m.createdDate), seen: local(m.lastLoginDate), blocked: m.status === 'BLOCKED', ...about };
   });
 }

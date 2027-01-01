@@ -25,14 +25,14 @@ export default async (req, context) => {
     let coach;
     if (!who.all) { coach = await coachFromWix(keyCall, who.coach); if (!coach) return id ? say(404, { error: 'client' }) : say(200, { clients: [] }); }
     if (id) {
-      if (Object.hasOwn(team(), id)) return say(404, { error: 'client' }); // the list has clients only, and so has this
+      if (Object.hasOwn(await team(), id)) return say(404, { error: 'client' }); // the list has clients only, and so has this
       const { member } = await keyCall('GET', `/members/v1/members/${id}?fieldsets=FULL`), classes = await classesFromWix(keyCall, member.contactId, coach);
       return !classes.length && coach ? say(404, { error: 'client' }) : say(200, { classes });
     }
     // the list still works for the managers if packs or bookings can't be read: they are then null, never "none". A coach's list depends on the bookings
     const recent = recentFromWix(keyCall, coach);
-    const [clients, packs, seen] = await Promise.all([clientsFromWix(keyCall, team()), orNull(packsFromWix(keyCall), 'packs'), coach ? recent : orNull(recent, 'recent')]);
-    return say(200, { clients: clients.filter(c => !coach || seen[c.contact]).map(({ contact, ...c }) => ({ ...c, packs: packs && (packs[c.id] || []), recent: seen && (seen[contact] || { next: '', last: '', owed: 0 }) })) });
+    const [clients, packs, seen] = await Promise.all([team().then(t => clientsFromWix(keyCall, t)), orNull(packsFromWix(keyCall), 'packs'), coach ? recent : orNull(recent, 'recent')]);
+    return say(200, { clients: clients.filter(c => !coach || seen[c.contact]).map(({ contact, verified, ...c }) => ({ ...c, packs: packs && (packs[c.id] || []), recent: seen && (seen[contact] || { next: '', last: '', owed: 0 }) })) });
   } catch (e) { console.error('clients:', e.message); return say(e.status === 404 ? 404 : 502, { error: 'wix' }); }
 };
 export const config = { path: '/api/clients' };

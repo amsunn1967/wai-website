@@ -65,3 +65,11 @@ const theirs = (i, who) => (PEOPLE[i]?.[10] || []).filter(c => who.all || c[5] =
 export const sampleClasses = (id, who) => theirs(+id.replace('demo-', ''), who);
 export const sampleClients = who => PEOPLE.map(([name, email, phone, joined, seen, age, gender, training, time, packs], i) => ({ id: 'demo-' + i, name, email, phone, joined: from(joined), seen: from(seen), blocked: false, age, gender, training, time, packs, recent: summary(theirs(i, who).map(c => ({ ...c, contact: 'x' }))).x || { next: '', last: '', owed: 0 } }))
   .filter((c, i) => who.all || theirs(i, who).length);
+
+// Made-up accounts for the page where the team is approved. team-3 is the one who looks when the test copy is opened as head coach
+export const sampleAccess = () => {
+  const log = (n, what, role) => ({ at: from(n) + 'T08:00:00.000Z', what, role, ...(what !== 'asked' && { by: 'Example owner' }) }), one = (id, name, verified, status, asked, n, role) => ({ id, name, email: name.split(' ')[0].toLowerCase() + '@example.com', verified, status, asked, role, at: from(n) + 'T08:00:00.000Z', joined: from(n), log: [log(n, 'asked', asked), ...(role ? [log(n + 1, 'approved', role)] : [])], ...(role && { answeredAt: from(n + 1) + 'T08:00:00.000Z', answeredBy: 'Example owner' }) });
+  return { coaches: [{ name: 'Coach A', role: 'coach-coach-a' }, { name: 'Coach B', role: 'coach-coach-b' }], owners: [{ id: 'demo', name: 'Example owner', role: 'manager' }],
+    list: [one('ask-1', 'Marc Example', true, 'waiting', 'head-coach', 0), one('ask-2', 'Lina Example', false, 'waiting', 'coach', -1), one('team-1', 'Eva Example', true, 'approved', 'manager', -6, 'manager'), one('team-3', 'Ivan Example', true, 'approved', 'head-coach', -6, 'head-coach'), one('team-2', 'Tom Example', true, 'approved', 'coach', -5, 'coach-coach-b')],
+    others: PEOPLE.slice(0, 3).map(([name, email, , joined], i) => ({ id: 'demo-' + i, name, email, verified: true, joined: from(joined) })) };
+};
