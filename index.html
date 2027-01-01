@@ -1105,7 +1105,7 @@ const drawSub=()=>{const f=$('#sub'),by={},was=f.slot.value;
   if(list.length)by[longDate(t)]=list.map(x=>x.t[0]+' '+KIND[x.k][0].replace(/ \(.*/,''))}
  f.slot.innerHTML='<option value="">Choose your class</option>'+Object.entries(by).map(([d,l])=>`<optgroup label="${d}">${l.map(x=>`<option value="${esc(d+', '+x)}">${esc(d.replace(/^(...)\S* (\d+) (...).*/,'$1 $2 $3')+', '+x)}</option>`).join('')}</optgroup>`).join('')+'<option value="another class: ">Another class</option>';f.slot.value=was;if(f.slot.selectedIndex<0)f.slot.value=''};
 drawSub();
-{const f=$('#sub');f.addEventListener('submit',e=>{e.preventDefault();location.href=WA+'?text='+encodeURIComponent('Hello WAI, I need a substitute coach.\nClass: '+f.slot.value+'\nCoach: '+f.name.value.trim())})}
+{const f=$('#sub');f.addEventListener('submit',e=>{e.preventDefault();const a=document.createElement('a');a.hidden=true;a.href=WA+'?text='+encodeURIComponent('Hello WAI, I need a substitute coach.\nClass: '+f.slot.value+'\nCoach: '+f.name.value.trim());document.body.append(a);a.click();a.remove()})} // a real link, so whatsapp.js sees it
 
 // the classes as they are in Wix now (netlify/functions/timetable.mjs). Drawn again only when something is different
 let asked=0;
@@ -1310,6 +1310,7 @@ const tick=()=>{const n=mu();$('#clock').textContent=String(n.h).padStart(2,'0')
 tick();setInterval(tick,15000);
 }
 </script>
+<script src="/whatsapp.js"></script>
 <script src="booking.js"></script>
 <script src="/signin.js"></script>
 <script src="/account.js"></script>
