@@ -27,7 +27,10 @@ small{margin-top:16px;font-size:18px}
 </html>`;
 
 // 503 tells Google that the break is temporary, so the website keeps its place in search
-export default () => new Response(PAGE, {
+// Preview pages of a pull request (deploy-preview-72--...) show the real website: they only open for someone signed in to Anamore's Netlify.
+const preview = request => /^deploy-preview-\d+--/.test(new URL(request.url).hostname);
+
+export default request => preview(request) ? undefined : new Response(PAGE, {
   status: 503,
   headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' },
 });
