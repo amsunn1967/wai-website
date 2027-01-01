@@ -2,6 +2,7 @@
 // - Android: opens the app directly, without a web page in between, which used to be what people came back to
 // - iPhone and iPad: WhatsApp in the same tab, which stays on WAI when the app opens. The map in a new tab, because many iPhones have no Google Maps app
 // - computers: a new tab. Browsers inside other apps: the web page
+// Messages to WAI start with the website's address: once sent, one tap on it in the chat opens the website. It comes first, because many messages end with blanks to fill in.
 // Then it says how to come back, and "Welcome back" on return, with the page where it was left.
 // The Wix booking pages have their own copy, for WhatsApp only (custom embed "WhatsApp and back"): after a change to that part, update it too.
 (() => {
@@ -13,6 +14,7 @@
   const apple = /iPhone|iPad|iPod/.test(ua) || touch && /^Mac/.test(navigator.platform);
   const store = v => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch {} };
   const stored = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY)); return v && Date.now() - v.at < 3 * HOUR ? v : null; } catch { return null; } };
+  const SITE = 'WAI website: https://wai-fitness.com';
   const MAP = /^https:\/\/maps\.app\.goo\.gl\//;
   const ours = a => a && !('map' in a.dataset) && (MAP.test(a.href) || /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(a.href)); // data-map: opens WAI's own map first
 
@@ -58,7 +60,11 @@
   document.addEventListener('click', e => {
     const a = e.target.closest?.('a');
     if (!ours(a) || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const href = a.href, url = new URL(href), map = MAP.test(href), app = map ? 'Google Maps' : 'WhatsApp';
+    const url = new URL(a.href), map = MAP.test(a.href), app = map ? 'Google Maps' : 'WhatsApp', toWai = url.pathname === '/23059347110';
+    const text = url.searchParams.get('text') || '';
+    if (toWai && !text.startsWith(SITE)) a.href = `https://wa.me/23059347110?text=${encodeURIComponent(SITE + '\n\n' + (text || 'Hello WAI, '))}`;
+    const href = a.href;
+    url.search = new URL(href).search;
     left = false;
     store({ at: Date.now(), href });
     if (android && !inside) {
@@ -68,7 +74,8 @@
     } else if ((apple || inside) && !map) a.removeAttribute('target');
     else { a.target = '_blank'; a.rel = 'noopener'; }
     a.closest('dialog[data-leave]')?.close(); // our map: people come back to the page itself
-    show('Opening ' + app, android || inside ? 'WAI stays open here. When you have finished, tap Back to return here.' : apple ? `WAI stays open here. When you have finished, tap the small arrow at the top left${map ? ', or close the map tab' : ' of WhatsApp'}.` : 'WAI stays open in this tab.', href);
+    const link = toWai ? 'To come back, tap the WAI link in your sent message' : '';
+    show('Opening ' + app, android || inside ? `${link || 'To come back'}${link ? ', or' : ','} open your recent apps and choose this page.` : apple ? `${link || 'To come back'}${link ? ', or' : ','} tap the small arrow at the top left${map ? ' or close the map tab' : ''}.` : 'WAI stays open in this tab.', href);
     // never left the page (the app was refused): don't welcome anyone back later
     clearTimeout(timer);
     timer = setTimeout(() => { if (!left) close(); }, 15000);
