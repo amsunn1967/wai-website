@@ -116,7 +116,7 @@ const draw = async () => {
       if (asked?.status === 'waiting' || wish) note();
       if (asked?.status !== 'waiting' && !mine?.role) drawAbout(me, now, !!mine).catch(() => {});
       return; }
-    about.hidden = true; panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>');
+    waiTeam(); about.hidden = true; panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>');
     if (r !== 'coach') $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#access">Team access${j.waiting ? ` (${j.waiting} waiting)` : ''}</a>`);
     if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
@@ -175,10 +175,15 @@ const loadRobot = () => box ||= new Promise((ok, no) => {
   window.waiRobot = () => ok(grecaptcha.enterprise.render('robot', { sitekey: '6Ld0J8IcAAAAANyrnxzrRlX1xrrdXsOmsepUYosy', size: forms.up.clientWidth < 304 ? 'compact' : 'normal', callback: t => { robot = t; }, 'expired-callback': () => { robot = ''; } })); // Wix's own public number, from its documentation
   const s = document.createElement('script'); s.src = 'https://www.google.com/recaptcha/enterprise.js?render=explicit&onload=waiRobot'; s.onerror = no; document.head.append(s);
 }).catch(() => { box = null; $('#robot').innerHTML = `<p>The “I’m not a robot” check could not load. Try again in a minute, or <a href="${WA}${encodeURIComponent('Hello WAI, please help me create my account. My name is: ')}">ask us on WhatsApp</a>.</p>`; });
+// The passwords that are tried first: the best-known ones, one character again and again, a row of numbers, or the person's own name or email
+const weak = f => { const p = f.password.value.toLowerCase(), bare = p.replace(/[^a-z]/g, ''), mine = [f.first.value, f.last.value, f.first.value + f.last.value, f.email.value.split('@')[0], 'wai', 'waifitness'].map(x => x.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean);
+  return /^(.)\1*$/.test(p) || '01234567890123456789'.includes(p) || '98765432109876543210'.includes(p) || p === f.email.value.trim().toLowerCase() || mine.includes(bare)
+    || /^(password|passw|motdepasse|qwerty|qwertyuiop|azerty|azertyuiop|abc|abcd|abcdefgh|iloveyou|welcome|letmein|admin|football|mauritius|maurice|fitness)$/.test(bare) || /^(p[a@]ssw[o0]rd|1q2w3e4r)/.test(p); };
 $('#tosignup').onclick = () => { show('up'); forms.up.email.value = form.email.value; loadRobot(); forms.up.first.focus(); };
 $('#tosignin').onclick = $('#tosignin2').onclick = () => { show('in'); form.email.focus(); };
 forms.up.addEventListener('submit', e => { e.preventDefault(); const f = forms.up;
   busy(f, 'Creating your account…', async () => {
+    if (weak(f)) { f.password.focus(); say('This password is easy to guess. Please choose another one. Three words that have nothing to do with each other work well.'); }
     if (!robot) say('Please tick “I’m not a robot” first.');
     const token = robot; robot = ''; fresh = { email: f.email.value.trim().toLowerCase(), role: ASK[who] };
     try { await waiSignUp({ first: f.first.value.trim(), last: f.last.value.trim(), email: f.email.value.trim(), password: f.password.value, robot: token }); }

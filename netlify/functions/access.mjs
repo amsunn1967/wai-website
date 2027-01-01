@@ -1,7 +1,7 @@
 // Who is in the team, for wai-fitness.com/team/#access. Clients need no approval. Anyone may ask for a team role, and asking gives nothing: only the Executive Team and the head coach can give, change or take away a role, never their own, and never the one of the people in TEAM_PEOPLE (Anamore).
 //   GET                                      approvers: the requests, the team, the other accounts, and the coaches in Wix
 //   POST {action: 'ask', role}               anyone signed in, for their own account
-//   POST {action: 'approve', id, role, email}   approvers. Also changes a role, or gives one to an account that did not ask. "email" is the address on their screen
+//   POST {action: 'approve', id, role, email, spoke}   approvers. Also changes a role, or gives one to an account that did not ask. "email" is the address on their screen, "spoke" is true when they say that they spoke to a person whose address is not confirmed
 //   POST {action: 'decline' or 'remove', id}    approvers
 // Roles: manager, head-coach, or coach-<name in Wix>, which decides whose classes and clients that coach sees.
 import { clientsFromWix } from '../lib/clients.mjs';
@@ -74,7 +74,9 @@ export default async (req, context) => {
       if (who.email !== b.email) return say(409, { error: 'changed' });
     } else if (!was) return say(404, { error: 'gone' });
   } catch (e) { console.error('access:', e.message); return e.status === 404 ? say(404, { error: 'gone' }) : say(502, { error: 'wix' }); }
+  // anyone can sign up with somebody else's name and address, so an unconfirmed one needs a second, deliberate yes
+  if (!who.verified && was?.status !== 'approved' && b.spoke !== true) return say(409, { error: 'unconfirmed' });
   const next = { id: b.id, asked: was?.asked, at: was?.at || at, name: who.name, email: who.email, status: 'approved', role: b.role, answeredAt: at, answeredBy: me.name, log: log(was?.status === 'approved' ? 'changed' : 'approved', b.role) };
   return await save(next, had?.etag) ? say(200, { item: { ...next, verified: who.verified } }) : say(409, { error: 'answered' });
 };
-export const config = { path: '/api/access' };
+export const config = { path: '/api/access', rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

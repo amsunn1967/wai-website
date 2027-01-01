@@ -168,7 +168,7 @@ async function send(form) {
   problem.textContent = '';
   let status = 0, answer = {};
   if (data.pay === 'pack') await whoIsIn(); // a fresh login token
-  const pack = data.pay === 'pack' && member ? { pay: 'pack', token: member.token, memberId: member.memberId } : {};
+  const pack = data.pay === 'pack' && member ? { pay: 'pack', token: member.token } : {};
   if (data.pay === 'pack' && !member) answer.error = 'signed_out';
   else try {
     const res = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: slot.id, ...details, places, fit: true, waiver: true, website: data.website, ...pack }) });

@@ -35,4 +35,4 @@ export default async (req, context) => {
     return say(200, { clients: clients.filter(c => !coach || seen[c.contact]).map(({ contact, verified, ...c }) => ({ ...c, packs: packs && (packs[c.id] || []), recent: seen && (seen[contact] || { next: '', last: '', owed: 0 }) })) });
   } catch (e) { console.error('clients:', e.message); return say(e.status === 404 ? 404 : 502, { error: 'wix' }); }
 };
-export const config = { path: '/api/clients' };
+export const config = { path: '/api/clients', rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

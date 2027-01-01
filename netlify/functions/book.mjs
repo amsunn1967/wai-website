@@ -58,6 +58,14 @@ async function outcome(bookingId, token) {
   throw new Error('ordered but not confirmed in time');
 }
 
+// Whose pack it is comes from the login itself, never from what the page sends
+async function memberOf(token) {
+  const res = await fetch('https://www.wixapis.com/members/v1/members/my', { headers: { Authorization: token }, signal: AbortSignal.timeout(8000) });
+  const id = res.ok && (await res.json()).member?.id;
+  if (!id) throw new WixError(res.ok ? 401 : res.status, 'MEMBER');
+  return id;
+}
+
 const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 export default async req => {
@@ -91,6 +99,7 @@ export default async req => {
     if (token && (!slot.pack || places !== 1)) return json({ error: 'no_pack' }, 409);
     if (slot.left < places) return json({ error: 'full', left: slot.left }, 409);
 
+    const memberId = token ? await memberOf(token) : '';
     const as = token || await visitor();
     const { booking } = await wix('/bookings/v2/bookings', {
       booking: {
@@ -103,7 +112,7 @@ export default async req => {
       participantNotification: { notifyParticipants: true }, // without it Wix only emails the studio
     }, as);
 
-    const client = { memberId: text(input.memberId, 36), email, phone, firstName, lastName: rest.join(' ') };
+    const client = { memberId, email, phone, firstName, lastName: rest.join(' ') };
     if (!await checkOut(booking.id, client, as, Boolean(token), () => { confirming = true; })) return json({ error: 'no_pack' }, 409);
     const status = await outcome(booking.id, as);
     if (status === 'DECLINED') return json({ error: 'full', left: 0 }, 409);
