@@ -46,6 +46,3 @@
 # Goes together with back-soon.js, and does nothing once that file is gone.
 [context.deploy-preview]
   command = "rm -f netlify/edge-functions/back-soon.js"
-
-[[plugins]]
-  package = "/netlify/keycheck"
