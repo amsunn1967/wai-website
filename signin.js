@@ -2,6 +2,7 @@
 // waiLogin() gives {token, memberId, name, email}, or null when nobody is signed in. Wix checks the email and password, WAI never sees them.
 {
 const ID = 'e55fdbb3-f7a9-4b75-8516-122397bbe1a5'; // "WAI website sign-in" in Wix, Headless Settings. A public number, not a key
+const IDLE = 12 * 3600e3; // a team account opens clients' details, so it signs out by itself when nobody used it for 12 hours. Clients stay signed in
 const KEY = 'wai-login', SITE = 'https://www.wixapis.com';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const save = x => { try { x ? localStorage.setItem(KEY, JSON.stringify(x)) : localStorage.removeItem(KEY); } catch {} memory = x; };
@@ -17,11 +18,19 @@ const random = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8
 
 window.waiCall = async (method, path, body) => { const me = await waiLogin(); if (!me) throw Object.assign(new Error('signed out'), { status: 401 }); return call(method, path, body, me.token); };
 
+const idle = () => memory?.team && Date.now() - memory.used > IDLE;
+// Called once the server has said that this person is in the team
+window.waiTeam = () => { if (memory && !memory.team) save({ ...memory, team: true, used: Date.now() }); };
+// A page left open must not keep showing clients either
+setInterval(() => { if (!idle()) return; memory = read(); if (idle()) waiSignOut(); }, 6e4);
+
 window.waiLogin = () => busy ||= (async () => {
   await null; // so that busy is set before it is cleared below
   try {
     memory = read() || null; // another tab may have signed in or out
     if (!memory) return null;
+    if (idle()) { save(null); return null; }
+    if (memory.team && Date.now() - memory.used > 6e4) save({ ...memory, used: Date.now() });
     if (memory.until < Date.now() + 6e4) {
       try {
         const t = await call('POST', '/oauth2/token', { clientId: ID, grantType: 'refresh_token', refreshToken: memory.refresh });
