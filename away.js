@@ -2,7 +2,7 @@
 // - Android: opens the app directly, without a web page in between, which used to be what people came back to
 // - iPhone and iPad: WhatsApp in the same tab, which stays on WAI when the app opens. The map in a new tab, because many iPhones have no Google Maps app
 // - computers: a new tab. Browsers inside other apps: the web page
-// Messages to WAI start with the website's address: once sent, one tap on it in the chat opens the website. It comes first, because many messages end with blanks to fill in.
+// Messages to WAI start with "Back to website" and a link (/back): once sent, one tap on it in the chat opens the website. WhatsApp can't hold a real button. It comes first, because many messages end with blanks to fill in.
 // Phones, first time on each device: says so before WhatsApp opens, because the phone's Back button often doesn't lead back to WAI.
 // Then it says how to come back, and "Welcome back" on return, with the page where it was left.
 // The Wix booking pages have their own copy, for WhatsApp only (custom embed "WhatsApp and back"): after a change to that part, update it too.
@@ -16,7 +16,7 @@
   const store = v => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch {} };
   const stored = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY)); return v && Date.now() - v.at < 3 * HOUR ? v : null; } catch { return null; } };
   const told = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
-  const SITE = 'WAI website: https://wai-fitness.com';
+  const SITE = '\u{1F449} *BACK TO WEBSITE:* https://wai-fitness.com/back'; // the stars make it bold in WhatsApp
   const MAP = /^https:\/\/maps\.app\.goo\.gl\//;
   const ours = a => a && !('map' in a.dataset) && (MAP.test(a.href) || /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(a.href)); // data-map: opens WAI's own map first
 
@@ -76,7 +76,7 @@
     url.search = new URL(href).search;
     if (toWai && (android || apple || inside) && !('go' in a.dataset) && !told()) {
       e.preventDefault();
-      return show('Your way back to WAI', 'After you send your message, tap the WAI link at the top of it. That brings you back to the website.', href, true);
+      return show('Your way back to WAI', 'After you send your message, tap \u201CBack to website\u201D at the top of it.', href, true);
     }
     if ('go' in a.dataset) try { localStorage.setItem(KEY, '1'); } catch {}
     left = false;
@@ -88,7 +88,7 @@
     } else if ((apple || inside) && !map) a.removeAttribute('target');
     else { a.target = '_blank'; a.rel = 'noopener'; }
     a.closest('dialog[data-leave]')?.close(); // our map: people come back to the page itself
-    const link = toWai ? 'To come back, tap the WAI link in your sent message' : '';
+    const link = toWai ? 'To come back, tap \u201CBack to website\u201D in your sent message' : '';
     setTimeout(() => show('Opening ' + app, android || inside ? `${link || 'To come back'}${link ? ', or' : ','} open your recent apps and choose this page.` : apple ? `${link || 'To come back'}${link ? ', or' : ','} tap the small arrow at the top left${map ? ' or close the map tab' : ''}.` : 'WAI stays open in this tab.', href)); // after the tap is done: it may have been on the note itself
     // never left the page (the app was refused): don't welcome anyone back later
     clearTimeout(timer);

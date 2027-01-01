@@ -31,7 +31,11 @@ small{margin-top:16px;font-size:18px}
 // To shut testers out: delete or change CHECK_CODE there, then publish again (a new value needs a new deploy).
 const COOKIE = '__Host-wai-check';
 
+// The "Back to website" card in WhatsApp: WhatsApp has to read this page and picture. The page only leads on to the front page, which stays offline.
+const CARD = /^\/back\/?$|^\/images\/back-to-website\.jpg$/;
+
 export default req => {
+  if (CARD.test(new URL(req.url).pathname)) return;
   const code = Netlify.env.get('CHECK_CODE');
   if (code) {
     if (new URL(req.url).pathname === '/check/' + code) return new Response(null, {
