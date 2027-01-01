@@ -58,3 +58,6 @@
 @media(max-width:480px){.bk-top{gap:10px;padding:12px 16px}.bk-slot{grid-template-columns:3.6em minmax(0,1fr)}.bk-slot .t{grid-row:1}.bk-slot .p{grid-column:2;grid-row:auto;justify-self:start;margin-top:6px}}
 /* index.html enlarges the page by 1.12 on open foldables and tablets */
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){.bk{height:min(780px,100dvh / 1.12)}}
+/* Add to my calendar: in this window and in My account */
+.cal summary{list-style:none;cursor:pointer}.cal summary::-webkit-details-marker{display:none}.cal summary.lk{display:inline-flex;align-items:center}.cal p{display:grid;margin:6px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.cal p a{display:flex;align-items:center;min-height:46px;padding:8px 16px;color:var(--ink)}.cal p a+a{border-top:1px solid var(--line)}.my li .cal[open]{flex:1 0 100%;order:9}
+.bk .btns{align-items:flex-start}

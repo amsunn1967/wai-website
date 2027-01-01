@@ -1,5 +1,5 @@
 import { slug } from './report.mjs';
-// Everyone with a WAI account who is not in the team, from Wix's member list. Read only. For the private Clients tab of /team/.
+// Everyone with a WAI account, from Wix's member list, and everyone who booked without one. Read only. For the private Clients tab of /team/.
 // Wix adds random letters to the end of the keys of its own fields (custom.age-group-abc...), so each one is found by how it starts.
 const local = utc => utc ? new Date(+new Date(utc) + 4 * 3600e3).toISOString().slice(0, 10) : ''; // the date in Mauritius
 const FIELDS = { age: 'custom.age-group', gender: 'custom.gender', training: 'custom.preferred-training', time: 'custom.preferred-time' };
@@ -31,7 +31,7 @@ export async function packsFromWix(call) {
 const clock = utc => new Date(+new Date(utc) + 4 * 3600e3).toISOString().slice(0, 16);
 const bookings = (call, filter, offset) => call('POST', '/bookings/bookings-reader/v2/extended-bookings/query', { withBookingAttendanceInfo: true,
   query: { filter: { $and: [...filter, { status: 'CONFIRMED' }] }, sort: [{ fieldName: 'startDate', order: 'DESC' }], paging: { limit: 100, offset } } });
-const row = ({ booking: b, attendance: a }) => ({ id: b.id, event: b.bookedEntity?.slot?.eventId, contact: b.contactDetails?.contactId,
+const row = ({ booking: b, attendance: a }) => ({ id: b.id, event: b.bookedEntity?.slot?.eventId, contact: b.contactDetails?.contactId, who: b.contactDetails,
   title: b.bookedEntity?.title || '', start: clock(b.startDate), held: +new Date(b.startDate) < Date.now(),
   // a pack used at the studio after booking shows as paid, only a pack chosen while booking shows as pack
   pay: b.paymentStatus === 'PAID' || b.paymentStatus === 'EXEMPT' ? b.selectedPaymentOption === 'MEMBERSHIP' ? 'pack' : 'paid' : b.paymentStatus === 'REFUNDED' ? 'refunded' : 'unpaid',
@@ -59,7 +59,7 @@ export async function classesFromWix(call, contact, coach) {
   return only(list, events, coach).map(({ title, start, held, pay, came }) => ({ title, start, held, pay, came }));
 }
 
-// The last 90 days and everything to come, per client: {next, last, owed}. "last" is the last class they did not miss, "owed" the classes already held and not paid
+// The last 90 days and everything to come, per client: {next, last, owed, who}. "who" is what they typed when booking, "last" is the last class they did not miss, "owed" the classes already held and not paid
 export const DAYS = 90;
 export async function recentFromWix(call, coach) {
   const from = new Date(Date.now() - DAYS * 864e5), day = n => clock(Date.now() + n * 864e5).slice(0, 10) + 'T00:00:00';
@@ -81,7 +81,7 @@ export function summary(list) {
   const by = {};
   for (const x of list) {
     if (!x.contact) continue;
-    const c = by[x.contact] ||= { next: '', last: '', owed: 0 };
+    const c = by[x.contact] ||= { next: '', last: '', owed: 0, who: x.who };
     if (!x.held) { if (!c.next || x.start < c.next) c.next = x.start; }
     else { if (x.came !== false && x.start > c.last) c.last = x.start; if (x.pay === 'unpaid') c.owed++; }
   }
@@ -95,9 +95,17 @@ export async function clientsFromWix(call, team = {}) {
     for (const m of r.members || []) members.set(m.id, m); // someone who joins while we read moves the pages along, so the same person can come twice
     if (!r.members?.length || offset + 100 >= (r.metadata?.total ?? 0)) break;
   }
-  return [...members.values()].filter(m => !Object.hasOwn(team, m.id)).map(m => {
+  return [...members.values()].map(m => {
     const c = m.contact || {}, own = Object.entries(c.customFields || {});
     const about = Object.fromEntries(Object.entries(FIELDS).map(([n, start]) => [n, String(own.find(([k]) => k === start || k.startsWith(start + '-'))?.[1]?.value ?? '')]));
-    return { id: m.id, contact: m.contactId, name: [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || m.profile?.nickname || '', email: m.loginEmail || '', verified: m.loginEmailVerified === true, phone: c.phones?.[0] || '', joined: local(m.createdDate), seen: local(m.lastLoginDate), blocked: m.status === 'BLOCKED', ...about };
+    return { id: m.id, contact: m.contactId, name: [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || m.profile?.nickname || '', email: m.loginEmail || '', verified: m.loginEmailVerified === true, phone: c.phones?.[0] || '', joined: local(m.createdDate), seen: local(m.lastLoginDate), blocked: m.status === 'BLOCKED', team: Object.hasOwn(team, m.id), ...about };
   });
+}
+
+// People who booked without an account, or with another email than the one of their account. "seen" comes from recentFromWix. Their id says that it is a contact in Wix and not an account
+export const GUEST = 'guest-';
+export function guests(seen, members) {
+  const known = new Set(members.map(m => m.contact));
+  return Object.entries(seen || {}).filter(([contact]) => !known.has(contact)).map(([contact, { who: w = {} }]) => ({ id: GUEST + contact, contact, guest: true,
+    name: [w.firstName, w.lastName].filter(Boolean).join(' ').trim(), email: w.email || '', phone: w.phone || '', joined: '', seen: '', blocked: false, team: false, age: '', gender: '', training: '', time: '' }));
 }
