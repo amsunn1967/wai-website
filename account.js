@@ -6,6 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const day = (d, year) => new Date(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(year && { year: 'numeric' }), timeZone: 'Indian/Mauritius' });
 const hour = d => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Indian/Mauritius' });
 const WA = 'https://wa.me/23059347110?text=';
+const GONE = WA + encodeURIComponent('Hello WAI, please delete my personal information. My name is: \nThe email address I book with: ');
 let turn = 0; // only the newest answer is shown
 
 const mine = async (more, sort, limit, offset = 0, all) => { const r = await waiCall('POST', '/_api/bookings-reader/v2/extended-bookings/query', { withBookingAllowedActions: true,
@@ -98,8 +99,14 @@ aboutForm.addEventListener('submit', async e => { e.preventDefault(); const a = 
   try { await saveAbout(about.dataset.id, a); fillAbout(a); aboutSay.textContent = 'Saved. Thank you.'; } catch (x) { aboutSay.textContent = x.status === 401 ? 'Please sign out, sign in again and save once more.' : LATER; }
   b.disabled = false; b.textContent = 'Save my details'; });
 
+// Someone who waits for an answer leaves this page open: look every minute, and when the page comes back to the front
+let hoping = false, looked = 0;
+const look = async () => { if (!hoping || document.hidden || Date.now() - looked < 2e4) return; looked = Date.now(); const now = turn;
+  try { const me = await waiLogin(), j = me && await role(me); if (j && now === turn && j.asked?.status !== 'waiting') draw(); } catch {} };
+document.addEventListener('visibilitychange', look); setInterval(look, 6e4);
+
 const draw = async () => {
-  const now = ++turn; let me;
+  const now = ++turn; let me; hoping = false;
   try { me = await waiLogin(); } catch { me = null; msg.textContent = 'No connection. Please try again.'; }
   if (now !== turn) return;
   my.hidden = !me; signed = !!me; if (every !== me?.memberId) every = ''; if (!every) panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
@@ -107,8 +114,17 @@ const draw = async () => {
   if (!me) { my.innerHTML = ''; about.hidden = true; aboutForm.reset(); return; }
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
 <p class="note" data-for="coach" hidden>A coach sees only their own classes and clients in the reports. Yours show everyone’s.</p>
-<div id="mylists" data-for="client"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
+<div id="mylists" data-for="client"><p role="status" style="margin-top:14px">Getting your classes…</p></div><div class="dl"><button type="button" class="lk" id="signout">Sign out</button><button type="button" class="lk" id="goodbye">Delete my account</button></div>
+<div id="sure" hidden><p style="margin-top:14px"><b>Delete your account for good?</b> You can no longer sign in, or use classes left in your packs. Please cancel your booked classes first. <a href="/delete-account">What is deleted</a></p>
+<p role="status"></p><div class="btns"><button type="button" class="btn g" id="keep">Keep my account</button><button type="button" class="btn m" id="erase">Delete it</button></div></div>`;
   $('#signout').onclick = () => { who = ''; waiSignOut(); };
+  $('#goodbye').onclick = () => { $('#sure').hidden = false; $('#keep').focus(); };
+  $('#keep').onclick = () => { $('#sure').hidden = true; $('#goodbye').focus(); };
+  // Google Play asks for this: whoever can create an account in the app can also delete it there
+  $('#erase').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Deleting…';
+    try { await waiCall('DELETE', '/members/v1/members/my'); } catch { b.disabled = false; b.textContent = 'Delete it'; $('#sure [role=status]').innerHTML = `Your account could not be deleted just now. Try again in a minute, or <a href="${GONE}">ask us on WhatsApp</a>.`; return; }
+    who = 'client'; waiSignOut(); // the sign-in screen holds the message below
+    msg.innerHTML = `Your account is deleted. To have your past bookings and the details you gave us deleted too, <a href="${GONE}">ask us on WhatsApp</a>.`; };
   // My details is for clients only (Anamore), so it waits for the role
   const mine = fresh?.email === me.email.toLowerCase() && fresh, wish = ASK[who]; fresh = null;
   role(me).then(async j => { const r = j.role; let asked = j.asked;
@@ -119,9 +135,10 @@ const draw = async () => {
       const note = () => {
         const name = TITLE[asked?.role || wish], tell = `<a href="https://wa.me/?text=${encodeURIComponent(`Hello, I have created my WAI account and asked for ${name} access. My name is ${me.name}, my email is ${me.email}. You can answer here: https://wai-fitness.com/team/#access`)}" target="_blank" rel="noopener">Tell WAI on WhatsApp</a>`;
         $('#asked')?.remove();
-        my.firstElementChild.insertAdjacentHTML('afterend', `<div role="status" id="asked"><p>${asked?.status === 'waiting' ? `Your account is ready. WAI still has to confirm your ${name} access. Until then you see the client view. ${tell}` : asked ? 'This account has no team access. If you think this is wrong, please speak to WAI.' : `This account has no ${name} access yet, so you see the client view. <button type="button" class="lk" id="askgo">Ask for ${name} access</button>`}</p></div>`);
-        const go = $('#askgo'); if (go) go.onclick = async () => { go.disabled = true; go.textContent = 'Asking…'; try { asked = await askRole(me, wish); if (now === turn) { about.hidden = true; $('#aboutgo')?.remove(); note(); } } catch { go.disabled = false; go.textContent = 'That did not work. Try again'; } };
+        my.firstElementChild.insertAdjacentHTML('afterend', `<div role="status" id="asked"><p>${asked?.status === 'waiting' ? `<b>Waiting for approval.</b> Your account is ready, but WAI still has to confirm your ${name} access. Until then you see the client view. This page changes by itself when it is done. ${tell}` : asked ? 'This account has no team access. If you think this is wrong, please speak to WAI.' : `This account has no ${name} access yet, so you see the client view. <button type="button" class="lk" id="askgo">Ask for ${name} access</button>`}</p></div>`);
+        const go = $('#askgo'); if (go) go.onclick = async () => { go.disabled = true; go.textContent = 'Asking…'; try { asked = await askRole(me, wish); if (now === turn) { about.hidden = true; $('#aboutgo')?.remove(); hoping = true; note(); } } catch { go.disabled = false; go.textContent = 'That did not work. Try again'; } };
       };
+      hoping = asked?.status === 'waiting';
       if (asked?.status === 'waiting' || wish) note();
       if (asked?.status !== 'waiting' && !mine?.role) drawAbout(me, now, !!mine).catch(() => {});
       return; }
