@@ -31,8 +31,15 @@ const WHO = {
   manager: ['Executive Team sign-in', 'See the reports and approve timetable changes.'],
 };
 let who = '', signed = false, panel = ''; // panel: the help shown to someone signed in
+// The Executive Team and the head coach keep the four choices after signing in, to look at each view (Anamore). It holds their account number, once the server has said their role.
+// It only changes what this page shows: what the reports, clients and access pages give is still decided by the server, from the account
+let every = '';
 const screen = () => {
-  $('#who').hidden = !!who || signed; $('#whobar').hidden = $('#signbox').hidden = !who || signed;
+  const all = signed && !!every;
+  $('#who').hidden = signed ? !all : !!who; $('#who').classList.toggle('sw', all); $('#who p').textContent = all ? 'Choose a view.' : 'Choose yours to sign in.';
+  document.querySelectorAll('#who button').forEach(b => { all ? b.setAttribute('aria-pressed', b.dataset.p === panel) : b.removeAttribute('aria-pressed'); });
+  my.querySelectorAll('[data-for]').forEach(x => { x.hidden = all ? !x.dataset.for.includes(panel) : x.matches('.note'); });
+  $('#whobar').hidden = $('#signbox').hidden = !who || signed;
   if (who) [$('#whoname').textContent, $('#whotext').textContent] = WHO[who];
   // The team creates an account here too. It has only client rights until it is approved, whatever was chosen
   $('#uptext').textContent = ASK[who] ? `Create your ${TITLE[ASK[who]]} account. WAI will then confirm your access.` : 'Create your account. Use the email address you book with.';
@@ -40,7 +47,7 @@ const screen = () => {
   document.querySelectorAll('#account [data-out]').forEach(x => { x.hidden = signed; });
 };
 const pick = p => { who = p; if (!signed) show('in'); msg.textContent = $('#forgotmsg').textContent = ''; screen(); };
-$('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick(b.dataset.p); $('#account').scrollIntoView(); $('#whoname').focus({ preventScroll: true }); });
+$('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (signed) { who = panel = b.dataset.p; return screen(); } pick(b.dataset.p); $('#account').scrollIntoView(); $('#whoname').focus({ preventScroll: true }); });
 $('#whoback').onclick = () => { const was = who; pick(''); $('#account').scrollIntoView(); $(`#who [data-p="${was}"]`).focus({ preventScroll: true }); };
 // "My account" always opens on the four choices. From the booking window it is a client who wants to use a pack
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href="#account"]'); if (a && !signed) pick(a.closest('.bk') ? 'client' : ''); });
@@ -95,11 +102,12 @@ const draw = async () => {
   const now = ++turn; let me;
   try { me = await waiLogin(); } catch { me = null; msg.textContent = 'No connection. Please try again.'; }
   if (now !== turn) return;
-  my.hidden = !me; signed = !!me; panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
+  my.hidden = !me; signed = !!me; if (every !== me?.memberId) every = ''; if (!every) panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
   screen();
   if (!me) { my.innerHTML = ''; about.hidden = true; aboutForm.reset(); return; }
   my.innerHTML = `<p style="font-size:18px;margin:0">Hello${me.name ? ' <b>' + esc(me.name) + '</b>' : ''}. You are signed in.</p><div class="btns" id="mygo"><a class="btn o" href="#timetable">Book a class</a></div>
-<div id="mylists"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
+<p class="note" data-for="coach" hidden>A coach sees only their own classes and clients in the reports. Yours show everyone’s.</p>
+<div id="mylists" data-for="client"><p role="status" style="margin-top:14px">Getting your classes…</p></div><button type="button" class="lk" id="signout">Sign out</button>`;
   $('#signout').onclick = () => { who = ''; waiSignOut(); };
   // My details is for clients only (Anamore), so it waits for the role
   const mine = fresh?.email === me.email.toLowerCase() && fresh, wish = ASK[who]; fresh = null;
@@ -107,6 +115,7 @@ const draw = async () => {
     if (!r && mine?.role && !asked) asked = await askRole(me, mine.role).catch(() => null);
     if (now !== turn) { if (mine && !asked) fresh ||= mine; return; }
     if (!r) {
+      if (every) { every = ''; panel = 'client'; screen(); }
       const note = () => {
         const name = TITLE[asked?.role || wish], tell = `<a href="https://wa.me/?text=${encodeURIComponent(`Hello, I have created my WAI account and asked for ${name} access. My name is ${me.name}, my email is ${me.email}. You can answer here: https://wai-fitness.com/team/#access`)}" target="_blank" rel="noopener">Tell WAI on WhatsApp</a>`;
         $('#asked')?.remove();
@@ -116,11 +125,13 @@ const draw = async () => {
       if (asked?.status === 'waiting' || wish) note();
       if (asked?.status !== 'waiting' && !mine?.role) drawAbout(me, now, !!mine).catch(() => {});
       return; }
-    waiTeam(); about.hidden = true; panel = PANEL[r]; screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" href="/team/">Open the reports</a>');
-    if (r !== 'coach') $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#access">Team access${j.waiting ? ` (${j.waiting} waiting)` : ''}</a>`);
+    waiTeam(); about.hidden = true; every = r === 'coach' ? '' : me.memberId; panel = every && who || PANEL[r]; $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" data-for="coach head manager" href="/team/">Open the reports</a>');
+    if (r !== 'coach') $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#access">Team access${j.waiting ? ` (${j.waiting} waiting)` : ''}</a>`);
+    if (r === 'coach') screen();
     if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
-    if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
-      $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" href="/team/#clients">All clients</a>');
+    if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
+      $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" data-for="head manager" href="/team/#clients">All clients</a>');
+      screen();
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
   const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
   if (now !== turn) return;
