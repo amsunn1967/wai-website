@@ -3,6 +3,7 @@
 // - iPhone and iPad: WhatsApp in the same tab, which stays on WAI when the app opens. The map in a new tab, because many iPhones have no Google Maps app
 // - computers: a new tab. Browsers inside other apps: the web page
 // Messages to WAI start with the website's address: once sent, one tap on it in the chat opens the website. It comes first, because many messages end with blanks to fill in.
+// Phones, first time on each device: says so before WhatsApp opens, because the phone's Back button often doesn't lead back to WAI.
 // Then it says how to come back, and "Welcome back" on return, with the page where it was left.
 // The Wix booking pages have their own copy, for WhatsApp only (custom embed "WhatsApp and back"): after a change to that part, update it too.
 (() => {
@@ -14,6 +15,7 @@
   const apple = /iPhone|iPad|iPod/.test(ua) || touch && /^Mac/.test(navigator.platform);
   const store = v => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch {} };
   const stored = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY)); return v && Date.now() - v.at < 3 * HOUR ? v : null; } catch { return null; } };
+  const told = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
   const SITE = 'WAI website: https://wai-fitness.com';
   const MAP = /^https:\/\/maps\.app\.goo\.gl\//;
   const ours = a => a && !('map' in a.dataset) && (MAP.test(a.href) || /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(a.href)); // data-map: opens WAI's own map first
@@ -28,7 +30,7 @@
 
   let note, left = false, timer, off;
   const close = () => { clearTimeout(off); note?.remove(); note = null; store(null); left = false; };
-  const show = (title, text, href) => {
+  const show = (title, text, href, before) => {
     clearTimeout(off);
     note?.remove();
     note = document.createElement('div');
@@ -37,14 +39,21 @@
     note.innerHTML = '<b></b><p></p><div></div>';
     note.children[0].textContent = title;
     note.children[1].textContent = text;
-    const go = document.createElement(onWix ? 'a' : 'button'), again = document.createElement('a');
-    if (onWix) go.href = 'https://wai-fitness.com/'; else go.type = 'button';
+    const go = document.createElement(onWix && !before ? 'a' : 'button'), again = document.createElement('a');
+    if (onWix && !before) go.href = 'https://wai-fitness.com/'; else go.type = 'button';
     go.textContent = onWix ? 'Back to website' : 'Carry on';
     go.addEventListener('click', close);
     again.className = 'again';
     again.href = href;
     again.textContent = MAP.test(href) ? 'Open the map again' : 'Open WhatsApp again';
-    note.children[2].append(go, again);
+    if (before) { // the way out comes first, and nobody has left yet
+      again.dataset.go = '';
+      again.textContent = 'Open WhatsApp';
+      again.className = '';
+      go.className = 'again';
+      go.textContent = 'Not now';
+    }
+    note.children[2].append(...before ? [again, go] : [go, again]);
     // an open window (booking, class details) covers the page and blocks taps outside it, so the note goes inside it
     ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(note);
   };
@@ -65,6 +74,11 @@
     if (toWai && !text.startsWith(SITE)) a.href = `https://wa.me/23059347110?text=${encodeURIComponent(SITE + '\n\n' + (text || 'Hello WAI, '))}`;
     const href = a.href;
     url.search = new URL(href).search;
+    if (toWai && (android || apple || inside) && !('go' in a.dataset) && !told()) {
+      e.preventDefault();
+      return show('Your way back to WAI', 'After you send your message, tap the WAI link at the top of it. That brings you back to the website.', href, true);
+    }
+    if ('go' in a.dataset) try { localStorage.setItem(KEY, '1'); } catch {}
     left = false;
     store({ at: Date.now(), href });
     if (android && !inside) {
@@ -75,7 +89,7 @@
     else { a.target = '_blank'; a.rel = 'noopener'; }
     a.closest('dialog[data-leave]')?.close(); // our map: people come back to the page itself
     const link = toWai ? 'To come back, tap the WAI link in your sent message' : '';
-    show('Opening ' + app, android || inside ? `${link || 'To come back'}${link ? ', or' : ','} open your recent apps and choose this page.` : apple ? `${link || 'To come back'}${link ? ', or' : ','} tap the small arrow at the top left${map ? ' or close the map tab' : ''}.` : 'WAI stays open in this tab.', href);
+    setTimeout(() => show('Opening ' + app, android || inside ? `${link || 'To come back'}${link ? ', or' : ','} open your recent apps and choose this page.` : apple ? `${link || 'To come back'}${link ? ', or' : ','} tap the small arrow at the top left${map ? ' or close the map tab' : ''}.` : 'WAI stays open in this tab.', href)); // after the tap is done: it may have been on the note itself
     // never left the page (the app was refused): don't welcome anyone back later
     clearTimeout(timer);
     timer = setTimeout(() => { if (!left) close(); }, 15000);
