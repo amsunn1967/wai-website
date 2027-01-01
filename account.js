@@ -7,7 +7,7 @@ const day = (d, year) => new Date(d).toLocaleDateString('en-GB', { weekday: 'sho
 const hour = d => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Indian/Mauritius' });
 const WA = 'https://wa.me/23059347110?text=';
 const GONE = WA + encodeURIComponent('Hello WAI, please delete my personal information. My name is: \nThe email address I book with: ');
-let turn = 0; // only the newest answer is shown
+let turn = 0, drawn = 0; // only the newest answer is shown. drawn: when the lists were last asked for
 
 const mine = async (more, sort, limit, offset = 0, all) => { const r = await waiCall('POST', '/_api/bookings-reader/v2/extended-bookings/query', { withBookingAllowedActions: true,
   query: { filter: { $and: [{ status: 'CONFIRMED' }, more] }, sort: [{ fieldName: 'startDate', order: sort }], paging: { limit, offset } } }); return all ? { list: r.extendedBookings || [], more: !!r.pagingMetadata?.hasNext } : r.extendedBookings || []; };
@@ -51,7 +51,7 @@ const pick = p => { who = p; if (!signed) show('in'); msg.textContent = $('#forg
 $('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (signed) { who = panel = b.dataset.p; return screen(); } pick(b.dataset.p); $('#account').scrollIntoView(); $('#whoname').focus({ preventScroll: true }); });
 $('#whoback').onclick = () => { const was = who; pick(''); $('#account').scrollIntoView(); $(`#who [data-p="${was}"]`).focus({ preventScroll: true }); };
 // "My account" always opens on the four choices. From the booking window it is a client who wants to use a pack
-document.addEventListener('click', e => { const a = e.target.closest?.('a[href="#account"]'); if (a && !signed) pick(a.closest('.bk') ? 'client' : ''); });
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href="#account"]'); if (!a) return; if (!signed) pick(a.closest('.bk') ? 'client' : ''); else if (Date.now() - drawn > 1e4) draw(); });
 
 // My details of a client's account. It opens by itself after "Create your account", so that signing up stays short. Saved on the person's own card in Wix, where the team sees them under Contacts.
 // Each key is a field made in Wix. The team may read these answers, so never ask about health here
@@ -106,7 +106,7 @@ const look = async () => { if (!hoping || document.hidden || Date.now() - looked
 document.addEventListener('visibilitychange', look); setInterval(look, 6e4);
 
 const draw = async () => {
-  const now = ++turn; let me; hoping = false;
+  const now = ++turn; let me; hoping = false; drawn = Date.now();
   try { me = await waiLogin(); } catch { me = null; msg.textContent = 'No connection. Please try again.'; }
   if (now !== turn) return;
   my.hidden = !me; signed = !!me; if (every !== me?.memberId) every = ''; if (!every) panel = 'client'; if (me) show(''); else if (Object.values(forms).every(f => f.hidden)) show('in');
@@ -231,6 +231,7 @@ $('#forgot').addEventListener('click', async e => {
   b.textContent = 'Email requested'; setTimeout(() => { b.disabled = false; b.textContent = 'Forgot your password?'; }, 60000);
 });
 addEventListener('wai-login', draw);
+addEventListener('wai-booked', () => { if (signed) draw(); }); // a class booked in the window on this page (booking.js)
 addEventListener('storage', e => { if (e.key === 'wai-login') draw(); });
 draw();
 }
