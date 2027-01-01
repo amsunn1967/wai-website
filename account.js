@@ -154,9 +154,8 @@ const draw = async () => {
   if (now !== turn) return;
   if ([c, p, o].some(x => x.reason?.status === 401)) { who ||= panel; msg.textContent = 'Please sign in again.'; return waiSignOut(); }
   const oops = what => `<p role="status">We could not get your ${what} just now. Please try again in a minute.</p>`;
-  const left = p.value?.reduce((n, x) => n + x.left, 0), first = c.value?.[0]?.booking;
+  const left = p.value?.reduce((n, x) => n + x.left, 0);
   $('#mylists').innerHTML = `<div class="sum"><p><b>${c.value ? c.value.length : '–'}</b>${c.value?.length === 1 ? 'class' : 'classes'} booked</p><p><b>${left ?? '–'}</b>${left === 1 ? 'class' : 'classes'} left in my packs</p></div>`
-  + (first ? `<p class="nx"><b>Next:</b> ${esc(first.bookedEntity.title)}, ${day(first.startDate)}, ${hour(first.startDate)}</p>` : '')
   + '<h3 id="nexth">Next classes</h3>' + (c.status === 'rejected' ? oops('classes') : c.value.length ? '<ul>' + c.value.map(({ booking: b, allowedActions: a }) => {
     const s = b.bookedEntity, pack = b.selectedPaymentOption === 'MEMBERSHIP', paid = b.paymentStatus === 'PAID';
     return `<li data-id="${esc(b.id)}" data-rev="${esc(b.revision)}"${pack ? ' data-pack' : ''}><span><b>${esc(s.title)}</b><small>${day(b.startDate)}, ${hour(b.startDate)}. ${pack ? 'From your pack' : paid ? 'Paid' : 'Pay at the studio'}</small></span>${a?.cancel ? '<button type="button" class="lk" data-cancel>Cancel</button>' : '<small>To change this class, message us on WhatsApp</small>'}</li>`; }).join('') + '</ul>'
