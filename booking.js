@@ -37,7 +37,7 @@ const details = { name: '', email: '', phone: '' }; // kept while the page is op
 const box = document.createElement('dialog');
 box.className = 'bk';
 box.setAttribute('aria-labelledby', 'bk-title');
-box.innerHTML = `<div class="bk-top"><button type="button" data-back aria-label="Back to the classes" hidden>&#8592;</button><h2 id="bk-title" tabindex="-1"></h2><button type="button" data-close aria-label="Close booking">&#215;</button></div><div class="bk-main"></div>`;
+box.innerHTML = `<div class="bk-top"><button type="button" data-back aria-label="Back to the classes" hidden>&#8592;</button><h2 id="bk-title" tabindex="-1"></h2><button type="button" data-close>Back to WAI</button></div><div class="bk-main"></div>`;
 document.body.append(box);
 const main = box.querySelector('.bk-main');
 const title = box.querySelector('h2');
