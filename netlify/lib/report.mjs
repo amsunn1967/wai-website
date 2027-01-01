@@ -11,15 +11,23 @@ export function access(role) {
   return own ? { all: false, role: 'coach', coach: own[1] } : null;
 }
 
+// the classes this person may see, and a coach's own name as it is in Wix
+function seen(all, who) {
+  if (who.all) return { classes: all, me: '' };
+  // the whole name must match, so that two coaches with the same first name never see each other's figures
+  const names = [...new Set(all.map(c => c.coach).filter(Boolean))].filter(n => slug(n) === who.coach), me = names.length === 1 ? names[0] : '';
+  return { me, classes: me ? all.filter(c => c.coach === me) : [] };
+}
+
+// Places booked in the classes this person may see. Cancelled bookings and cancelled classes do not count.
+export function countBooked(raw, who) {
+  const mine = new Set(seen(raw.classes, who).classes.filter(c => !c.cancelled).map(c => c.id));
+  return raw.bookings.reduce((n, b) => n + (b.state === 'booked' && mine.has(b.classId) ? b.people : 0), 0);
+}
+
 // rules: {share: 0.7, staff: ["Full Name"]}, kept in the Netlify setting TEAM_RULES. "staff" are coaches with no share per class.
 export function report(raw, who, rules = {}) {
-  let classes = raw.classes, me = '';
-  if (!who.all) {
-    // the whole name must match, so that two coaches with the same first name never see each other's figures
-    const names = [...new Set(raw.classes.map(c => c.coach).filter(Boolean))].filter(n => slug(n) === who.coach);
-    me = names.length === 1 ? names[0] : '';
-    classes = me ? classes.filter(c => c.coach === me) : [];
-  }
+  const { classes, me } = seen(raw.classes, who);
   const share = c => c.coach && typeof rules.share === 'number' && !(rules.staff || []).includes(c.coach) ? rules.share : null, by = {};
   for (const b of raw.bookings) (by[b.classId] ||= []).push(b);
   const rows = classes.map(({ id, ...c }) => {

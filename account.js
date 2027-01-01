@@ -12,6 +12,16 @@ let turn = 0, drawn = 0; // only the newest answer is shown. drawn: when the lis
 const mine = async (more, sort, limit, offset = 0, all) => { const r = await waiCall('POST', '/_api/bookings-reader/v2/extended-bookings/query', { withBookingAllowedActions: true,
   query: { filter: { $and: [{ status: 'CONFIRMED' }, more] }, sort: [{ fieldName: 'startDate', order: sort }], paging: { limit, offset } } }); return all ? { list: r.extendedBookings || [], more: !!r.pagingMetadata?.hasNext } : r.extendedBookings || []; };
 const next = () => mine({ endDate: { $gte: new Date().toISOString() } }, 'ASC', 100);
+// Classes booked this month and this year so far, counted as on /team/: by the date of the class in Mauritius, without cancelled ones, the whole current month included
+const counts = async () => {
+  const now = new Date(Date.now() + 4 * 3600e3), y = now.getUTCFullYear(), m = now.getUTCMonth(), at = month => new Date(Date.UTC(y, month) - 4 * 3600e3).toISOString(), from = at(m);
+  let year = 0, month = 0;
+  for (let offset = 0, more = true; more; offset += 100) {
+    const r = await mine({ $and: [{ startDate: { $gte: at(0) } }, { startDate: { $lt: at(m + 1) } }] }, 'ASC', 100, offset, true);
+    year += r.list.length; month += r.list.filter(x => Date.parse(x.booking.startDate) >= Date.parse(from)).length; more = r.more && r.list.length > 0;
+  }
+  return { month, year, name: now.toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' }), y };
+};
 const past = offset => mine({ endDate: { $lt: new Date().toISOString() } }, 'DESC', 10, offset, true);
 // The same calendar choice as after booking (booking.js), for who did not use it then. The classes our calendar file knows, by their number in Wix
 const SLUG = { '89bbb057-1e8e-4ee1-bcb6-9a86bfc3d054': 'x-wai-z', '21ca725b-c6b7-4873-85a6-4b5077b1e23d': 'wai-cyclone', '39c01455-8de0-4e9a-86d9-ab555e53b490': 'wained-down', '6271b4fd-8db3-4bf5-b519-3d3c41ad3ebc': 'wai-weekend-bootcamp', '591dc1d1-aa62-470f-8f5e-fc1409a78889': 'coach-s-choice', 'a0f732be-9a29-4490-b230-c069bc267f17': 'pilates', '1deb6cb2-d102-45aa-9d60-4c9e6ad3058c': 'stretching', '36a1511e-dc85-465b-850f-5ee18b9b23b2': 'meditation', '4f0f35b9-fc35-46c4-80f7-3df48d482221': 'yoga', 'b7a3cb00-6551-4876-98b7-2eb69fad66ba': 'personal-training', '618aa08a-8140-49a0-be1f-912d30ca3647': 'curated-on-demand-group-or-personal-training' };
@@ -153,12 +163,12 @@ const draw = async () => {
       $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" data-for="head manager" href="/team/#clients">All clients</a>');
       screen();
       if (r === 'manager') fetch('/api/suggest?only=count', { headers: { authorization: me.token } }).then(x => x.json()).then(x => { if (now === turn && x.waiting) $('#myplan').textContent += ` (${x.waiting})`; }).catch(() => {}); } }).catch(() => {});
-  const [c, p, o] = await Promise.allSettled([next(), packs(), past(0)]);
+  const [c, p, o, n] = await Promise.allSettled([next(), packs(), past(0), counts()]);
   if (now !== turn) return;
-  if ([c, p, o].some(x => x.reason?.status === 401)) { who ||= panel; msg.textContent = 'Please sign in again.'; return waiSignOut(); }
+  if ([c, p, o, n].some(x => x.reason?.status === 401)) { who ||= panel; msg.textContent = 'Please sign in again.'; return waiSignOut(); }
   const oops = what => `<p role="status">We could not get your ${what} just now. Please try again in a minute.</p>`;
   const left = p.value?.reduce((n, x) => n + x.left, 0);
-  $('#mylists').innerHTML = `<div class="sum"><p><b>${c.value ? c.value.length : '–'}</b>${c.value?.length === 1 ? 'class' : 'classes'} booked</p><p><b>${left ?? '–'}</b>${left === 1 ? 'class' : 'classes'} left in my packs</p></div>`
+  $('#mylists').innerHTML = `<div class="sum"><p><b>${c.value ? c.value.length : '–'}</b>${c.value?.length === 1 ? 'class' : 'classes'} coming up</p><p><b>${left ?? '–'}</b>${left === 1 ? 'class' : 'classes'} left in my packs</p>${n.value ? `<p><b>${n.value.month}</b>booked in ${n.value.name}</p><p><b>${n.value.year}</b>booked in ${n.value.y} so far</p>` : ''}</div>`
   + '<h3 id="nexth">Next classes</h3>' + (c.status === 'rejected' ? oops('classes') : c.value.length ? '<ul>' + c.value.map(({ booking: b, allowedActions: a }) => {
     const s = b.bookedEntity, pack = b.selectedPaymentOption === 'MEMBERSHIP', paid = b.paymentStatus === 'PAID';
     return `<li data-id="${esc(b.id)}" data-rev="${esc(b.revision)}"${pack ? ' data-pack' : ''}><span><b>${esc(s.title)}</b><small>${day(b.startDate)}, ${hour(b.startDate)}. ${pack ? 'From your pack' : paid ? 'Paid' : 'Pay at the studio'}</small></span>${toCalendar(b)}${a?.cancel ? '<button type="button" class="lk" data-cancel>Cancel</button>' : '<small>To change this class, message us on WhatsApp</small>'}</li>`; }).join('') + '</ul>'

@@ -30,6 +30,8 @@ export function sampleMonth(from, to) {
   return { classes, bookings, money, visits, now };
 }
 
+export const sampleMonths = months => { const all = months.map(m => sampleMonth(...m)); return { classes: all.flatMap(m => m.classes), bookings: all.flatMap(m => m.bookings) }; };
+
 // Made-up classes and timetable suggestions for test copies of the website
 export function sampleSuggestions(today) {
   const day = n => new Date(Date.parse(today) + n * 864e5), iso = d => d.toISOString().slice(0, 10), classes = [];
@@ -52,7 +54,7 @@ export function sampleSuggestions(today) {
 
 // Made-up clients for test copies of the website. Dates are counted from today, so that the follow-up list has something to show
 const from = n => new Date(Date.now() + 4 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
-const pack = (name, bought, until, left, of, open = true, paid = true) => ({ name, bought: from(bought), until: from(until), open, paid, left, of });
+const pack = (name, bought, until, left, of, open = true, paid = true) => ({ id: 'demo-pack' + left, price: (PACKS.find(p => p[0] === name) || [])[1], name, bought: from(bought), until: from(until), open, paid, left, of });
 const PEOPLE = [
   ['Aisha Example', 'aisha@example.com', '+23050000001', -70, -1, '25 to 34', 'Woman', 'WAI Cyclone', 'Evening (after 17:30)', [pack('10-class pack', -20, 40, 7, 10), pack('10-class pack', -69, -9, 0, 10, false)],
     [['WAI Cyclone', 3, '09:00', 'unpaid', null, 'coach-a'], ['X WAI Z', 1, '07:45', 'pack', null, 'head'], ['Pilates', -4, '09:00', 'unpaid', true, 'coach-a'], ['WAI Cyclone', -6, '09:00', 'pack', true, 'head'], ['WAIned Down', -9, '17:45', 'pack', false, 'coach-a']]],
@@ -63,7 +65,7 @@ const PEOPLE = [
   ['Eva Example', 'eva@example.com', '+23050000006', -6, -1, '', '', '', '', [], [['X WAI Z', 4, '07:45', 'unpaid', null, 'head']], 'team'],
   ['Farid Example', 'farid@example.com', '+23050000007', null, null, '', '', '', '', [], [['WAI Cyclone', 3, '09:00', 'unpaid', null, 'coach-a']], 'guest'],
 ];
-const theirs = (i, who) => (PEOPLE[i]?.[10] || []).filter(c => who.all || c[5] === who.coach).map(([title, n, at, pay, came]) => ({ title, start: from(n) + 'T' + at, held: n < 0, pay, came }));
+const theirs = (i, who) => (PEOPLE[i]?.[10] || []).filter(c => who.all || c[5] === who.coach).map(([title, n, at, pay, came], k) => ({ id: `demo-${i}-${k}`, title, start: from(n) + 'T' + at, held: n < 0, pay, came }));
 export const sampleClasses = (id, who) => theirs(+id.replace('demo-', ''), who);
 export const sampleClients = who => PEOPLE.map(([name, email, phone, joined, seen, age, gender, training, time, packs, , kind], i) => ({ id: 'demo-' + i, name, email, phone, joined: joined === null ? '' : from(joined), seen: seen === null ? '' : from(seen), blocked: false, team: kind === 'team', guest: kind === 'guest', age, gender, training, time, packs, recent: summary(theirs(i, who).map(c => ({ ...c, contact: 'x' }))).x || { next: '', last: '', owed: 0 } }))
   .filter((c, i) => who.all || theirs(i, who).length);
@@ -75,3 +77,10 @@ export const sampleAccess = () => {
     list: [one('ask-1', 'Marc Example', true, 'waiting', 'head-coach', 0), one('ask-2', 'Lina Example', false, 'waiting', 'coach', -1), one('team-1', 'Eva Example', true, 'approved', 'manager', -6, 'manager'), one('team-3', 'Ivan Example', true, 'approved', 'head-coach', -6, 'head-coach'), one('team-2', 'Tom Example', true, 'approved', 'coach', -5, 'coach-coach-b')],
     others: PEOPLE.slice(0, 3).map(([name, email, , joined], i) => ({ id: 'demo-' + i, name, email, verified: true, joined: from(joined) })) };
 };
+
+// Packs on sale, an amount to pay and a record of payments, for test copies of the website
+export const samplePay = q => q.has('plans') ? { plans: PACKS.map(([name, price, n]) => ({ id: 'demo-' + n, name, about: `${n} classes`, price })) }
+  : q.has('class') ? { item: 'WAI Cyclone', start: from(-4) + 'T09:00', amount: 750 }
+  : { log: [
+    { at: from(0) + 'T06:10:00.000Z', by: 'Example owner', what: 'pack', client: 'Chloé Example', item: '20-class pack', amount: 11000, paid: false, how: '', state: 'done' },
+    { at: from(-1) + 'T13:40:00.000Z', by: 'Ivan Example', what: 'class', client: 'Ben Example', item: 'X WAI Z, ' + from(-1) + ' 07:45', amount: 750, paid: true, how: 'MCB Juice', state: 'done' }] };
