@@ -188,6 +188,7 @@ async function send(form) {
     answer = await res.json();
   } catch { /* handled below as "we can't tell" */ }
 
+  if (status === 200 && answer.status || answer.error === 'unavailable') dispatchEvent(new Event('wai-booked')); // My account shows it without a reload
   if (answer.left !== undefined) {
     slot.left = answer.left;
     if (!slot.left) slot.state = 'full';
@@ -225,7 +226,7 @@ function showDone(slot, places, status, withPack) {
   screen(status === 'pending' ? 'Request received' : 'You’re booked',
     `${pick(slot)}<br>${people}. ${cost}.</div>
     <p>${status === 'pending' ? 'The coach will confirm your place.' : `Your place is saved under ${esc(details.name)}.`}</p>
-    <p class="bk-soft">Route des Gorges, Petite Rivière Noire. Look for our confirmation email.</p>
+    <p class="bk-soft">Route des Gorges, Petite Rivière Noire. Look for our confirmation email.${member && details.email.toLowerCase() === member.email?.toLowerCase() ? ' This class is also in <a href="#account" data-close>My account</a>.' : ''}</p>
     <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
     <div class="btns"><button type="button" class="btn m" data-close>Done</button><button type="button" class="btn g" data-all>Book another class</button></div>`);
 }
