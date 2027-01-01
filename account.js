@@ -40,7 +40,7 @@ const PANEL = { manager: 'manager', 'head-coach': 'head', coach: 'coach' };
 // Four choices, each with its own sign-in screen. Behind them is the same WAI account: what someone may see depends on the account, never on the choice
 const WHO = {
   client: ['Client sign-in', 'See your classes and packs, or cancel a class.'],
-  coach: ['Coach sign-in', 'See the reports on your own classes.'],
+  coach: ['Coach sign-in', 'See who is booked, mark who came and check your pay.'],
   head: ['Head coach sign-in', 'See the reports and suggest timetable changes.'],
   manager: ['Executive Team sign-in', 'See the reports and approve timetable changes.'],
 };
@@ -158,7 +158,7 @@ const draw = async () => {
       return; }
     waiTeam(); about.hidden = true; crew = true; every = r === 'coach' ? '' : me.memberId; panel = every && who || PANEL[r]; if (r === 'coach') screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" data-for="coach head manager" href="/team/">Open the reports</a>');
     if (r !== 'coach') $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#access">Team access${j.waiting ? ` (${j.waiting} waiting)` : ''}</a>`);
-    if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
+    if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#classes">My classes</a><a class="btn g" href="/team/#pay">My pay</a><a class="btn g" href="/team/#clients">My clients</a>');
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" data-for="head manager" href="/team/#clients">All clients</a>');
       screen();

@@ -6,6 +6,7 @@
 import { access, countBooked, report } from '../lib/report.mjs';
 import { person, waiting } from '../lib/person.mjs';
 import { sampleAccess, sampleMonth, sampleMonths } from '../lib/sample.mjs';
+import { ledger, rules as teamRules } from '../lib/coachpay.mjs';
 import { monthVisits } from '../lib/visits.mjs';
 import { monthFromWix, countsFromWix } from '../lib/wixmonth.mjs';
 
@@ -39,12 +40,13 @@ export default async (req, context) => {
     try { return say(200, { before: !months.length ? 0 : countBooked(demo || !key ? sampleMonths(months) : await countsFromWix(wix, months), who) }); }
     catch (e) { console.error(e); return say(502, { error: 'wix' }); }
   }
-  let rules = {}, raw;
-  try { rules = JSON.parse(process.env.TEAM_RULES || '{}'); } catch { console.error('TEAM_RULES is not valid JSON'); }
+  let rules = teamRules(), raw;
+  if (demo || !key) rules = { share: rules.share ?? .5, staff: ['Head coach'] };
   try {
     if (demo || !key) raw = sampleMonth(from, to);
     else {
-      raw = await monthFromWix(wix, from, to);
+      const [m, l] = await Promise.all([monthFromWix(wix, from, to), ledger(month).catch(e => { console.error('coach-pay:', e.message); return null; })]);
+      raw = { ...m, ledger: l };
       raw.now = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 16);
     }
     if (key && !demo && who.all) raw.visits = await monthVisits(month);

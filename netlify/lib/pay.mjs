@@ -1,6 +1,7 @@
 // Money records in Wix, made from /team/ by the Executive Team and the head coach (../functions/pay.mjs): sell a class pack, mark a pack or a class as paid.
 // Nothing here takes money. It writes down what was received at the studio, as the Wix dashboard does.
 const BOOKINGS_APP = '13d21c63-b5ec-5912-8397-c3a5ddb27a97';
+import { BY_COACH } from './coachpay.mjs';
 export const HOW = { cash: 'Cash', card: 'Card', juice: 'MCB Juice', transfer: 'Bank transfer' };
 const local = utc => utc ? new Date(+new Date(utc) + 4 * 3600e3).toISOString().slice(0, 16) : ''; // Mauritius time
 const problem = code => Object.assign(new Error(code), { code });
@@ -45,8 +46,9 @@ export async function owedClass(call, id) {
   const [o] = orders, amount = +o.balanceSummary?.balance?.amount || 0;
   if (o.paymentStatus === 'PAID' || amount < 0) throw problem('paid');
   if (b.paymentStatus === 'REFUNDED' || !amount || +o.balanceSummary.pending?.amount) throw problem('hand');
-  return { item: b.bookedEntity?.title || 'Class', start: local(b.startDate), amount, order: o.id, client: [b.contactDetails?.firstName, b.contactDetails?.lastName].filter(Boolean).join(' ') };
+  return { item: b.bookedEntity?.title || 'Class', start: local(b.startDate), amount, order: o.id, event: b.bookedEntity?.slot?.eventId, client: [b.contactDetails?.firstName, b.contactDetails?.lastName].filter(Boolean).join(' ') };
 }
-export const payClass = (call, id, owed, how) => call('POST', `/ecom/v1/payments/orders/${owed.order}/add-payment`, { payments: [{ amount: { amount: owed.amount.toFixed(2) }, refundDisabled: false, status: 'APPROVED',
+// byCoach: the coach has the money, not WAI. The reports find that back by the name of the payment method (wixmonth.mjs)
+export const payClass = (call, id, owed, how, byCoach) => call('POST', `/ecom/v1/payments/orders/${owed.order}/add-payment`, { payments: [{ amount: { amount: owed.amount.toFixed(2) }, refundDisabled: false, status: 'APPROVED',
   // Wix refuses the same number twice, but not when two requests arrive together (tried on 1 Jan 2027: it wrote down both). The lock in ../functions/pay.mjs is for that
-  regularPaymentDetails: { offlinePayment: true, status: 'APPROVED', gatewayTransactionId: 'wai-' + id, paymentMethodName: { buyerLanguageName: HOW[how] } } }] });
+  regularPaymentDetails: { offlinePayment: true, status: 'APPROVED', gatewayTransactionId: 'wai-' + id, paymentMethodName: { buyerLanguageName: byCoach ? `${BY_COACH} (${HOW[how]})` : HOW[how] } } }] });
