@@ -36,7 +36,7 @@ export default async (req, context) => {
       if (x?.status !== 'CONFIRMED') return say(409, { error: 'gone' });
       if (!who.all) { const [c, mine] = await Promise.all([classCoach(keyCall, x.bookedEntity?.slot?.eventId), coachFromWix(keyCall, who.coach)]); if (!c || !mine || c.id !== mine) return say(403, { error: 'role' }); }
       if (new Date(x.startDate) > Date.now() + 18e5) return say(409, { error: 'early' });
-      await keyCall('POST', '/bookings/v2/attendance/set', { attendance: { bookingId: b.id, status: b.came ? 'ATTENDED' : 'NOT_ATTENDED', numberOfAttendees: x.totalParticipants || 1 } });
+      await keyCall('POST', '/bookings/v2/attendance/set', { attendance: { bookingId: b.id, eventId: x.bookedEntity?.slot?.eventId, status: b.came ? 'ATTENDED' : 'NOT_ATTENDED', numberOfAttendees: x.totalParticipants || 1 } });
       return say(200, { ok: true });
     } catch (e) { console.error('came:', e.message); return say(502, { error: 'wix' }); }
   }
