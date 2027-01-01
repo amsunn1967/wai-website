@@ -61,3 +61,4 @@
 /* Add to my calendar: in this window and in My account */
 .cal summary{list-style:none;cursor:pointer}.cal summary::-webkit-details-marker{display:none}.cal summary.lk{display:inline-flex;align-items:center}.cal p{display:grid;margin:6px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}.cal p a{display:flex;align-items:center;min-height:46px;padding:8px 16px;color:var(--ink)}.cal p a+a{border-top:1px solid var(--line)}.my li .cal[open]{flex:1 0 100%;order:9}
 .bk .btns{align-items:flex-start}
+.bk-late{padding:14px 16px;border-radius:14px;border:2px solid var(--coral,#F19A5C);font-size:17px}
