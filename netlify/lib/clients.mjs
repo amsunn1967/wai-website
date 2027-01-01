@@ -23,7 +23,7 @@ export async function packsFromWix(call) {
     seen.add(o.id);
     const open = o.status !== 'ENDED', b = left[o.id];
     // left: null when Wix has no count for this pack yet (it can take a few seconds after the sale)
-    (by[o.buyer?.memberId] ||= []).push({ name: o.planName || 'Pack', bought: local(o.createdDate), until: local(o.endDate), open, paid: o.lastPaymentStatus === 'PAID', left: b ? b.left : null, of: b ? b.of : null });
+    (by[o.buyer?.memberId] ||= []).push({ id: o.id, price: +o.pricing?.prices?.[0]?.price?.total || 0, name: o.planName || 'Pack', bought: local(o.createdDate), until: local(o.endDate), open, paid: o.lastPaymentStatus === 'PAID', left: b ? b.left : null, of: b ? b.of : null });
   }
   return by;
 }
@@ -56,7 +56,7 @@ export async function classesFromWix(call, contact, coach) {
   const ids = [...new Set(list.map(x => x.event).filter(Boolean))], parts = [];
   for (let i = 0; i < ids.length; i += 30) parts.push(ids.slice(i, i + 30)); // the numbers are long and travel in the address
   for (const r of await Promise.all(parts.map(p => call('GET', '/calendar/v3/events?' + p.map(x => 'eventIds=' + encodeURIComponent(x)).join('&'))))) for (const e of r.events || []) events.set(e.id, e);
-  return only(list, events, coach).map(({ title, start, held, pay, came }) => ({ title, start, held, pay, came }));
+  return only(list, events, coach).map(({ id, title, start, held, pay, came }) => ({ id, title, start, held, pay, came }));
 }
 
 // The last 90 days and everything to come, per client: {next, last, owed, who}. "who" is what they typed when booking, "last" is the last class they did not miss, "owed" the classes already held and not paid
