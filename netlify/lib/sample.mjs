@@ -20,14 +20,17 @@ export function sampleMonth(from, to) {
       for (const name of names) {
         const state = rnd() < .07 ? 'cancelled' : 'booked', packable = !['Pilates', "Coach's Choice", 'WAI Weekend Bootcamp'].includes(title), k = rnd();
         const pay = !past ? packable && k < .5 ? 'pack' : 'unpaid' : packable && k < .5 ? 'pack' : k < .95 ? 'paid' : 'unpaid', pack = pick(PACKS);
-        bookings.push({ classId: id, name, people: 1, state, came: past ? rnd() < .92 : null, pay, value: pay === 'pack' ? pack[1] / pack[2] : pay === 'paid' ? price : 0 });
-        if (pay === 'paid' && state === 'booked') money.push({ date, kind: 'dropin', item: title, who: name, amount: price, how: 'At the studio' });
+        const byCoach = pay === 'paid' && coach !== 'Head coach' && k > .75;
+        bookings.push({ id: `00000000-0000-4000-8000-${String(bookings.length).padStart(12, '0')}`, byCoach, classId: id, name, people: 1, state, came: past ? rnd() < .92 : null, pay, value: pay === 'pack' ? pack[1] / pack[2] : pay === 'paid' ? price : 0 });
+        if (pay === 'paid' && state === 'booked') money.push({ date, kind: byCoach ? 'coach' : 'dropin', item: title, who: name, amount: price, how: byCoach ? 'Collected by coach (Cash)' : 'At the studio' });
       }
     }
     if (wd && date <= now.slice(0, 10) && rnd() < .4) { const p = pick(PACKS); money.push({ date, kind: 'pack', item: p[0], who: pick(NAMES), amount: p[1], how: 'At the studio' }); }
   }
   const visits = days.map(date => { const v = 14 + Math.floor(rnd() * 30), g = Math.floor(v * .4), w = Math.floor(v * .25); return { date, visits: v, from: { Google: g, WhatsApp: w, Instagram: Math.floor(v * .1), Direct: v - g - w - Math.floor(v * .1) }, country: { MU: Math.floor(v * .7), FR: Math.floor(v * .15), GB: v - Math.floor(v * .7) - Math.floor(v * .15) }, book: { 'x-wai-z': Math.floor(v * .12), 'wai-cyclone': Math.floor(v * .09), pilates: Math.floor(v * .05) } }; });
-  return { classes, bookings, money, visits, now };
+  const m = from.slice(0, 7), e = (n, x) => ({ key: `${m}/00000000-0000-4000-8000-00000000000${n}`, at: `${m}-16T09:00:00.000Z`, ...x });
+  const ledger = [e(1, { kind: 'walkin', coach: 'coach-b', name: 'Coach B', date: m + '-12', what: 'Private session', client: 'Marie Example', amount: 1500, how: 'Cash', by: 'Coach B' }), e(2, { kind: 'settle', coach: 'coach-a', name: 'Coach A', amount: 3000, how: 'Bank transfer', by: 'Example owner' })];
+  return { classes, bookings, money, visits, now, ledger };
 }
 
 export const sampleMonths = months => { const all = months.map(m => sampleMonth(...m)); return { classes: all.flatMap(m => m.classes), bookings: all.flatMap(m => m.bookings) }; };
@@ -80,7 +83,7 @@ export const sampleAccess = () => {
 
 // Packs on sale, an amount to pay and a record of payments, for test copies of the website
 export const samplePay = q => q.has('plans') ? { plans: PACKS.map(([name, price, n]) => ({ id: 'demo-' + n, name, about: `${n} classes`, price })) }
-  : q.has('class') ? { item: 'WAI Cyclone', start: from(-4) + 'T09:00', amount: 750 }
+  : q.has('class') ? { item: 'WAI Cyclone', start: from(-4) + 'T09:00', amount: 750, coach: 'Coach A' }
   : { log: [
     { at: from(0) + 'T06:10:00.000Z', by: 'Example owner', what: 'pack', client: 'Chloé Example', item: '20-class pack', amount: 11000, paid: false, how: '', state: 'done' },
     { at: from(-1) + 'T13:40:00.000Z', by: 'Ivan Example', what: 'class', client: 'Ben Example', item: 'X WAI Z, ' + from(-1) + ' 07:45', amount: 750, paid: true, how: 'MCB Juice', state: 'done' }] };

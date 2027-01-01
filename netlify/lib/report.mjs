@@ -3,6 +3,7 @@
 //   role "manager" (Executive Team) or "head-coach": everything
 //   role "coach-<full name in Wix>", e.g. coach-first-last: that coach's own classes, clients and income, and their own share
 //   anything else: nothing
+import { shareOf, statements } from './coachpay.mjs';
 export const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function access(role) {
@@ -28,14 +29,16 @@ export function countBooked(raw, who) {
 // rules: {share: 0.7, staff: ["Full Name"]}, kept in the Netlify setting TEAM_RULES. "staff" are coaches with no share per class.
 export function report(raw, who, rules = {}) {
   const { classes, me } = seen(raw.classes, who);
-  const share = c => c.coach && typeof rules.share === 'number' && !(rules.staff || []).includes(c.coach) ? rules.share : null, by = {};
+  const share = c => shareOf(rules, c.coach), by = {};
   for (const b of raw.bookings) (by[b.classId] ||= []).push(b);
   const rows = classes.map(({ id, ...c }) => {
     const people = c.cancelled ? [] : (by[id] || []).filter(b => b.state === 'booked'), sum = f => people.reduce((a, b) => a + f(b), 0), income = Math.round(sum(b => b.value)), s = share(c);
     return { ...c, booked: sum(b => b.people), came: sum(b => b.came === true ? b.people : 0), absent: sum(b => b.came === false ? b.people : 0), left: (by[id] || []).filter(b => b.state === 'cancelled').length,
-      income, share: s === null ? null : Math.round(income * s), people: people.map(b => ({ name: b.name, came: b.came, pay: b.pay })) };
+      income, share: s === null ? null : Math.round(income * s), people: people.map(b => ({ id: b.id, name: b.name, came: b.came, pay: b.pay, byCoach: b.byCoach })) };
   }).sort((a, b) => a.start < b.start ? -1 : 1);
-  const out = { all: who.all, now: raw.now, classes: rows };
+  // a coach's own entries are found by the coach's name in Wix, as in the role
+  const entries = raw.ledger && raw.ledger.filter(e => who.all || e.coach === who.coach);
+  const out = { all: who.all, now: raw.now, classes: rows, pay: statements(classes, by, entries, raw.now, rules, slug) };
   if (!who.all) return { ...out, coach: me };
   return { ...out, money: [...raw.money].sort((a, b) => a.date < b.date ? 1 : -1), visits: raw.visits };
 }

@@ -26,6 +26,9 @@ const past = offset => mine({ endDate: { $lt: new Date().toISOString() } }, 'DES
 // The same calendar choice as after booking (booking.js), for who did not use it then. The classes our calendar file knows, by their number in Wix
 const SLUG = { '89bbb057-1e8e-4ee1-bcb6-9a86bfc3d054': 'x-wai-z', '21ca725b-c6b7-4873-85a6-4b5077b1e23d': 'wai-cyclone', '39c01455-8de0-4e9a-86d9-ab555e53b490': 'wained-down', '6271b4fd-8db3-4bf5-b519-3d3c41ad3ebc': 'wai-weekend-bootcamp', '591dc1d1-aa62-470f-8f5e-fc1409a78889': 'coach-s-choice', 'a0f732be-9a29-4490-b230-c069bc267f17': 'pilates', '1deb6cb2-d102-45aa-9d60-4c9e6ad3058c': 'stretching', '36a1511e-dc85-465b-850f-5ee18b9b23b2': 'meditation', '4f0f35b9-fc35-46c4-80f7-3df48d482221': 'yoga', 'b7a3cb00-6551-4876-98b7-2eb69fad66ba': 'personal-training', '618aa08a-8140-49a0-be1f-912d30ca3647': 'curated-on-demand-group-or-personal-training' };
 const toCalendar = b => window.waiCalendar?.({ slug: SLUG[b.bookedEntity.slot?.serviceId], name: b.bookedEntity.title, start: new Date(Date.parse(b.startDate) + 4 * 3600e3).toISOString().slice(0, 16), mins: Math.round((Date.parse(b.endDate) - Date.parse(b.startDate)) / 6e4) }, 'lk') || '';
+// A class that can't be cancelled online. Less than 24 hours before, it is charged: WAI does that by hand
+const tell = b => `${WA}${encodeURIComponent(`Hello WAI, I can’t come to ${b.bookedEntity.title}, ${day(b.startDate)} at ${hour(b.startDate)}. My name is: `)}`;
+const late = b => `<small class="late">${Date.parse(b.startDate) - Date.now() < 864e5 ? 'Less than 24 hours before class, you can’t cancel online. The class is still charged, or taken from your pack. Can’t come?' : 'To change this class,'} <a href="${esc(tell(b))}">${Date.parse(b.startDate) - Date.now() < 864e5 ? 'Tell' : 'tell'} us on WhatsApp, +230 5934 7110</a></small>`;
 const pastRow = ({ booking: b }) => `<li><span><b>${esc(b.bookedEntity.title)}</b><small>${day(b.startDate, true)}, ${hour(b.startDate)}</small></span></li>`;
 const packs = async () => {
   const [b, o] = await Promise.all([waiCall('POST', '/benefit-programs/v1/balances/query', { query: {} }), waiCall('GET', '/pricing-plans/v2/member/orders')]);
@@ -40,7 +43,7 @@ const PANEL = { manager: 'manager', 'head-coach': 'head', coach: 'coach' };
 // Four choices, each with its own sign-in screen. Behind them is the same WAI account: what someone may see depends on the account, never on the choice
 const WHO = {
   client: ['Client sign-in', 'See your classes and packs, or cancel a class.'],
-  coach: ['Coach sign-in', 'See the reports on your own classes.'],
+  coach: ['Coach sign-in', 'See who is booked, mark who came and check your pay.'],
   head: ['Head coach sign-in', 'See the reports and suggest timetable changes.'],
   manager: ['Executive Team sign-in', 'See the reports and approve timetable changes.'],
 };
@@ -158,7 +161,7 @@ const draw = async () => {
       return; }
     waiTeam(); about.hidden = true; crew = true; every = r === 'coach' ? '' : me.memberId; panel = every && who || PANEL[r]; if (r === 'coach') screen(); $('#mygo').insertAdjacentHTML('afterbegin', '<a class="btn m" data-for="coach head manager" href="/team/">Open the reports</a>');
     if (r !== 'coach') $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#access">Team access${j.waiting ? ` (${j.waiting} waiting)` : ''}</a>`);
-    if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#clients">My clients</a>');
+    if (r === 'coach') $('#mygo .m').insertAdjacentHTML('afterend', '<a class="btn g" href="/team/#classes">My classes</a><a class="btn g" href="/team/#pay">My pay</a><a class="btn g" href="/team/#clients">My clients</a>');
     if (r !== 'coach') { $('#mygo .m').insertAdjacentHTML('afterend', `<a class="btn g" data-for="head manager" href="/team/#timetable" id="myplan">${r === 'manager' ? 'Timetable suggestions' : 'Suggest a timetable change'}</a>`);
       $('#myplan').insertAdjacentHTML('beforebegin', '<a class="btn g" data-for="head manager" href="/team/#clients">All clients</a>');
       screen();
@@ -169,9 +172,9 @@ const draw = async () => {
   const oops = what => `<p role="status">We could not get your ${what} just now. Please try again in a minute.</p>`;
   const left = p.value?.reduce((n, x) => n + x.left, 0);
   $('#mylists').innerHTML = `<div class="sum"><p><b>${c.value ? c.value.length : '–'}</b>${c.value?.length === 1 ? 'class' : 'classes'} coming up</p><p><b>${left ?? '–'}</b>${left === 1 ? 'class' : 'classes'} left in my packs</p>${n.value ? `<p><b>${n.value.month}</b>booked in ${n.value.name}</p><p><b>${n.value.year}</b>booked in ${n.value.y} so far</p>` : ''}</div>`
-  + '<h3 id="nexth">Next classes</h3>' + (c.status === 'rejected' ? oops('classes') : c.value.length ? '<ul>' + c.value.map(({ booking: b, allowedActions: a }) => {
+  + '<h3 id="nexth">Next classes</h3>' + (c.status === 'rejected' ? oops('classes') : c.value.length ? '<p class="note">You can cancel here up to 24 hours before class. Later than that, the class is still charged, or taken from your pack.</p><ul>' + c.value.map(({ booking: b, allowedActions: a }) => {
     const s = b.bookedEntity, pack = b.selectedPaymentOption === 'MEMBERSHIP', paid = b.paymentStatus === 'PAID';
-    return `<li data-id="${esc(b.id)}" data-rev="${esc(b.revision)}"${pack ? ' data-pack' : ''}><span><b>${esc(s.title)}</b><small>${day(b.startDate)}, ${hour(b.startDate)}. ${pack ? 'From your pack' : paid ? 'Paid' : 'Pay at the studio'}</small></span>${toCalendar(b)}${a?.cancel ? '<button type="button" class="lk" data-cancel>Cancel</button>' : '<small>To change this class, message us on WhatsApp</small>'}</li>`; }).join('') + '</ul>'
+    return `<li data-id="${esc(b.id)}" data-rev="${esc(b.revision)}"${pack ? ' data-pack' : ''}><span><b>${esc(s.title)}</b><small>${day(b.startDate)}, ${hour(b.startDate)}. ${pack ? 'From your pack' : paid ? 'Paid' : 'Pay at the studio'}</small></span>${toCalendar(b)}${a?.cancel ? '<button type="button" class="lk" data-cancel>Cancel</button>' : late(b)}</li>`; }).join('') + '</ul>'
     : '<p>No classes booked yet. A class you booked with another email address is not shown here, but it is still booked.</p>')
   + '<button type="button" class="lk" id="tomine" data-for="coach head manager" hidden>My packs and past classes</button><div data-for="client"><h3>My packs</h3>' + (p.status === 'rejected' ? oops('packs') : p.value.length ? '<ul>' + p.value.map(x => `<li><span><b>${esc(x.name)}</b><small>${x.end ? 'Use it by ' + day(x.end) : ''}</small></span><b>${x.left} of ${x.of} left</b></li>`).join('') + '</ul>'
     : `<p>No pack at the moment. <a href="${WA}${encodeURIComponent('Hello WAI, I would like to buy a class pack. My name is: ' + me.name + '\nPack (10, 20 or 30 classes): ')}">Ask for a pack on WhatsApp</a></p>`)
@@ -193,7 +196,7 @@ my.addEventListener('click', async e => {
     await waiCall('POST', `/_api/bookings-service/v2/bookings/${li.dataset.id}/cancel`, { revision: li.dataset.rev, participantNotification: { notifyParticipants: true }, flowControlSettings: { withRefund: 'pack' in li.dataset } });
     li.innerHTML = `<span role="status">Cancelled.${'pack' in li.dataset ? ' The class goes back to your pack.' : ''}</span>`;
     if ('pack' in li.dataset) setTimeout(draw, 10000); // Wix needs a few seconds to give the class back
-  } catch { li.insertAdjacentHTML('beforeend', `<p role="status">This class could not be cancelled here. <a href="${WA}${encodeURIComponent('Hello WAI, I need to cancel a class. My name is: ')}">Message us on WhatsApp</a></p>`); b.remove(); }
+  } catch { li.insertAdjacentHTML('beforeend', `<p role="status">This class could not be cancelled here. Less than 24 hours before class, it is still charged, or taken from your pack. <a href="${WA}${encodeURIComponent('Hello WAI, I need to cancel a class. My name is: ')}">Tell us on WhatsApp, +230 5934 7110</a></p>`); b.remove(); }
 });
 
 const ERR = x => x.code === 'REQUIRE_OWNER_APPROVAL' ? 'WAI still has to approve your account.' : null;

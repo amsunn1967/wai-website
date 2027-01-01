@@ -1,8 +1,7 @@
 // Reads one month from Wix for the private reports. Read only: nothing here changes Wix.
 // call(method, path, body) sends one request to www.wixapis.com and gives back the JSON.
+import { BY_COACH } from './coachpay.mjs';
 const PLANS_APP = '1522827f-c56c-a5c9-2ac9-00f9e6ae12d3';
-// what one class from a pack is worth (same prices as on the website): 6,000 for 10 classes = 600
-const PER_CLASS = { '10-class pack': 600, '20-class pack': 550, '30-class pack': 500 };
 const TEST_ORDERS = ['10015']; // our own test pack, marked paid on 30 Dec 2026
 const num = x => Number(x?.amount ?? x ?? 0) || 0;
 const full = c => [c?.firstName, c?.lastName].filter(Boolean).join(' ').trim();
@@ -46,6 +45,20 @@ export async function countsFromWix(call, months) {
   return { classes: all.flatMap(m => m.classes), bookings: all.flatMap(m => m.bookings) };
 }
 
+// What a client really paid for one class from a pack: the price of the pack they bought, divided by its classes. Nothing yet while the pack is not paid.
+// uses: the numbers Wix gave when it took the classes from the packs. Gives a Map from that number to {value, paid}
+async function packValues(call, uses) {
+  const taken = [], packs = new Map(), out = new Map();
+  for (let i = 0; i < uses.length; i += 100) taken.push(...((await call('POST', '/benefit-programs/v1/transactions/query', { query: { filter: { id: { $in: uses.slice(i, i + 100) } }, cursorPaging: { limit: 100 } } })).transactions || []));
+  const ids = [...new Set(taken.map(t => t.pool?.externalProgramId).filter(Boolean))];
+  for (let i = 0; i < ids.length; i += 10) await Promise.all(ids.slice(i, i + 10).map(async id => packs.set(id, (await call('GET', `/pricing-plans/v2/orders/${id}`)).order)));
+  for (const t of taken) {
+    const o = packs.get(t.pool?.externalProgramId), price = num(o?.pricing?.prices?.[0]?.price?.total), n = Number(t.pool?.creditAmount), paid = o?.lastPaymentStatus === 'PAID';
+    if (o && n) out.set(t.id, { paid, value: paid ? price / n * (Number(t.amount) || 1) : 0 });
+  }
+  return out;
+}
+
 export async function monthFromWix(call, from, to) { // from and to are dates like 2027-01-01, "to" is the first day after
   const orders = [], events = await readEvents(call, from, to), bookings = await readBookings(call, from, to);
   // people can pay some weeks after they order, so look back 90 days
@@ -68,22 +81,30 @@ export async function monthFromWix(call, from, to) { // from and to are dates li
   const money = [], byBooking = {};
   for (const o of orders) {
     const t = paid[o.id] || {}, item = o.lineItems?.[0], ref = item?.catalogReference || {}, isPack = ref.appId === PLANS_APP;
-    let cash = 0, pack = null;
-    const add = (date, amount, how) => { cash += amount; const at = local(date); if (at >= from && at < to) money.push({ date: at.slice(0, 10), kind: isPack ? 'pack' : 'dropin', item: item?.productName?.original || '', who: full(o.billingInfo?.contactDetails), amount, how }); };
+    let cash = 0, pack = null, byCoach = false;
+    const add = (date, amount, how, kind = byCoach ? 'coach' : isPack ? 'pack' : 'dropin') => { cash += amount; const at = local(date); if (at >= from && at < to) money.push({ date: at.slice(0, 10), kind, item: item?.productName?.original || '', who: full(o.billingInfo?.contactDetails), amount, how }); };
     for (const p of t.payments || []) {
-      if (p.membershipPaymentDetails) { if (!p.membershipPaymentDetails.voided) pack = p.membershipPaymentDetails.name?.original || ''; }
-      else if (p.regularPaymentDetails?.status === 'APPROVED') add(p.createdDate, num(p.amount), p.regularPaymentDetails.offlinePayment ? 'At the studio' : 'Online');
+      if (p.membershipPaymentDetails) { if (!p.membershipPaymentDetails.voided) pack = p.membershipPaymentDetails.externalTransactionId || ''; }
+      else if (p.regularPaymentDetails?.status === 'APPROVED') {
+        const d = p.regularPaymentDetails, name = d.paymentMethodName?.buyerLanguageName || '';
+        if (!isPack && name.startsWith(BY_COACH)) byCoach = true;
+        add(p.createdDate, num(p.amount), byCoach ? name : d.offlinePayment ? 'At the studio' : 'Online');
+      }
     }
     for (const r of t.refunds || []) for (const x of r.transactions || []) if (x.refundStatus !== 'FAILED') add(r.createdDate, -num(x.amount), 'Refund');
-    if (!isPack && ref.catalogItemId) byBooking[ref.catalogItemId] = { cash, pack };
+    if (!isPack && ref.catalogItemId) byBooking[ref.catalogItemId] = { cash, pack, byCoach };
   }
 
+  const used1 = await packValues(call, Object.values(byBooking).map(b => b.pack).filter(Boolean));
+
   const booked = bookings.map(({ booking: b, attendance: a }) => {
-    const p = byBooking[b.id] || { cash: 0, pack: null };
-    return { classId: slot(b), name: full(b.contactDetails) || 'No name', people: b.totalParticipants || 1, state: state(b),
+    const p = byBooking[b.id] || { cash: 0, pack: null }, k = p.pack === null ? null : used1.get(p.pack);
+    if (p.pack !== null && !k) console.error('pack not found for booking', b.id);
+    return { id: b.id, classId: slot(b), name: full(b.contactDetails) || 'No name', people: b.totalParticipants || 1, state: state(b),
       came: a?.status === 'ATTENDED' ? true : a?.status === 'NOT_ATTENDED' ? false : null,
-      pay: p.pack !== null ? 'pack' : p.cash > 0 || b.paymentStatus === 'PAID' ? 'paid' : 'unpaid',
-      value: p.pack !== null ? PER_CLASS[p.pack] ?? 0 : p.cash };
+      pay: p.pack !== null ? k?.paid ? 'pack' : 'packdue' : p.cash > 0 || b.paymentStatus === 'PAID' ? 'paid' : 'unpaid',
+      byCoach: p.byCoach && p.pack === null && p.cash > 0,
+      value: p.pack !== null ? k?.value ?? 0 : p.cash };
   }).filter(b => b.classId && b.state !== 'pending');
 
   const hidden = new Set((services.services || []).filter(s => s.hidden).map(s => s.schedule?.id));

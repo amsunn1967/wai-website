@@ -20,7 +20,12 @@ const longDate = d => { const x = new Date(d + 'T00:00Z'); return `${DAY_LONG[x.
 const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
 const place = s => [space(s), s.coach && `with ${s.coach}`].filter(Boolean).join(' ');
 const wixPage = s => `${WIX}/${s.slug ? `booking-calendar/${encodeURIComponent(s.slug)}?from=wai-fitness` : 'book-online'}`;
-const RULE = 'at least 24 hours before class. Later than that, message us on WhatsApp. If you don’t come, the class still counts and must be paid.';
+// Cancelling less than 24 hours before class is charged. WAI does this by hand, so never write that it is taken automatically. The limit itself is set in the Wix booking policy.
+const TELL = `<a href="${WHATSAPP}">+230 5934 7110</a>`;
+const RULE = `at least 24 hours before class. If you cancel later than that, the class is still charged, or taken from your pack. The same goes if you don’t come. Please let us know on WhatsApp: ${TELL}.`;
+const isLate = start => Date.parse(start.slice(0, 16) + ':00+04:00') - Date.now() < 864e5; // start: Mauritius time
+const lateNote = booked => `<p class="bk-late"><b>This class starts in less than 24 hours.</b> ${booked ? 'You can’t cancel it online any more.' : 'After booking, you can’t cancel it online.'} If you cancel or don’t come, the class is still charged, or taken from your pack. Please let us know on WhatsApp: ${TELL}.</p>`;
+const changeNote = start => start && isLate(start) ? lateNote(true) : `<p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE}</p>`;
 // A full class is still open to a message: the studio may add someone, or suggest another class.
 const askFull = s => `${WHATSAPP}?text=${encodeURIComponent(`Hello WAI, this class is full online: ${s.name}, ${longDate(dateOf(s))} at ${timeOf(s)}. Can I still book a place? My name is: \nI have read and accept the WAI health and injury waiver: https://wai-fitness.com/waiver`)}`;
 const placesText = n => (n === 1 ? '1 place left' : `${n} places left`);
@@ -104,7 +109,7 @@ function showClasses(message = '') {
         }).join('')}</div><div id="bk-day"></div>`
       : `<p>No dates ${slug ? 'open for booking yet' : 'in the next two weeks'}.</p>`) +
     (opening() && `<p class="bk-soft" style="margin-top:14px">${esc(opening())}</p>`) +
-    `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone or WAIned Down with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
+    `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone, WAIned Down or Pilates with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
   if (list.length) {
     drawDay();
     main.querySelector('[data-day][aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -145,8 +150,8 @@ function showForm() {
        ? `<fieldset class="bk-pay"><legend>How do you want to pay?</legend><label><input type="radio" name="pay" value="pack"${noPack ? '' : ' checked'}> With my class pack</label><label><input type="radio" name="pay" value="studio"${noPack ? ' checked' : ''}> ${price(chosen)} at the studio</label></fieldset>`
        : '<p class="bk-soft">Have a class pack? <a href="#account" data-close>Sign in first</a>, and we take the class from it right away.</p>'}
      <p class="bk-err" role="alert" id="bk-form-err"></p>
+     ${isLate(chosen.start) ? lateNote(false) : `<p class="bk-soft"><b>Change or cancel</b> ${RULE}</p>`}
      <button class="btn o" type="submit">Confirm booking</button>
-     <p class="bk-soft">Change or cancel ${RULE}</p>
      <p class="bk-soft">We use your details only to manage your booking.</p>
     </form>`, true);
 }
@@ -228,7 +233,7 @@ function showDone(slot, places, status, withPack) {
     <p>${status === 'pending' ? 'The coach will confirm your place.' : `Your place is saved under ${esc(details.name)}.`}</p>
     <p class="bk-soft">Petite Rivière Noire, on the Black River Gorges road. <a href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a></p>
     <p class="bk-soft">Look for our confirmation email.${member && details.email.toLowerCase() === member.email?.toLowerCase() ? ' This class is also in <a href="#account" data-close>My account</a>.' : ''}</p>
-    <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
+    ${changeNote(slot.start)}
     <div class="btns"><button type="button" class="btn m" data-close>Done</button>${status === 'pending' ? '' : calendarLink({ slug: slot.slug, name: slot.name, start: slot.start.slice(0, 16), mins: minutes(slot) })}<button type="button" class="btn g" data-all>Book another class</button></div>`);
 }
 
@@ -260,7 +265,7 @@ function showBooked(wixSlug, start) {
   screen('You’re booked',
     `${known[0] || when ? `<div class="bk-pick"><b>${esc(known[0]?.name || 'Your class')}</b>${when}</div>` : ''}
     <p>Your booking is done and you are back on the WAI website. Look for our confirmation email.</p>
-    <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
+    ${changeNote(when && `${at[1]}-${at[2]}-${at[3]}T${at[4]}:${at[5]}`)}
     <div class="btns"><button type="button" class="btn m" data-close>Done</button>${calendar}${slots ? '<button type="button" class="btn g" data-all>Book another class</button>' : ''}</div>`);
 }
 
