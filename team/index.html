@@ -120,7 +120,7 @@ function draw(){const t=Object.keys(TABS).filter(k=>R.all||k==='over'||k==='list
  $('#tabs').innerHTML=t.map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${!R.all&&k==='list'?'My classes':!R.all&&k==='who'?'My clients':TABS[k]}${k==='access'&&R.waiting?` (${R.waiting})`:''}</button>`).join('');
  $('#month').hidden=tab==='plan'||tab==='who'||tab==='access';
  $('#view').innerHTML=!R.all&&!R.coach&&tab!=='who'?'<p style="margin-top:16px">You have no classes in this month.</p>':V[tab]();if($('#cl'))rows()}
-$('#tabs').addEventListener('click',e=>{const k=e.target.dataset.t;if(k){tab=k;draw()}});
+$('#tabs').addEventListener('click',e=>{const k=e.target.dataset.t;if(k){tab=k;if(k==='access')A=null;draw()}});
 $('#view').addEventListener('change',e=>{const k=e.target.dataset.f;if(k){pick[k]=e.target.value;draw();$(`[data-f="${k}"]`).focus()}});
 $('#view').addEventListener('click',e=>{const k=e.target.dataset.csv;if(!k)return;
  const T={classes:()=>[['Date','Time','Class',...(R.all?['Coach']:[]),'Places','Booked','Came','Did not come','Cancelled bookings','Income Rs','Share Rs','Class cancelled'],...chosen().map(c=>[c.start.slice(0,10),c.start.slice(11),c.title,...(R.all?[c.coach]:[]),c.places,c.booked,c.came,c.absent,c.left,c.income,c.share??'',c.cancelled?'yes':''])],
@@ -131,7 +131,7 @@ $('#view').addEventListener('click',e=>{const k=e.target.dataset.csv;if(!k)retur
  const cell=v=>typeof v==='number'?v:'"'+String(v).replace(/^[=+\-@\t]/,"'$&").replace(/"/g,'""')+'"';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T[k]().map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`wai-${k}-${k==='clients'?new Date(Date.now()+4*3600e3).toISOString().slice(0,10):month}${R.sample?'-example':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)});
 addEventListener('storage',e=>{if(e.key==='wai-login')load()});
-addEventListener('hashchange',()=>{if(HASH[location.hash]&&R){tab=HASH[location.hash];draw()}});
+addEventListener('hashchange',()=>{if(HASH[location.hash]&&R){tab=HASH[location.hash];if(tab==='access')A=null;draw()}});
 
 // Clients: everyone with an account who is not in the team. The server (/api/clients) sends all of them to the head coach and the Executive Team, and an outside coach only their own
 let C=null,find='';
@@ -233,15 +233,21 @@ V.access=()=>{if(!A){getAccess();return '<p class="soft" style="margin-top:16px"
  <h2>In the team</h2><div class="list">${A.owners.map(x=>`<div class="row"><span><b>${esc(x.name)}</b><small>${esc(ROLE[x.role]||'Coach')}</small></span><small>${x.id===A.me?'This is you':'Cannot be changed here'}</small></div>`).join('')}${t.map(teamCard).join('')}</div>
  <h2>Give a role to another account</h2><p class="soft">For someone who created a client account, or whom you declined or removed before.</p>${o.length?`<div class="sg ask" data-acc><label>Account<select data-pick><option value="">Choose the person…</option>${o.map(x=>`<option value="${esc(x.id)}">${esc([x.name,x.email].filter(Boolean).join(', '))}${x.status?` (${x.status})`:''}</option>`).join('')}</select></label>${roleBox('coach')}<div class="go"><button class="btn" data-ac="approve">Give access</button></div><p role="status"></p></div>`:'<p>There are no other accounts.</p>'}
  ${no.length?`<details><summary><b>Declined or removed (${no.length})</b></summary><div class="list">${no.map(x=>`<div class="row"><span>${esc(x.name||x.email)}<small>${esc(x.email)}</small></span>${past1(x)}</div>`).join('')}</div></details>`:''}`};
-async function getAccess(){let j;try{j=await acc()}catch{}if(j?.ok){A=j;R.waiting=A.list.filter(x=>x.status==='waiting').length}if(tab!=='access')return;if(A)draw();else $('#view').innerHTML='<p style="margin-top:16px">The team could not be loaded just now.</p><p><button data-again>Try again</button></p>'}
-$('#view').addEventListener('change',e=>{if(!e.target.matches('[data-role]'))return;const box=e.target.closest('[data-acc]'),k=e.target.value;box.querySelector('[data-link]').hidden=k!=='coach';box.querySelector('[data-sees]').textContent=SEES[k]});
+async function getAccess(){let j;try{j=await acc()}catch{}if(j?.ok){A=j;R.waiting=A.list.filter(x=>x.status==='waiting').length}seenAt=Date.now();touched=false;if(tab!=='access')return;if(A)draw();else $('#view').innerHTML='<p style="margin-top:16px">The team could not be loaded just now.</p><p><button data-again>Try again</button></p>'}
+// Somebody may ask while this page stays open on a phone: look again when it comes back to the front, every minute while it is open, and never while someone is filling in an answer
+let seenAt=0;const again=async()=>{if(tab!=='access'||!A||document.hidden||Date.now()-seenAt<2e4)return;seenAt=Date.now();
+ const was=A,sig=x=>JSON.stringify([x.list,x.others]);let j;try{j=await acc()}catch{}
+ if(!j?.ok||A!==was||tab!=='access'||sig(j)===sig(was)||document.querySelector('#view [data-acc] :disabled')||touched)return;
+ A=j;R.waiting=A.list.filter(x=>x.status==='waiting').length;draw()};
+let touched=false;document.addEventListener('visibilitychange',()=>{touched=false;again()});setInterval(again,6e4);
+$('#view').addEventListener('change',e=>{if(e.target.closest('[data-acc]'))touched=true;if(!e.target.matches('[data-role]'))return;const box=e.target.closest('[data-acc]'),k=e.target.value;box.querySelector('[data-link]').hidden=k!=='coach';box.querySelector('[data-sees]').textContent=SEES[k]});
 $('#view').addEventListener('click',async e=>{const b=e.target,a=b.dataset.ac;if(!a)return;
  const box=b.closest('[data-acc]'),msg=box.querySelector('[role=status]'),id=box.dataset.acc||box.querySelector('[data-pick]').value,x=[...A.list,...A.others].find(x=>x.id===id);if(!x){msg.textContent='Please choose the person first.';return}
  let role=box.querySelector('[data-role]').value;if(a==='approve'&&role==='coach'&&!(role=box.querySelector('[data-coach]').value)){msg.textContent='Please choose which coach in Wix this is.';return}
  if(a==='remove'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove access';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent='Remove access'}},6000);return}
  const all=box.querySelectorAll('button');all.forEach(y=>y.disabled=true);msg.textContent='One moment…';
  let r={};try{r=await acc({action:a,id,role,email:x.email,spoke:b.dataset.spoke===id})}catch{}
- if(r.ok){const n=x.name||x.email;A.others=A.others.filter(y=>y.id!==id);A.list=[{...x,...r.item,role:r.item.role},...A.list.filter(y=>y.id!==id)];R.waiting=A.list.filter(y=>y.status==='waiting').length;C=null;
+ if(r.ok){const n=x.name||x.email;A.others=A.others.filter(y=>y.id!==id);A.list=[{...x,...r.item,role:r.item.role},...A.list.filter(y=>y.id!==id)];R.waiting=A.list.filter(y=>y.status==='waiting').length;C=null;touched=false;
   told=a==='approve'?`${n} now has access: ${titled(role)}.`:a==='decline'?`${n} was declined and stays a client.`:`${n} no longer has team access and is a client again.`;draw();told='';$('#told').scrollIntoView({block:'center'});return}
  all.forEach(y=>y.disabled=false);if(r.error==='unconfirmed'){b.dataset.spoke=id;msg.textContent=`Nobody has confirmed the address ${x.email} yet, so anyone could have typed it. Speak to ${x.name||'this person'} first. If this is their account, tap the button again.`;return}
  msg.textContent={changed:'This person has just changed their email address. Open this page again and check who it is.',answered:'This was changed on another screen. Open this page again.',gone:'This account no longer exists.',self:'You cannot change your own access. Ask another person in the team.',coach:'This coach is no longer in Wix, or two coaches there have the same name.'}[r.error]||'That did not work. Please try again in a minute.'});
