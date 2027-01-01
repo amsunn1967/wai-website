@@ -54,7 +54,19 @@ async function whoIsIn() {
   const before = member?.memberId;
   member = await window.waiLogin?.().catch(() => null) || null;
   if (member?.memberId !== before) noPack = false;
+  checkPack();
   for (const id of ['name', 'email']) details[id] ||= member?.[id] || '';
+}
+
+// A client without a class left on a pack starts on paying at the studio. If Wix doesn't answer, the pack stays first: the server checks it again.
+async function checkPack() {
+  const who = member?.memberId;
+  if (!who) return;
+  const answer = await window.waiCall('POST', '/benefit-programs/v1/balances/query', { query: {} }).catch(() => null);
+  if (!answer || member?.memberId !== who) return;
+  noPack = !(answer.balances || []).some(b => b.poolInfo?.status === 'ACTIVE' && Number(b.amount?.available) >= 1);
+  const pay = box.querySelector('.bk-pay:not([data-touched])'); // the form may be open already; never change what someone chose
+  if (pay) pay.querySelector(`[value=${noPack ? 'studio' : 'pack'}]`).checked = true;
 }
 
 function screen(heading, html, canGoBack = false) {
@@ -193,6 +205,7 @@ async function send(form) {
   if (answer.fields) return markErrors(form, answer.fields);
   if (answer.error === 'no_pack') {
     noPack = true;
+    form.querySelector('.bk-pay').dataset.touched = '';
     form.querySelector('[value=studio]').checked = true;
     problem.innerHTML = `Nothing was booked: we found no class left on a pack in your account. You can pay at the studio, or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
     return;
@@ -301,6 +314,7 @@ box.addEventListener('input', e => {
   e.target.setAttribute('aria-invalid', false);
   main.querySelector(`#bk-${e.target.name}-err`).textContent = '';
 });
+box.addEventListener('change', e => { if (e.target.name === 'pay') e.target.closest('.bk-pay').dataset.touched = ''; });
 box.addEventListener('submit', e => { e.preventDefault(); send(e.target); });
 box.addEventListener('close', () => {
   chosen = null;
