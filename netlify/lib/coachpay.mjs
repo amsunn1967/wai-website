@@ -7,7 +7,7 @@ import { getStore } from '@netlify/blobs';
 
 export const BY_COACH = 'Collected by coach'; // start of the payment method's name in Wix, see payClass in pay.mjs
 export const rules = () => { try { return JSON.parse(process.env.TEAM_RULES || '{}'); } catch { console.error('TEAM_RULES is not valid JSON'); return {}; } };
-// the coach's part of what a client paid, or null for a coach who is on salary
+// the coach's part of what a client paid, or null for a coach without a share per class
 export const shareOf = (r, coach) => coach && typeof r.share === 'number' && !(r.staff || []).includes(coach) ? r.share : null;
 
 export const book = () => getStore({ name: 'coach-pay', consistency: 'strong' });
