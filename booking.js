@@ -226,7 +226,8 @@ function showDone(slot, places, status, withPack) {
   screen(status === 'pending' ? 'Request received' : 'You’re booked',
     `${pick(slot)}<br>${people}. ${cost}.</div>
     <p>${status === 'pending' ? 'The coach will confirm your place.' : `Your place is saved under ${esc(details.name)}.`}</p>
-    <p class="bk-soft">Route des Gorges, Petite Rivière Noire. Look for our confirmation email.${member && details.email.toLowerCase() === member.email?.toLowerCase() ? ' This class is also in <a href="#account" data-close>My account</a>.' : ''}</p>
+    <p class="bk-soft">Petite Rivière Noire, on the Black River Gorges road. <a href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a></p>
+    <p class="bk-soft">Look for our confirmation email.${member && details.email.toLowerCase() === member.email?.toLowerCase() ? ' This class is also in <a href="#account" data-close>My account</a>.' : ''}</p>
     <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
     <div class="btns"><button type="button" class="btn m" data-close>Done</button><button type="button" class="btn g" data-all>Book another class</button></div>`);
 }
