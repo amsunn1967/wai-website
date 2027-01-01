@@ -26,10 +26,25 @@ small{margin-top:16px;font-size:18px}
 </body>
 </html>`;
 
-// 503 tells Google that the break is temporary, so the website keeps its place in search
-export default () => new Response(PAGE, {
-  status: 503,
-  headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' },
-});
+// Testers: https://wai-fitness.com/check/<code> lets that phone or computer past this page for 14 days.
+// The code is CHECK_CODE in Netlify (Project configuration > Environment variables), never in this public repository.
+// To shut testers out: delete or change CHECK_CODE there, then publish again (a new value needs a new deploy).
+const COOKIE = '__Host-wai-check';
+
+export default req => {
+  const code = Netlify.env.get('CHECK_CODE');
+  if (code) {
+    if (new URL(req.url).pathname === '/check/' + code) return new Response(null, {
+      status: 302,
+      headers: { Location: '/', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Set-Cookie': `${COOKIE}=${code}; Path=/; Max-Age=1209600; Secure; HttpOnly; SameSite=Lax` },
+    });
+    if ((req.headers.get('cookie') || '').split(/;\s*/).includes(`${COOKIE}=${code}`)) return; // on to the real website
+  }
+  // 503 tells Google that the break is temporary, so the website keeps its place in search
+  return new Response(PAGE, {
+    status: 503,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' },
+  });
+};
 
 export const config = { path: '/*' };
