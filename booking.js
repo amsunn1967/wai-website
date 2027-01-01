@@ -104,7 +104,7 @@ function showClasses(message = '') {
         }).join('')}</div><div id="bk-day"></div>`
       : `<p>No dates ${slug ? 'open for booking yet' : 'in the next two weeks'}.</p>`) +
     (opening() && `<p class="bk-soft" style="margin-top:14px">${esc(opening())}</p>`) +
-    `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone or WAIned Down with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
+    `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone, WAIned Down or Pilates with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
   if (list.length) {
     drawDay();
     main.querySelector('[data-day][aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
