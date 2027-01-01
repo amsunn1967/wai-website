@@ -80,7 +80,7 @@ async function load(){const mine=++turn;$('#mname').textContent=date(month+'-01'
   if(r.status===401)return wall('<p>Please sign in again.</p><p><a class="btn" href="/#account">Sign in</a></p>');
   if(r.status===403)return wall('<p>You are signed in, but this page is only for the WAI team. If you are in the team, WAI still has to confirm your access.</p><p><a class="btn" href="/#account">My account</a></p>');
   if(!r.ok)throw 0;const j=await r.json();if(mine!==turn)return;R=j;if(!as)waiTeam();if(!as)try{localStorage.setItem('wai-team',1)}catch{}
-  $('#msg').hidden=true;$('#month').hidden=$('#tabs').hidden=false;$('#demo').hidden=!R.sample;pick={title:'',coach:'',when:''};P=C=A=null;draw();
+  $('#msg').hidden=true;$('#month').hidden=$('#tabs').hidden=false;$('#demo').hidden=!R.sample;pick={title:'',coach:'',when:''};P=C=A=null;Y={};draw();
  }catch{if(mine===turn){wall('<p>The figures could not be loaded just now.</p><p><button id="again">Try again</button></p>');$('#again').onclick=load}}
  finally{if(mine===turn)$('#view').style.opacity=1}}
 
@@ -92,10 +92,19 @@ const tiles=l=>`<div class="tiles">${l.map(([v,n])=>`<div><b>${v}</b><small>${n}
 
 const due=({c,p})=>`<div class="row"><span>${esc(p.name)}</span><span><small>${esc(c.title)}, ${date(c.start)} ${c.start.slice(11)}</small></span></div>`;
 
+// Classes booked this month, and from January up to this month. The months before are asked for after the month is on the screen: reading them takes longer
+let Y={};
+const booked=()=>{const n=sum(R.classes,c=>c.booked),y=month.slice(0,4),jan=month.endsWith('-01'),b=jan?0:Y[month],name=date(month+'-01',{weekday:undefined,day:undefined,month:'long'});if(b===undefined)before();
+ return tiles([[n.toLocaleString('en-GB'),`booked in ${name}`],[typeof b==='number'?(n+b).toLocaleString('en-GB'):b===false?'–':'…',`booked in ${y} so far`]])
+ +(b===false?'<p>The total of the year could not be counted just now. <button data-year>Try again</button></p>':'')+`<p class="soft">${R.all?'':'Your own classes only. '}Places booked in classes up to the end of ${name}. Classes still to come are in it, cancelled bookings are not.</p>`};
+async function before(){const m=month,mine=turn;Y[m]=null;let n=false;try{const me=as?null:await waiLogin(),r=await fetch('/api/team?only=before&month='+m+(as?'&as='+encodeURIComponent(as):''),{headers:me?{authorization:me.token}:{}});if(r.ok)n=(await r.json()).before}catch{}
+ if(mine!==turn)return;Y[m]=n;const b=$('#year');if(b)b.innerHTML=booked()}
+$('#view').addEventListener('click',e=>{if('year' in e.target.dataset){delete Y[month];$('#year').innerHTML=booked()}});
+
 const V={
 over(){const h=R.classes.filter(held),soon=R.classes.filter(c=>!c.cancelled&&!held(c)),b=sum(h,c=>c.booked),came=sum(h,c=>c.came),mark=came+sum(h,c=>c.absent),hasShare=R.classes.some(c=>c.share!==null);
  const owe=h.slice().reverse().flatMap(c=>c.people.filter(p=>p.pay==='unpaid').map(p=>({c,p})));
- return tiles([...(R.all?[[rs(sum(R.money,m=>m.amount)),'money received']]:[[rs(sum(h,c=>c.income)),'income from my classes'],...(hasShare?[[rs(sum(h,c=>c.share)),'my share']]:[])]),[h.length,'classes held'],[b,'bookings in them'],[pc(b,sum(h,c=>c.places)),'of places filled'],[pc(came,mark),'of clients came'],...(R.all&&hasShare?[[rs(sum(h,c=>c.share)),'share of outside coaches']]:[]),[soon.length,`classes still to come, ${sum(soon,c=>c.booked)} booked`]])
+ return `<h2 style="margin-top:16px">Classes booked</h2><div id="year">${booked()}</div><h2>This month</h2>`+tiles([...(R.all?[[rs(sum(R.money,m=>m.amount)),'money received']]:[[rs(sum(h,c=>c.income)),'income from my classes'],...(hasShare?[[rs(sum(h,c=>c.share)),'my share']]:[])]),[h.length,'classes held'],[b,'bookings in them'],[pc(b,sum(h,c=>c.places)),'of places filled'],[pc(came,mark),'of clients came'],...(R.all&&hasShare?[[rs(sum(h,c=>c.share)),'share of outside coaches']]:[]),[soon.length,`classes still to come, ${sum(soon,c=>c.booked)} booked`]])
  +(b&&mark<b?`<p class="soft">${b-mark} of ${b} bookings have no “came” or “did not come” yet. Mark them in the Wix app.</p>`:'')
  +`<h2>Not paid yet</h2>${owe.length?`<div class="list">${owe.slice(0,6).map(due).join('')}${owe.length>6?`<details><summary><b>${owe.length-6} more</b></summary>${owe.slice(6).map(due).join('')}</details>`:''}</div>`:'<p class="soft">Nobody who has already had a class still has to pay.</p>'}`
  +`<div class="cols"><div><h2>Places filled, by class</h2>${bars(fill(h,c=>c.title).sort((a,b)=>b[1]-a[1]),'No classes held yet.')}</div><div><h2>Places filled, by start time</h2>${bars(fill(h,c=>c.start.slice(11)).sort((a,b)=>a[0]<b[0]?-1:1),'No classes held yet.')}</div></div>`},
@@ -119,7 +128,7 @@ const TABS={over:'Overview',who:'Clients',list:'Classes',coach:'Coaches',money:'
 function draw(){const t=Object.keys(TABS).filter(k=>R.all||k==='over'||k==='list'||k==='who');if(!t.includes(tab))tab='over';
  $('#tabs').innerHTML=t.map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${!R.all&&k==='list'?'My classes':!R.all&&k==='who'?'My clients':TABS[k]}${k==='access'&&R.waiting?` (${R.waiting})`:''}</button>`).join('');
  $('#month').hidden=tab==='plan'||tab==='who'||tab==='access';
- $('#view').innerHTML=!R.all&&!R.coach&&tab!=='who'?'<p style="margin-top:16px">You have no classes in this month.</p>':V[tab]();if($('#cl'))rows();if(tab==='money')getLog()}
+ $('#view').innerHTML=!R.all&&!R.coach&&tab!=='who'?(tab==='over'?`<div id="year">${booked()}</div>`:'')+'<p style="margin-top:16px">You have no classes in this month.</p>':V[tab]();if($('#cl'))rows();if(tab==='money')getLog()}
 $('#tabs').addEventListener('click',e=>{const k=e.target.dataset.t;if(k){tab=k;if(k==='access')A=null;draw()}});
 $('#view').addEventListener('change',e=>{const k=e.target.dataset.f;if(k){pick[k]=e.target.value;draw();$(`[data-f="${k}"]`).focus()}});
 $('#view').addEventListener('click',e=>{const k=e.target.dataset.csv;if(!k)return;

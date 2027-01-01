@@ -30,6 +30,8 @@ export function sampleMonth(from, to) {
   return { classes, bookings, money, visits, now };
 }
 
+export const sampleMonths = months => { const all = months.map(m => sampleMonth(...m)); return { classes: all.flatMap(m => m.classes), bookings: all.flatMap(m => m.bookings) }; };
+
 // Made-up classes and timetable suggestions for test copies of the website
 export function sampleSuggestions(today) {
   const day = n => new Date(Date.parse(today) + n * 864e5), iso = d => d.toISOString().slice(0, 10), classes = [];

@@ -3,11 +3,11 @@
 //   WIX_API_KEY                to read bookings and payments from Wix
 //   TEAM_PEOPLE                Anamore, see ../lib/person.mjs. Everyone else in the team is approved on /team/#access (access.mjs)
 //   TEAM_RULES                 coaches' share, see ../lib/report.mjs
-import { access, report } from '../lib/report.mjs';
+import { access, countBooked, report } from '../lib/report.mjs';
 import { person, waiting } from '../lib/person.mjs';
-import { sampleAccess, sampleMonth } from '../lib/sample.mjs';
+import { sampleAccess, sampleMonth, sampleMonths } from '../lib/sample.mjs';
 import { monthVisits } from '../lib/visits.mjs';
-import { monthFromWix } from '../lib/wixmonth.mjs';
+import { monthFromWix, countsFromWix } from '../lib/wixmonth.mjs';
 
 const say = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' } });
 
@@ -27,17 +27,24 @@ export default async (req, context) => {
   const own = who.all ? { waiting: demo ? sampleAccess().list.filter(r => r.status === 'waiting').length : await waiting().catch(e => { console.error('team-access:', e.message); return 0; }) } : {};
   if (q.get('only') === 'role') return say(200, { role: who.role, ...own });
 
-  const from = month + '-01', to = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 1)).toISOString().slice(0, 10);
+  const span = m => [m + '-01', new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 1)).toISOString().slice(0, 10)], [from, to] = span(month);
+  const wix = async (method, path, body) => {
+    const r = await fetch('https://www.wixapis.com' + path, { method, headers: { authorization: key, 'wix-site-id': process.env.WIX_SITE_ID || '7a80d406-da5f-4533-9239-e8d708a1b1f8', 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+    if (!r.ok) throw new Error(`Wix ${r.status} on ${path.split('?')[0]}`);
+    return r.json();
+  };
+  // classes booked from January up to the month before this one, for the running total. The page asks for it after the month itself, so that the month never waits for it
+  if (q.get('only') === 'before') {
+    const months = Array.from({ length: +month.slice(5) - 1 }, (_, i) => span(`${month.slice(0, 5)}${String(i + 1).padStart(2, '0')}`));
+    try { return say(200, { before: !months.length ? 0 : countBooked(demo || !key ? sampleMonths(months) : await countsFromWix(wix, months), who) }); }
+    catch (e) { console.error(e); return say(502, { error: 'wix' }); }
+  }
   let rules = {}, raw;
   try { rules = JSON.parse(process.env.TEAM_RULES || '{}'); } catch { console.error('TEAM_RULES is not valid JSON'); }
   try {
     if (demo || !key) raw = sampleMonth(from, to);
     else {
-      raw = await monthFromWix(async (method, path, body) => {
-        const r = await fetch('https://www.wixapis.com' + path, { method, headers: { authorization: key, 'wix-site-id': process.env.WIX_SITE_ID || '7a80d406-da5f-4533-9239-e8d708a1b1f8', 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
-        if (!r.ok) throw new Error(`Wix ${r.status} on ${path.split('?')[0]}`);
-        return r.json();
-      }, from, to);
+      raw = await monthFromWix(wix, from, to);
       raw.now = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 16);
     }
     if (key && !demo && who.all) raw.visits = await monthVisits(month);
