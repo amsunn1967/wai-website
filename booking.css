@@ -6,6 +6,8 @@
 .bk-top{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--teal);color:#fff}
 .bk-top h2{flex:1;margin:0;font-size:24px;outline:0}
 .bk-top button{width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.bk-top [data-close]{flex:none;width:auto;min-height:48px;padding:0 16px;background:var(--orange);color:var(--orange-ink);font-family:inherit;font-size:17px;font-weight:700;white-space:nowrap}
+.bk-top button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bk-main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px}
 .bk-main p{margin:0 0 14px}
 .bk-soft{color:var(--soft);font-size:17px}
@@ -53,6 +55,6 @@
 .bk-link{font:inherit;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bk-foot{margin-top:22px!important;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:640px){.bk{height:100dvh;border-radius:0}}
-@media(max-width:480px){.bk-slot{grid-template-columns:3.6em minmax(0,1fr)}.bk-slot .t{grid-row:1}.bk-slot .p{grid-column:2;grid-row:auto;justify-self:start;margin-top:6px}}
+@media(max-width:480px){.bk-top{gap:10px;padding:12px 16px}.bk-slot{grid-template-columns:3.6em minmax(0,1fr)}.bk-slot .t{grid-row:1}.bk-slot .p{grid-column:2;grid-row:auto;justify-self:start;margin-top:6px}}
 /* index.html enlarges the page by 1.12 on open foldables and tablets */
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){.bk{height:min(780px,100dvh / 1.12)}}
