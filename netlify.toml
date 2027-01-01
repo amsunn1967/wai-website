@@ -1,11 +1,6 @@
 [build]
   publish = "."
 
-# Previews of a pull request show the real website while the public one is offline. They only open for someone signed in to Anamore's Netlify.
-# Goes together with back-soon.js, and does nothing once that file is gone.
-[context.deploy-preview]
-  command = "rm -f netlify/edge-functions/back-soon.js"
-
 # Installed app: phones must always check for the newest version of these files
 [[headers]]
   for = "/manifest.webmanifest"
@@ -34,3 +29,8 @@
     X-Robots-Tag = "noindex"
     X-Frame-Options = "DENY"
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Previews of a pull request show the real website while the public one is offline. They only open for someone signed in to Anamore's Netlify.
+# Goes together with back-soon.js, and does nothing once that file is gone.
+[context.deploy-preview]
+  command = "rm -f netlify/edge-functions/back-soon.js"
