@@ -229,8 +229,22 @@ function showDone(slot, places, status, withPack) {
     <p class="bk-soft">Petite Rivière Noire, on the Black River Gorges road. <a href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a></p>
     <p class="bk-soft">Look for our confirmation email.${member && details.email.toLowerCase() === member.email?.toLowerCase() ? ' This class is also in <a href="#account" data-close>My account</a>.' : ''}</p>
     <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
-    <div class="btns"><button type="button" class="btn m" data-close>Done</button><button type="button" class="btn g" data-all>Book another class</button></div>`);
+    <div class="btns"><button type="button" class="btn m" data-close>Done</button>${status === 'pending' ? '' : calendarLink({ slug: slot.slug, name: slot.name, start: slot.start.slice(0, 16), mins: minutes(slot) })}<button type="button" class="btn g" data-all>Book another class</button></div>`);
 }
+
+// "Add to my calendar", here and in My account (account.js): a choice of calendars that fits the device. start: Mauritius time, 2027-01-04T07:45.
+// The file (netlify/functions/calendar.mjs) opens Apple Calendar, an Android phone's own calendar or the Outlook app. Outlook on the web is for computers only: on phones its link often opens an empty page.
+const IN_FILE = ['x-wai-z', 'wai-cyclone', 'wained-down', 'wai-weekend-bootcamp', 'coach-s-choice', 'pilates', 'stretching', 'meditation', 'yoga', 'personal-training', 'curated-on-demand-group-or-personal-training'];
+const calendarLink = window.waiCalendar = ({ slug: of, name, start, mins }, look = 'btn g') => {
+  const ua = navigator.userAgent, apple = /iPhone|iPad|iPod|Macintosh/.test(ua), phone = /iPhone|iPad|iPod|Android/.test(ua);
+  const bare = start.replace(/[-:]/g, '') + '00', known = name && mins > 0, where = 'Route des Gorges, Petite Rivière Noire, Mauritius', list = [];
+  const end = known && new Date(Date.parse(start + ':00Z') + mins * 6e4).toISOString().slice(0, 16);
+  const add = (text, href, out) => list.push(`<a href="${esc(href)}"${out ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`);
+  if (known) add('Google Calendar', 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: name, dates: `${bare}/${end.replace(/[-:]/g, '')}00`, ctz: 'Indian/Mauritius', location: where }), true);
+  if (IN_FILE.includes(of)) { add(apple ? 'Apple Calendar' : phone ? 'My phone’s calendar' : 'Outlook app or another calendar', `/calendar.ics?class=${of}&start=${bare}${known ? `&mins=${mins}` : ''}`); if (apple) list.unshift(list.pop()); }
+  if (known && !phone) add('Outlook on the web', 'https://outlook.live.com/calendar/0/action/compose?' + new URLSearchParams({ rru: 'addevent', subject: name, startdt: `${start}:00+04:00`, enddt: `${end}:00+04:00`, location: where }), true);
+  return list.length ? `<details class="cal"><summary class="${look}">Add to my calendar</summary><p>${list.join('')}</p></details>` : '';
+};
 
 // Back from Wix: a booking finished on a Wix page opens the website with ?booked=<class>&start=20270104T074500
 // (sent by the Wix addition "WAI booking pages only"). Show what was booked, as after a booking made here.
@@ -239,12 +253,7 @@ function showBooked(wixSlug, start) {
   const at = /^(20\d\d)(\d\d)(\d\d)T(\d\d)(\d\d)\d\d$/.exec(start || '');
   const when = at && !isNaN(Date.parse(`${at[1]}-${at[2]}-${at[3]}T${at[4]}:${at[5]}Z`)) ? `${longDate(`${at[1]}-${at[2]}-${at[3]}`)} at ${at[4]}:${at[5]}` : '';
   const named = /^[a-z][a-z-]{1,40}$/.test(wixSlug);
-  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-  let calendar = when && named ? `/calendar.ics?class=${wixSlug}&start=${start}` : '';
-  if (calendar && known[0] && !apple) { // Android and Windows: Google Calendar, as on the Wix page
-    const end = new Date(Date.parse(`${at[1]}-${at[2]}-${at[3]}T${at[4]}:${at[5]}Z`) + minutes(known[0]) * 6e4).toISOString().replace(/[-:]|\.\d{3}Z/g, '');
-    calendar = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: known[0].name, dates: `${start}/${end}`, ctz: 'Indian/Mauritius', location: 'Route des Gorges, Petite Rivière Noire, Mauritius' });
-  }
+  const calendar = when && named ? calendarLink({ slug: wixSlug, name: known[0]?.name, start: `${at[1]}-${at[2]}-${at[3]}T${at[4]}:${at[5]}`, mins: known[0] && minutes(known[0]) }) : '';
   opener = null;
   box.showModal();
   document.documentElement.classList.add('bk-open');
@@ -252,7 +261,7 @@ function showBooked(wixSlug, start) {
     `${known[0] || when ? `<div class="bk-pick"><b>${esc(known[0]?.name || 'Your class')}</b>${when}</div>` : ''}
     <p>Your booking is done and you are back on the WAI website. Look for our confirmation email.</p>
     <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
-    <div class="btns"><button type="button" class="btn m" data-close>Done</button>${calendar ? `<a class="btn g" href="${esc(calendar)}"${calendar[0] === '/' ? '' : ' target="_blank" rel="noopener"'}>Add to my calendar</a>` : ''}${slots ? '<button type="button" class="btn g" data-all>Book another class</button>' : ''}</div>`);
+    <div class="btns"><button type="button" class="btn m" data-close>Done</button>${calendar}${slots ? '<button type="button" class="btn g" data-all>Book another class</button>' : ''}</div>`);
 }
 
 async function open(classSlug = '') {
