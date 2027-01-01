@@ -37,7 +37,7 @@ const details = { name: '', email: '', phone: '' }; // kept while the page is op
 const box = document.createElement('dialog');
 box.className = 'bk';
 box.setAttribute('aria-labelledby', 'bk-title');
-box.innerHTML = `<div class="bk-top"><button type="button" data-back aria-label="Back to the classes" hidden>&#8592;</button><h2 id="bk-title" tabindex="-1"></h2><button type="button" data-close aria-label="Close booking">&#215;</button></div><div class="bk-main"></div>`;
+box.innerHTML = `<div class="bk-top"><button type="button" data-back aria-label="Back to the classes" hidden>&#8592;</button><h2 id="bk-title" tabindex="-1"></h2><button type="button" data-close>Back to WAI</button></div><div class="bk-main"></div>`;
 document.body.append(box);
 const main = box.querySelector('.bk-main');
 const title = box.querySelector('h2');
@@ -54,7 +54,19 @@ async function whoIsIn() {
   const before = member?.memberId;
   member = await window.waiLogin?.().catch(() => null) || null;
   if (member?.memberId !== before) noPack = false;
+  checkPack();
   for (const id of ['name', 'email']) details[id] ||= member?.[id] || '';
+}
+
+// A client without a class left on a pack starts on paying at the studio. If Wix doesn't answer, the pack stays first: the server checks it again.
+async function checkPack() {
+  const who = member?.memberId;
+  if (!who) return;
+  const answer = await window.waiCall('POST', '/benefit-programs/v1/balances/query', { query: {} }).catch(() => null);
+  if (!answer || member?.memberId !== who) return;
+  noPack = !(answer.balances || []).some(b => b.poolInfo?.status === 'ACTIVE' && Number(b.amount?.available) >= 1);
+  const pay = box.querySelector('.bk-pay:not([data-touched])'); // the form may be open already; never change what someone chose
+  if (pay) pay.querySelector(`[value=${noPack ? 'studio' : 'pack'}]`).checked = true;
 }
 
 function screen(heading, html, canGoBack = false) {
@@ -168,7 +180,7 @@ async function send(form) {
   problem.textContent = '';
   let status = 0, answer = {};
   if (data.pay === 'pack') await whoIsIn(); // a fresh login token
-  const pack = data.pay === 'pack' && member ? { pay: 'pack', token: member.token, memberId: member.memberId } : {};
+  const pack = data.pay === 'pack' && member ? { pay: 'pack', token: member.token } : {};
   if (data.pay === 'pack' && !member) answer.error = 'signed_out';
   else try {
     const res = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: slot.id, ...details, places, fit: true, waiver: true, website: data.website, ...pack }) });
@@ -193,6 +205,7 @@ async function send(form) {
   if (answer.fields) return markErrors(form, answer.fields);
   if (answer.error === 'no_pack') {
     noPack = true;
+    form.querySelector('.bk-pay').dataset.touched = '';
     form.querySelector('[value=studio]').checked = true;
     problem.innerHTML = `Nothing was booked: we found no class left on a pack in your account. You can pay at the studio, or <a href="${WHATSAPP}">ask us on WhatsApp</a>.`;
     return;
@@ -215,6 +228,29 @@ function showDone(slot, places, status, withPack) {
     <p class="bk-soft">Route des Gorges, Petite Rivière Noire. Look for our confirmation email.</p>
     <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
     <div class="btns"><button type="button" class="btn m" data-close>Done</button><button type="button" class="btn g" data-all>Book another class</button></div>`);
+}
+
+// Back from Wix: a booking finished on a Wix page opens the website with ?booked=<class>&start=20270104T074500
+// (sent by the Wix addition "WAI booking pages only"). Show what was booked, as after a booking made here.
+function showBooked(wixSlug, start) {
+  const known = slots?.filter(s => s.slug === wixSlug) || [];
+  const at = /^(20\d\d)(\d\d)(\d\d)T(\d\d)(\d\d)\d\d$/.exec(start || '');
+  const when = at && !isNaN(Date.parse(`${at[1]}-${at[2]}-${at[3]}T${at[4]}:${at[5]}Z`)) ? `${longDate(`${at[1]}-${at[2]}-${at[3]}`)} at ${at[4]}:${at[5]}` : '';
+  const named = /^[a-z][a-z-]{1,40}$/.test(wixSlug);
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  let calendar = when && named ? `/calendar.ics?class=${wixSlug}&start=${start}` : '';
+  if (calendar && known[0] && !apple) { // Android and Windows: Google Calendar, as on the Wix page
+    const end = new Date(Date.parse(`${at[1]}-${at[2]}-${at[3]}T${at[4]}:${at[5]}Z`) + minutes(known[0]) * 6e4).toISOString().replace(/[-:]|\.\d{3}Z/g, '');
+    calendar = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: known[0].name, dates: `${start}/${end}`, ctz: 'Indian/Mauritius', location: 'Route des Gorges, Petite Rivière Noire, Mauritius' });
+  }
+  opener = null;
+  box.showModal();
+  document.documentElement.classList.add('bk-open');
+  screen('You’re booked',
+    `${known[0] || when ? `<div class="bk-pick"><b>${esc(known[0]?.name || 'Your class')}</b>${when}</div>` : ''}
+    <p>Your booking is done and you are back on the WAI website. Look for our confirmation email.</p>
+    <p class="bk-soft"><b>Change or cancel:</b> tap <b>Manage Booking</b> in the email, ${RULE.replace('message us on WhatsApp', `<a href="${WHATSAPP}">message us on WhatsApp</a>`)}</p>
+    <div class="btns"><button type="button" class="btn m" data-close>Done</button>${calendar ? `<a class="btn g" href="${esc(calendar)}"${calendar[0] === '/' ? '' : ' target="_blank" rel="noopener"'}>Add to my calendar</a>` : ''}${slots ? '<button type="button" class="btn g" data-all>Book another class</button>' : ''}</div>`);
 }
 
 async function open(classSlug = '') {
@@ -241,6 +277,15 @@ const fromHash = () => {
   else location.replace('#timetable'); // no window to show: go to the class picker and timetable
 };
 const ready = load().catch(() => {}).then(fromHash);
+
+const returned = new URLSearchParams(location.search);
+if (returned.has('booked')) {
+  const [was, start] = [returned.get('booked'), returned.get('start')];
+  returned.delete('booked');
+  returned.delete('start');
+  history.replaceState(null, '', location.pathname + (returned.size ? '?' + returned : '') + location.hash); // a reload doesn't show it again
+  Promise.race([ready, new Promise(r => setTimeout(r, 4000))]).then(() => showBooked(was, start));
+}
 
 document.addEventListener('click', e => {
   const link = e.target.closest?.('a');
@@ -269,6 +314,7 @@ box.addEventListener('input', e => {
   e.target.setAttribute('aria-invalid', false);
   main.querySelector(`#bk-${e.target.name}-err`).textContent = '';
 });
+box.addEventListener('change', e => { if (e.target.name === 'pay') e.target.closest('.bk-pay').dataset.touched = ''; });
 box.addEventListener('submit', e => { e.preventDefault(); send(e.target); });
 box.addEventListener('close', () => {
   chosen = null;

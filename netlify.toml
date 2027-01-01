@@ -1,6 +1,19 @@
 [build]
   publish = "."
 
+# Protection for every page. No other website may show WAI inside itself (a trick to steal taps and passwords), and a page may only load code from,
+# and send data to, the addresses listed here. Add an address when a page needs a new outside service, or the browser blocks it without a word.
+# www.google.com and www.gstatic.com are the "I'm not a robot" box. Frames stay open because signing in goes through a hidden Wix page
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://www.wixapis.com https://www.google.com; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
 # Installed app: phones must always check for the newest version of these files
 [[headers]]
   for = "/manifest.webmanifest"
@@ -22,12 +35,11 @@
   [headers.values]
     X-Robots-Tag = "noindex"
 
-# Team reports: figures come from /api/team after sign-in. Never shown inside another website
+# Team reports: figures come from /api/team after sign-in
 [[headers]]
   for = "/team/*"
   [headers.values]
     X-Robots-Tag = "noindex"
-    X-Frame-Options = "DENY"
     Cache-Control = "public, max-age=0, must-revalidate"
 
 # Google Play app: proves that the app com.waifitness.app belongs to this website, so it opens without an address bar.
@@ -37,3 +49,8 @@
   [headers.values]
     Content-Type = "application/json"
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Previews of a pull request show the real website while the public one is offline. They only open for someone signed in to Anamore's Netlify.
+# Goes together with back-soon.js, and does nothing once that file is gone.
+[context.deploy-preview]
+  command = "rm -f netlify/edge-functions/back-soon.js"

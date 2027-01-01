@@ -33,11 +33,11 @@ nav{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}nav [aria-pressed=true]{ba
 .days{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line)}.days span{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}.days i{display:block;width:100%;max-width:24px;margin:0 auto;height:var(--h);min-height:1px;background:var(--bar);border-radius:4px 4px 0 0}
 .days span:is(:hover,:focus)::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:15px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:2}.days span:nth-child(-n+5)::after{left:0;transform:none}.days span:nth-last-child(-n+5)::after{left:auto;right:0;transform:none}
 .ends{display:flex;justify-content:space-between}
-.flt{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}.flt select{max-width:100%}
+.flt{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}.flt select{max-width:100%}.flt input{font:inherit;min-height:44px;flex:1 1 220px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
 .list{border-top:1px solid var(--line)}.list>*{border-bottom:1px solid var(--line);padding:8px 0}
 summary,.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;list-style:none}summary{cursor:pointer;min-height:44px}summary::-webkit-details-marker{display:none}summary>:last-child,.row>:last-child{text-align:right}summary small,.row small{display:block}
 summary b::before{content:"+ ";color:var(--soft)}[open]>summary b::before{content:"– "}
-.ppl{margin:6px 0 4px;padding:10px 14px;background:var(--pale);border-radius:10px;display:grid;gap:4px}.ppl span{display:flex;justify-content:space-between;gap:12px}
+.ppl{margin:6px 0 4px;padding:10px 14px;background:var(--pale);border-radius:10px;display:grid;gap:4px}.ppl small{display:block}.todo summary>b{text-align:left}.todo{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:4px 14px 8px;margin:16px 0}.fu{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0}.fu small{display:block}.ppl>span,.ppl details>span{display:flex;justify-content:space-between;gap:12px}
 h3{font-size:18px;margin:18px 0 4px}
 .ask{display:grid;gap:14px;max-width:560px}.ask label{display:grid;gap:4px;font-weight:600}.ask input,.ask textarea{font:inherit;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.ask select{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ask .btn{justify-self:start;cursor:pointer}
 .sg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;display:grid;gap:6px}.sg p{margin:0}.sg .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.sg .go .btn{cursor:pointer}.warn{border-left:4px solid var(--orange);padding-left:10px}
@@ -46,6 +46,7 @@ h3{font-size:18px;margin:18px 0 4px}
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){html{zoom:1.12}}
 </style>
 <script src="/fit.js"></script>
+<script src="/away.js"></script>
 </head>
 <body>
 <header><a href="/" aria-label="WAI home page"><img src="/images/logo.png" alt="Wellness Athletics Integrated"></a><div><a class="lk" href="/#account">My account</a><button class="lk" id="out" hidden>Sign out</button></div></header>
@@ -67,18 +68,19 @@ let month=new Date(Date.now()+4*3600e3).toISOString().slice(0,7),tab='over',R,tu
 if(/^20\d\d-(0[1-9]|1[0-2])$/.test(q.get('month')))month=q.get('month');
 const move=n=>{const d=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-1+n,1));month=d.toISOString().slice(0,7);load()};
 $('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
-$('#out').onclick=()=>{waiSignOut();try{localStorage.removeItem('wai-team')}catch{};load()};
-if(location.hash==='#timetable')tab='plan';
+$('#out').onclick=()=>{waiSignOut();try{localStorage.removeItem('wai-team')}catch{}};
+addEventListener('wai-login',()=>load());
+const HASH={'#timetable':'plan','#clients':'who','#access':'access'};tab=HASH[location.hash]||tab;
 
-const wall=t=>{R=null;$('#msg').innerHTML=t;$('#msg').hidden=false;$('#tabs').hidden=$('#demo').hidden=$('#month').hidden=true;$('#view').innerHTML=''};
+const wall=t=>{R=null;$('#msg').innerHTML=t;$('#msg').hidden=false;C=P=A=null;$('#tabs').hidden=$('#demo').hidden=$('#month').hidden=true;$('#view').innerHTML=''};
 async function load(){const mine=++turn;$('#mname').textContent=date(month+'-01',{weekday:undefined,day:undefined,month:'long',year:'numeric'});$('#view').style.opacity=.5;
  try{const me=as?null:await waiLogin();if(mine!==turn)return;$('#out').hidden=!me;
-  if(!me&&!as)return wall('<p>Please sign in first. It is the same sign-in as for your bookings.</p><p><a class="btn" href="/#account">Sign in</a></p>');
+  if(!me&&!as)return wall('<p>Please sign in first. It is the same sign-in as for your bookings. To protect clients’ details, team accounts sign out after 12 hours without use.</p><p><a class="btn" href="/#account">Sign in</a></p>');
   const r=await fetch('/api/team?month='+month+(as?'&as='+encodeURIComponent(as):''),{headers:me?{authorization:me.token}:{}});if(mine!==turn)return;
   if(r.status===401)return wall('<p>Please sign in again.</p><p><a class="btn" href="/#account">Sign in</a></p>');
-  if(r.status===403)return wall('<p>You are signed in, but this page is only for the WAI team. If you are in the team, ask WAI to add you.</p>');
-  if(!r.ok)throw 0;const j=await r.json();if(mine!==turn)return;R=j;if(!as)try{localStorage.setItem('wai-team',1)}catch{}
-  $('#msg').hidden=true;$('#month').hidden=$('#tabs').hidden=false;$('#demo').hidden=!R.sample;pick={title:'',coach:'',when:''};P=null;draw();
+  if(r.status===403)return wall('<p>You are signed in, but this page is only for the WAI team. If you are in the team, WAI still has to confirm your access.</p><p><a class="btn" href="/#account">My account</a></p>');
+  if(!r.ok)throw 0;const j=await r.json();if(mine!==turn)return;R=j;if(!as)waiTeam();if(!as)try{localStorage.setItem('wai-team',1)}catch{}
+  $('#msg').hidden=true;$('#month').hidden=$('#tabs').hidden=false;$('#demo').hidden=!R.sample;pick={title:'',coach:'',when:''};P=C=A=null;draw();
  }catch{if(mine===turn){wall('<p>The figures could not be loaded just now.</p><p><button id="again">Try again</button></p>');$('#again').onclick=load}}
  finally{if(mine===turn)$('#view').style.opacity=1}}
 
@@ -113,22 +115,59 @@ visits(){const l=(R.visits||[]).slice().sort((a,b)=>a.date<b.date?-1:1),all=sum(
  return tiles([[all,'visits to the website'],[Math.round(all/l.length),'a day on average'],[sum(book,x=>x[1]),'taps on a Book button']])+`<h2>Visits each day</h2><div class="days">${l.map(d=>`<span tabindex="0" data-t="${date(d.date)}: ${+d.visits}" aria-label="${date(d.date)}: ${+d.visits} visits"><i style="--h:${d.visits/top*100}%"></i></span>`).join('')}</div><div class="ends"><small>${date(l[0].date)}</small><small>highest day: ${top}</small><small>${date(l[l.length-1].date)}</small></div><div class="cols"><div><h2>Where they came from</h2>${bars(share(add('from'),n=>n))}</div><div><h2>Country</h2>${bars(share(add('country'),n=>{try{return n==='??'?'Unknown':land.of(n)}catch{return n}}))}</div><div><h2>Taps on Book</h2>${bars(share(book,n=>B[n]||n))}</div></div><p class="soft" style="margin-top:16px">Counted without cookies and without anything about the person. Someone who visits twice counts twice. The team’s own visits are left out once they have opened this page.</p>`}};
 
 const chosen=()=>R.classes.filter(c=>(!pick.title||c.title===pick.title)&&(!pick.coach||c.coach===pick.coach)&&(!pick.when||(pick.when==='Held'?held(c):!held(c)&&!c.cancelled)));
-const TABS={over:'Overview',list:'Classes',coach:'Coaches',money:'Money',visits:'Website visits',plan:'Timetable'};
-function draw(){const t=Object.keys(TABS).filter(k=>R.all||k==='over'||k==='list');if(!t.includes(tab))tab='over';
- $('#tabs').innerHTML=t.map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${!R.all&&k==='list'?'My classes':TABS[k]}</button>`).join('');
- $('#month').hidden=tab==='plan';
- $('#view').innerHTML=!R.all&&!R.coach?'<p style="margin-top:16px">You have no classes in this month.</p>':V[tab]()}
+const TABS={over:'Overview',who:'Clients',list:'Classes',coach:'Coaches',money:'Money',visits:'Website visits',plan:'Timetable',access:'Team access'};
+function draw(){const t=Object.keys(TABS).filter(k=>R.all||k==='over'||k==='list'||k==='who');if(!t.includes(tab))tab='over';
+ $('#tabs').innerHTML=t.map(k=>`<button data-t="${k}" aria-pressed="${k===tab}">${!R.all&&k==='list'?'My classes':!R.all&&k==='who'?'My clients':TABS[k]}${k==='access'&&R.waiting?` (${R.waiting})`:''}</button>`).join('');
+ $('#month').hidden=tab==='plan'||tab==='who'||tab==='access';
+ $('#view').innerHTML=!R.all&&!R.coach&&tab!=='who'?'<p style="margin-top:16px">You have no classes in this month.</p>':V[tab]();if($('#cl'))rows()}
 $('#tabs').addEventListener('click',e=>{const k=e.target.dataset.t;if(k){tab=k;draw()}});
 $('#view').addEventListener('change',e=>{const k=e.target.dataset.f;if(k){pick[k]=e.target.value;draw();$(`[data-f="${k}"]`).focus()}});
 $('#view').addEventListener('click',e=>{const k=e.target.dataset.csv;if(!k)return;
  const T={classes:()=>[['Date','Time','Class',...(R.all?['Coach']:[]),'Places','Booked','Came','Did not come','Cancelled bookings','Income Rs','Share Rs','Class cancelled'],...chosen().map(c=>[c.start.slice(0,10),c.start.slice(11),c.title,...(R.all?[c.coach]:[]),c.places,c.booked,c.came,c.absent,c.left,c.income,c.share??'',c.cancelled?'yes':''])],
   coaches:()=>[['Coach','Date','Time','Class','Booked','Income Rs','Share Rs'],...R.classes.filter(held).sort((a,b)=>a.coach.localeCompare(b.coach)||(a.start<b.start?-1:1)).map(c=>[c.coach||'No coach set',c.start.slice(0,10),c.start.slice(11),c.title,c.booked,c.income,c.share??''])],
+  clients:()=>[['Name','Email','Phone','Joined','Last sign-in','Age group','Gender','Preferred training','Preferred time','Packs bought','Classes left','Packs not paid','Next class','Last class','Held and not paid'],...found().map(c=>[c.name,c.email,c.phone&&'\u00a0'+c.phone,c.joined,c.seen,c.age,c.gender,c.training,c.time,...(c.packs?[c.packs.length,left(c),c.packs.filter(p=>!p.paid).length]:['','','']),...(c.recent?[c.recent.next.replace('T',' '),c.recent.last.replace('T',' '),c.recent.owed]:['','',''])])],
   money:()=>[['Date','What','Client','Amount Rs','How'],...R.money.map(m=>[m.date,m.item,m.who,m.amount,m.how])]};
  // a name that starts with = + - @ would run as a formula in Excel, so it gets a ' in front
  const cell=v=>typeof v==='number'?v:'"'+String(v).replace(/^[=+\-@\t]/,"'$&").replace(/"/g,'""')+'"';
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T[k]().map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`wai-${k}-${month}${R.sample?'-example':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T[k]().map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`wai-${k}-${k==='clients'?new Date(Date.now()+4*3600e3).toISOString().slice(0,10):month}${R.sample?'-example':''}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)});
 addEventListener('storage',e=>{if(e.key==='wai-login')load()});
-addEventListener('hashchange',()=>{if(location.hash==='#timetable'&&R){tab='plan';draw()}});
+addEventListener('hashchange',()=>{if(HASH[location.hash]&&R){tab=HASH[location.hash];draw()}});
+
+// Clients: everyone with an account who is not in the team. The server (/api/clients) sends all of them to the head coach and the Executive Team, and an outside coach only their own
+let C=null,find='';
+const plain=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const found=()=>{const w=plain(find).split(/\s+/).filter(Boolean);return C.filter(c=>{const t=plain([c.name,c.email,c.phone,c.age,c.gender,c.training,c.time].join(' '));return w.every(x=>t.includes(x))})};
+// 8 digits without a country code is a number in Mauritius
+const intl=p=>{const d=p.replace(/\D/g,'').replace(/^00/,'');return d.length===8&&!/^\s*(\+|00)/.test(p)?'230'+d:d};
+const day1=d=>d?date(d,{weekday:undefined,year:'numeric'}):'';
+// Who needs a message, from what the server sent. Nothing is guessed when packs or bookings are missing
+const today=()=>new Date(Date.now()+4*3600e3).toISOString().slice(0,10),ago=(a,b)=>Math.round((Date.parse(b.slice(0,10))-Date.parse(a.slice(0,10)))/864e5);
+const todo=c=>{const t=today(),l=[],r=c.recent;
+ if(r?.owed)l.push(`${r.owed} class${r.owed===1?'':'es'} not paid`);
+ for(const p of c.packs||[])if(p.open){if(!p.paid)l.push('pack not paid');if(p.left!==null&&p.left<=2)l.push(p.left?`only ${p.left} left in pack`:'pack used up');else if(p.left&&p.until&&ago(t,p.until)<=14)l.push(`pack ends ${day1(p.until)}, ${p.left} left`)}
+ if(r&&!r.next){if(r.last){if(ago(r.last,t)>14)l.push(`last came ${ago(r.last,t)} days ago, nothing booked`)}else if(R.all&&c.joined&&ago(c.joined,t)<=30)l.push('new, nothing booked yet')}
+ return l};
+const follow=()=>{const l=C.map(c=>[c,todo(c)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length),li=([c,t])=>`<button class="fu" data-open="${esc(c.id)}"><b>${esc(c.name||c.email||'No name')}</b><small>${esc(t.join('. '))}</small></button>`;
+ return l.length?`<details class="todo" open><summary><b>To follow up (${l.length})</b></summary>${l.slice(0,5).map(li).join('')}${l.length>5?`<details><summary><b>${l.length-5} more</b></summary>${l.slice(5).map(li).join('')}</details>`:''}</details>`:''};
+// packs is null when Wix did not send them: say so, never "no packs"
+const left=c=>c.packs&&sum(c.packs.filter(p=>p.open),p=>p.left);
+const packLine=c=>!c.packs?'packs not loaded':!c.packs.length?'no pack':`${c.packs.length} pack${c.packs.length===1?'':'s'} bought, ${left(c)} left`;
+const packRow=p=>`<span><span>${esc(p.name)}<small>bought ${day1(p.bought)}${p.paid?'':', <b>not paid</b>'}</small></span><span style="text-align:right">${p.left===null?'no count yet':p.open?`<b>${p.left} of ${p.of} left</b>`:'ended'}<small>${p.until?(p.open?'use by ':'ended ')+day1(p.until):''}</small></span></span>`;
+const classRow=c=>`<span><span>${esc(c.title)}<small>${date(c.start)} ${c.start.slice(11)}${c.held?'':', to come'}</small></span><span style="text-align:right">${{paid:'Paid',pack:'Pack',refunded:'Refunded',unpaid:'<b>Not paid</b>'}[c.pay]}<small>${CAME(c.came)}</small></span></span>`;
+const classBox=l=>{const n=f=>l.filter(f).length,un=n(c=>c.pay==='unpaid');return `<div class="tiles">${[[l.length,'classes booked'],[n(c=>c.pay==='paid'||c.pay==='pack'),'paid or from a pack'],[un,'not paid'],[n(c=>!c.held),'still to come']].map(([v,t])=>`<div><b>${v}</b><small>${t}</small></div>`).join('')}</div>${l.length?`<div class="ppl">${l.slice(0,10).map(classRow).join('')}${l.length>10?`<details><summary><b>${l.length-10} older</b></summary>${l.slice(10).map(classRow).join('')}</details>`:''}</div>`:''}`};
+const client=c=>{const n=c.phone&&intl(c.phone),i=[['Phone',c.phone],['Email',c.email],['Age group',c.age],['Gender',c.gender],['Training',c.training],['Time',c.time],['Next class',c.recent?(c.recent.next?at(c.recent.next):'nothing booked'):'not loaded'],['Last class',c.recent?(c.recent.last?at(c.recent.last):`none in 90 days`):'not loaded'],['Joined',day1(c.joined)],['Last sign-in',day1(c.seen)]];
+ return `<details data-id="${esc(c.id)}"><summary><span><b>${esc(c.name||c.email||'No name')}</b><small>${esc([c.training,c.time].filter(Boolean).join(', ')||c.email)}</small></span><small>${c.blocked?'Blocked. ':''}${packLine(c)}</small></summary><h3>${R.all?'Classes':'My classes'}</h3><div data-classes><p class="soft">Getting the classes…</p></div><h3>Packs</h3><div class="ppl">${!c.packs?'<span>The packs could not be loaded just now.</span>':c.packs.map(packRow).join('')||'<span>No pack bought yet.</span>'}</div><h3>Details</h3><div class="ppl">${i.map(([k,v])=>`<span><small>${k}</small><span style="overflow-wrap:anywhere;text-align:right">${esc(v||'not given')}</span></span>`).join('')}</div><div class="flt" style="margin:8px 0">${n?`<a class="btn" href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:+${n}">Call</a>`:''}${c.email?`<a class="btn" href="mailto:${esc(encodeURIComponent(c.email))}">Email</a>`:''}</div></details>`};
+const ask=async id=>{const me=as?null:await waiLogin(),u=new URLSearchParams({...(as&&{as}),...(id&&{id})}),r=await fetch('/api/clients?'+u,{headers:me?{authorization:me.token}:{}});if(!r.ok)throw 0;return r.json()};
+$('#view').addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(!id)return;if(find){find='';$('#find').value='';rows()}const d=[...document.querySelectorAll('#cl details')].find(x=>x.dataset.id===id);d.open=true;d.scrollIntoView({block:'start'})});
+// one client's classes are fetched when the name is opened. "toggle" does not bubble, so it is caught on the way down
+$('#view').addEventListener('toggle',async e=>{const d=e.target,id=d.dataset?.id,box=d.querySelector?.('[data-classes]');if(!id||!box||!d.open||d.dataset.got)return;d.dataset.got=1;
+ try{const j=await ask(id);box.innerHTML=classBox(j.classes)}catch{delete d.dataset.got;box.innerHTML='<p>The classes could not be loaded just now. Close this name and open it again.</p>'}},true);
+const rows=()=>{const l=found();$('#cn').textContent=`${l.length} of ${C.length} client${C.length===1?'':'s'}. Tap a name for the details.`;$('#cl').innerHTML=l.map(client).join('')||`<p class="soft">${C.length?'Nobody matches this search.':R.all?'Nobody has created an account yet.':'No clients in your classes yet.'}</p>`};
+V.who=()=>{if(!C){getClients();return '<p class="soft" style="margin-top:16px">Getting the clients…</p>'}
+ return `${follow()}<div class="flt"><input id="find" type="search" value="${esc(find)}" aria-label="Search clients" placeholder="Name, phone, Pilates…" autocomplete="off">${R.all?'<button data-csv="clients">Download for Excel</button>':''}</div><p class="soft" id="cn" role="status"></p><div class="list" id="cl"></div><p class="soft" style="margin-top:14px">${R.all?'Everyone who created an account on the website, newest first.':'Clients with an account who booked your classes in the last 90 days or have booked one to come. You see their bookings in your classes only.'} Private: please use these details for WAI only.</p>`};
+async function getClients(){const mine=turn;let j;try{j=await ask()}catch{}
+ if(mine!==turn)return;if(j)C=j.clients;if(tab!=='who')return;if(C)draw();else $('#view').innerHTML='<p style="margin-top:16px">The clients could not be loaded just now.</p><p><button data-again>Try again</button></p>'}
+$('#view').addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value;rows()}});
 
 // Timetable changes: a suggestion from the team, and the answer of a manager. The server (/api/suggest) decides who may do what
 let P=null,said='';
@@ -171,12 +210,41 @@ $('#view').addEventListener('submit',async e=>{const f=e.target;if(f.id!=='ask')
  let r={};try{r=await api({action:'suggest',kind:f.kind.value,scope:f.scope.value,classId:c?.id,start:c?.start,date:f.date.value,toDate:f.toDate.value,toTime:f.toTime.value,what:f.what.value,why:f.why.value})}catch{}
  if(!r.ok){b.disabled=false;msg.textContent=r.error==='gone'?'This class has just changed in Wix. Open this page again and choose it once more.':r.error==='form'?'Please check the dates and the time. The new time must be different, and not in the past.':'This was not sent. Please try again in a minute.';return}
  swapIn(r.item);said=`Sent. <a href="https://wa.me/?text=${encodeURIComponent('Timetable suggestion for WAI: '+says(r.item)+' Answer it here: https://wai-fitness.com/team/#timetable')}" target="_blank" rel="noopener">Tell a manager on WhatsApp</a>`;draw();$('#ask [role=status]').scrollIntoView({block:'center'});said=''});
-$('#view').addEventListener('click',async e=>{if('again' in e.target.dataset){P=null;return draw()}
+$('#view').addEventListener('click',async e=>{if('again' in e.target.dataset){P=A=null;return draw()}
  const a=e.target.dataset.do;if(!a)return;const box=e.target.closest('.sg'),s=P.list.find(s=>s.id===box.dataset.id),msg=box.querySelector('[role=status]'),all=box.querySelectorAll('button');
  all.forEach(b=>b.disabled=true);msg.textContent=a==='approve'&&s.kind!=='other'&&!s.now?.booked?'Changing it in Wix. This can take 20 seconds…':'One moment…';
  let r={};try{r=await api({action:a,id:s.id,note:box.querySelector('[data-note]')?.value,seen:s.now?.booked})}catch{}
  if(r.item)swapIn(r.item);if(r.ok||r.item){draw();const n=[...document.querySelectorAll('.sg')].find(x=>x.dataset.id===s.id)?.querySelector('[role=status]');if(n&&!r.ok)n.textContent=r.error==='booked'?'Someone has booked in the meantime. Please look again.':r.error==='answered'?'Someone has already answered this.':'';if(r.ok&&a==='approve'&&r.item.status==='done')P.classes&&getPlan();return}
  all.forEach(b=>b.disabled=false);msg.textContent='That did not work. Open this page again to see where it stands.'});
+
+// Team access, for the Executive Team and the head coach: who asked for a role, who has one, and giving one to somebody who only made a client account. The server (/api/access) decides; this only shows it
+let A=null,told='';
+const acc=async body=>{const me=as?null:await waiLogin(),r=await fetch('/api/access'+(as?'?as='+encodeURIComponent(as):''),{method:body?'POST':'GET',headers:{...(me&&{authorization:me.token}),'content-type':'application/json'},body:body&&JSON.stringify(body)});return{ok:r.ok,...await r.json().catch(()=>({}))}};
+const ROLE={manager:'Executive Team','head-coach':'Head coach',coach:'Coach'},titled=r=>ROLE[r]||(r?`Coach, linked to ${A.coaches.find(c=>c.role===r)?.name||'a coach who is no longer in Wix'}`:'');
+const SEES={manager:'Sees every client, all income and the reports, answers timetable suggestions, and can approve people here.','head-coach':'Sees every client, all income and the reports, suggests timetable changes, and can approve people here.',coach:'Sees only the clients, classes and income of the coach you choose in Wix.'};
+const roleBox=(k,r)=>`<label>Role<select data-role>${Object.entries(ROLE).map(([v,n])=>`<option value="${v}"${v===k?' selected':''}>${n}</option>`).join('')}</select></label><label data-link${k==='coach'?'':' hidden'}>Which coach in Wix?<select data-coach><option value="">Choose the coach…</option>${A.coaches.map(c=>`<option value="${esc(c.role)}"${c.role===r?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label><small data-sees>${SEES[k]}</small>`;
+const whoIs=x=>`<p><b>${esc(x.name||'No name')}</b><br><span style="overflow-wrap:anywhere">${esc(x.email)}</span></p>${x.gone?'<p class="warn">This account no longer exists in Wix.</p>':x.verified?'':'<p class="warn">This email address is not confirmed yet. Speak to the person before you say yes.</p>'}`;
+const past1=x=>x.answeredAt?`<small>${{approved:'Approved',declined:'Declined',removed:'Access removed'}[x.status]} by ${esc(x.answeredBy||'no name')}, ${date(x.answeredAt)}</small>`:'';
+const askCard=x=>`<div class="sg ask" data-acc="${esc(x.id)}">${whoIs(x)}<small>Asked for ${esc(ROLE[x.asked]||'a role')} on ${date(x.at)}</small>${roleBox(x.asked)}<div class="go"><button class="btn" data-ac="approve">Approve</button><button data-ac="decline">Decline</button></div><p role="status"></p></div>`;
+const teamCard=x=>x.id===A.me?`<div class="row"><span><b>${esc(x.name||x.email)}</b><small>${esc(titled(x.role))}</small></span><small>This is you</small></div>`:`<details data-acc="${esc(x.id)}"><summary><span><b>${esc(x.name||x.email)}</b><small>${esc(titled(x.role))}</small></span><small>Change</small></summary><div class="ask" style="padding:6px 0 10px">${whoIs(x)}${past1(x)}${roleBox(x.role.startsWith('coach-')?'coach':x.role,x.role)}<div class="flt" style="margin:0"><button class="btn" data-ac="approve">Save the role</button><button data-ac="remove">Remove access</button></div><p role="status"></p></div></details>`;
+V.access=()=>{if(!A){getAccess();return '<p class="soft" style="margin-top:16px">Getting the team…</p>'}
+ const by=k=>A.list.filter(x=>x.status===k),w=by('waiting'),t=by('approved'),no=[...by('declined'),...by('removed')],o=[...no,...A.others];
+ return `<p role="status" id="told" style="margin:16px 0 0">${esc(told)}</p><h2>Waiting for you</h2><p class="soft">The Executive Team or the head coach can answer, one yes is enough. Clients need no approval. Say yes here only to people you know, after they told you that this is their account.</p>${w.map(askCard).join('')||'<p>Nobody is waiting.</p>'}
+ <h2>In the team</h2><div class="list">${A.owners.map(x=>`<div class="row"><span><b>${esc(x.name)}</b><small>${esc(ROLE[x.role]||'Coach')}</small></span><small>${x.id===A.me?'This is you':'Cannot be changed here'}</small></div>`).join('')}${t.map(teamCard).join('')}</div>
+ <h2>Give a role to another account</h2><p class="soft">For someone who created a client account, or whom you declined or removed before.</p>${o.length?`<div class="sg ask" data-acc><label>Account<select data-pick><option value="">Choose the person…</option>${o.map(x=>`<option value="${esc(x.id)}">${esc([x.name,x.email].filter(Boolean).join(', '))}${x.status?` (${x.status})`:''}</option>`).join('')}</select></label>${roleBox('coach')}<div class="go"><button class="btn" data-ac="approve">Give access</button></div><p role="status"></p></div>`:'<p>There are no other accounts.</p>'}
+ ${no.length?`<details><summary><b>Declined or removed (${no.length})</b></summary><div class="list">${no.map(x=>`<div class="row"><span>${esc(x.name||x.email)}<small>${esc(x.email)}</small></span>${past1(x)}</div>`).join('')}</div></details>`:''}`};
+async function getAccess(){let j;try{j=await acc()}catch{}if(j?.ok){A=j;R.waiting=A.list.filter(x=>x.status==='waiting').length}if(tab!=='access')return;if(A)draw();else $('#view').innerHTML='<p style="margin-top:16px">The team could not be loaded just now.</p><p><button data-again>Try again</button></p>'}
+$('#view').addEventListener('change',e=>{if(!e.target.matches('[data-role]'))return;const box=e.target.closest('[data-acc]'),k=e.target.value;box.querySelector('[data-link]').hidden=k!=='coach';box.querySelector('[data-sees]').textContent=SEES[k]});
+$('#view').addEventListener('click',async e=>{const b=e.target,a=b.dataset.ac;if(!a)return;
+ const box=b.closest('[data-acc]'),msg=box.querySelector('[role=status]'),id=box.dataset.acc||box.querySelector('[data-pick]').value,x=[...A.list,...A.others].find(x=>x.id===id);if(!x){msg.textContent='Please choose the person first.';return}
+ let role=box.querySelector('[data-role]').value;if(a==='approve'&&role==='coach'&&!(role=box.querySelector('[data-coach]').value)){msg.textContent='Please choose which coach in Wix this is.';return}
+ if(a==='remove'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove access';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.sure;b.textContent='Remove access'}},6000);return}
+ const all=box.querySelectorAll('button');all.forEach(y=>y.disabled=true);msg.textContent='One moment…';
+ let r={};try{r=await acc({action:a,id,role,email:x.email,spoke:b.dataset.spoke===id})}catch{}
+ if(r.ok){const n=x.name||x.email;A.others=A.others.filter(y=>y.id!==id);A.list=[{...x,...r.item,role:r.item.role},...A.list.filter(y=>y.id!==id)];R.waiting=A.list.filter(y=>y.status==='waiting').length;C=null;
+  told=a==='approve'?`${n} now has access: ${titled(role)}.`:a==='decline'?`${n} was declined and stays a client.`:`${n} no longer has team access and is a client again.`;draw();told='';$('#told').scrollIntoView({block:'center'});return}
+ all.forEach(y=>y.disabled=false);if(r.error==='unconfirmed'){b.dataset.spoke=id;msg.textContent=`Nobody has confirmed the address ${x.email} yet, so anyone could have typed it. Speak to ${x.name||'this person'} first. If this is their account, tap the button again.`;return}
+ msg.textContent={changed:'This person has just changed their email address. Open this page again and check who it is.',answered:'This was changed on another screen. Open this page again.',gone:'This account no longer exists.',self:'You cannot change your own access. Ask another person in the team.',coach:'This coach is no longer in Wix, or two coaches there have the same name.'}[r.error]||'That did not work. Please try again in a minute.'});
 load();
 }
 </script>
