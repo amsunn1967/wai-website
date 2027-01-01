@@ -60,10 +60,12 @@ const PEOPLE = [
   ['Chloé Example', 'chloe@example.com', '+23050000003', -50, -2, '45 to 54', 'Woman', 'Pilates', 'Saturday', [pack('20-class pack', -10, 80, 18, 20, true, false)], [['WAI Weekend Bootcamp', 5, '10:00', 'unpaid', null, 'coach-a'], ['X WAI Z', -3, '07:45', 'pack', true, 'head']]],
   ['Dev Example', 'dev@example.com', '50000004', -55, -5, '18 to 24', 'Prefer not to say', 'Functional fitness (coach’s choice)', 'Any time', [pack('10-class pack', -52, 8, 2, 10)], [['WAIned Down', 2, '17:45', 'pack', null, 'coach-a'], ['WAIned Down', -5, '17:45', 'pack', true, 'coach-a']]],
   ['Elena Example', 'elena@example.com', '', -3, -3, '', '', '', '', [], []],
+  ['Eva Example', 'eva@example.com', '+23050000006', -6, -1, '', '', '', '', [], [['X WAI Z', 4, '07:45', 'unpaid', null, 'head']], 'team'],
+  ['Farid Example', 'farid@example.com', '+23050000007', null, null, '', '', '', '', [], [['WAI Cyclone', 3, '09:00', 'unpaid', null, 'coach-a']], 'guest'],
 ];
 const theirs = (i, who) => (PEOPLE[i]?.[10] || []).filter(c => who.all || c[5] === who.coach).map(([title, n, at, pay, came]) => ({ title, start: from(n) + 'T' + at, held: n < 0, pay, came }));
 export const sampleClasses = (id, who) => theirs(+id.replace('demo-', ''), who);
-export const sampleClients = who => PEOPLE.map(([name, email, phone, joined, seen, age, gender, training, time, packs], i) => ({ id: 'demo-' + i, name, email, phone, joined: from(joined), seen: from(seen), blocked: false, age, gender, training, time, packs, recent: summary(theirs(i, who).map(c => ({ ...c, contact: 'x' }))).x || { next: '', last: '', owed: 0 } }))
+export const sampleClients = who => PEOPLE.map(([name, email, phone, joined, seen, age, gender, training, time, packs, , kind], i) => ({ id: 'demo-' + i, name, email, phone, joined: joined === null ? '' : from(joined), seen: seen === null ? '' : from(seen), blocked: false, team: kind === 'team', guest: kind === 'guest', age, gender, training, time, packs, recent: summary(theirs(i, who).map(c => ({ ...c, contact: 'x' }))).x || { next: '', last: '', owed: 0 } }))
   .filter((c, i) => who.all || theirs(i, who).length);
 
 // Made-up accounts for the page where the team is approved. team-3 is the one who looks when the test copy is opened as head coach
