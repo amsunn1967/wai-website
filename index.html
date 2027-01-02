@@ -367,6 +367,7 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:17px}
 .src{font-size:16px;color:var(--soft)}.src a{font-weight:600}
 
 /* resources */
+.care{max-width:820px;padding:20px 22px;border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:14px;background:var(--panel)}.care p{margin:0 0 10px}.care .btns{margin-top:14px}.care .btn{padding:0 14px}.care+.fold{margin-top:16px}
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
 .res li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column}
 .res h3{font-size:19px;margin-bottom:4px}
@@ -978,11 +979,15 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <p>Podcasts to listen to and articles to read between sessions, on strength, VO2 max, sleep, menopause, nutrition and happiness.</p></div>
  </div>
  <div class="wrap">
+  <!-- always visible: the lists below are folded on phones -->
+  <div class="care" id="resnote"><p><b>A few things we found interesting.</b></p>
+   <p>These resources are publicly available and made by other people, not by WAI. Please read them with caution: sharing them is not an endorsement by our team, and they don’t replace medical advice.</p>
+   <p>Seen something worth sharing? Send it to us on WhatsApp and we may add it here.</p>
+   <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20found%20something%20interesting%20for%20the%20website.%0ALink%3A%20%0AWhy%20I%20like%20it%3A%20">Share a resource</a></div></div>
   <details class="fold ph" open><summary><span>Podcasts and articles<small>Listen and read, by topic</small></span></summary>
   <div class="flt" role="group" aria-label="Filter resources" id="flt"></div>
   <div class="grp" id="resL"><div class="rowh"><h3 class="rh">Podcasts</h3></div><ul class="slide res" aria-label="Podcasts"></ul></div>
   <div class="grp" id="resR"><div class="rowh"><h3 class="rh">Articles and guides</h3></div><ul class="slide res" aria-label="Articles and guides"></ul></div>
-  <p class="fine">These are independent sources; WAI is not affiliated with them. They offer general information and do not replace advice from your doctor or your coach.</p>
   </details>
   <div class="trk"><details class="fold" id="trackers"><summary><span>Which fitness tracker suits you?<small>Five devices compared</small></span></summary>
   <p class="lead">Heart rate, sleep, recovery: what gets measured gets improved. There’s no single best device, only the one that fits your goal.</p>
