@@ -83,15 +83,14 @@ function screen(heading, html, canGoBack = false) {
   title.focus();
 }
 
-// All classes: the next two weeks. One class: every date we have, so a single class weeks away can be booked.
+// Every date we have: six weeks (DAYS_AHEAD in netlify/lib/wix.mjs), the same as the limit in the Wix booking policy.
 // 'early' = Wix doesn't take bookings for it yet (the limit is in the Wix booking policy). Those are not listed; a note says when the next one opens.
-const soon = () => new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
-const shown = () => slots.filter(s => s.state !== 'early' && (slug ? s.slug === slug : dateOf(s) <= soon()));
+const shown = () => slots.filter(s => s.state !== 'early' && (!slug || s.slug === slug));
 const opening = () => {
   const s = slots.find(x => x.state === 'early' && x.opens && (!slug || x.slug === slug));
   if (!s) return '';
   const days = Math.round((Date.parse(s.start + 'Z') - Date.parse(s.opens + 'Z')) / 864e5);
-  return `Booking opens ${days === 14 ? 'two weeks' : days === 1 ? '1 day' : `${days} days`} before each class. Next to open: ${slug ? '' : `${s.name}, `}${longDate(dateOf(s))} at ${timeOf(s)}, from ${longDate(s.opens.slice(0, 10))} at ${s.opens.slice(11, 16)}.`;
+  return `Booking opens ${days === 42 ? 'six weeks' : days === 14 ? 'two weeks' : days === 1 ? '1 day' : `${days} days`} before each class. Next to open: ${slug ? '' : `${s.name}, `}${longDate(dateOf(s))} at ${timeOf(s)}, from ${longDate(s.opens.slice(0, 10))} at ${s.opens.slice(11, 16)}.`;
 };
 
 function showClasses(message = '') {
@@ -108,7 +107,7 @@ function showClasses(message = '') {
           const x = new Date(d + 'T00:00Z');
           return `<button type="button" data-day="${d}" aria-label="${longDate(d)}" aria-pressed="${d === day}">${DAY[x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTH[x.getUTCMonth()].slice(0, 3)}</button>`;
         }).join('')}</div><div id="bk-day"></div>`
-      : `<p>No dates ${slug ? 'open for booking yet' : 'in the next two weeks'}.</p>`) +
+      : `<p>No dates ${slug ? 'open for booking yet' : 'in the next six weeks'}.</p>`) +
     (opening() && `<p class="bk-soft" style="margin-top:14px">${esc(opening())}</p>`) +
     `<p class="bk-soft bk-foot">Pay at the studio: cash, card or MCB Juice. Have a class pack? Book X WAI Z, WAI Cyclone, WAIned Down or Pilates with the same email address, and we take the class from your pack. To buy a pack, <a href="${WHATSAPP}">message us on WhatsApp</a>.</p>`);
   if (list.length) {
@@ -311,7 +310,7 @@ async function open(classSlug = '', at = '') { // at: Mauritius time, 2027-01-08
 // Keep the buttons as plain links unless live places are available.
 const fromHash = () => {
   if (location.hash !== '#book' || box.open) return;
-  if (slots?.some(s => s.state !== 'early' && dateOf(s) <= soon())) open();
+  if (slots?.some(s => s.state !== 'early')) open();
   else location.replace('#timetable'); // no window to show: go to the class picker and timetable
 };
 const ready = load().catch(() => {}).then(fromHash);

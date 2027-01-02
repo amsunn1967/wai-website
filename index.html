@@ -110,7 +110,7 @@ header{transition:clip-path .2s}header.up{clip-path:inset(0 0 var(--tabs) 0)}
 .card .sh{margin-bottom:26px}.card h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:.25em}
 .ctl{scroll-margin-top:96px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-bottom:14px}.ctl .seg{margin:0}
 .card .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 6px}.card .days button{padding:0 4px;font-weight:600;min-height:50px}
-.card .days small,.ctl #wksel small{display:block;font-size:15px;font-weight:500;line-height:1.2;white-space:nowrap}.card .days button,.ctl #wksel button{line-height:1.2}.ctl #wksel button{min-height:50px}.ctl #wksel{flex-wrap:wrap}
+.card .days small,.ctl #wksel small{display:block;font-size:15px;font-weight:500;line-height:1.2;white-space:nowrap}.card .days button,.ctl #wksel button{line-height:1.2}.ctl #wksel button{min-height:50px}.ctl #wksel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%}.ctl #wksel button{padding:4px}
 .card .days span{white-space:nowrap}@media(max-width:480px){.card .days span{display:block}}
 .card .days .gone:not([aria-pressed=true]){color:var(--soft);background:transparent;border-style:dashed}
 .dt{margin:14px 0 2px;font:400 23px/1.25 var(--hf)}.dt small{display:block;font:500 16px/1.4 Montserrat,sans-serif;color:var(--soft)}
@@ -447,6 +447,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 .btn{font-weight:600}
 /* narrow phones: larger text still has to fit */
 @media(max-width:480px){.card .days{gap:5px}.card .days button{padding:0;font-size:16px}.ctl{gap:8px 16px}.ctl .seg{gap:6px}.ctl .seg button{padding:0 9px;font-size:16px}}
+@media(max-width:600px){.ctl #wksel{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ctl #wksel button{white-space:normal;font-size:15px;padding:4px 2px}.ctl #wksel small{white-space:normal}}
 @media(min-width:340px) and (max-width:480px){.ctl .seg{flex-wrap:nowrap}.ctl .seg button{padding:0 6px;white-space:nowrap}}
 /* open foldables and tablets: everything a little larger */
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){html{zoom:1.12}.how{max-height:calc(100dvh / 1.12 - 32px)}}
@@ -1122,9 +1123,8 @@ let sel=CYCLE&&now.date<CYCLE?1:today||1; // before the first class and on Sunda
 const days=$('#days');
 const DAY=864e5,todayMs=Math.floor(now.date.getTime()/DAY)*DAY;
 // next date, today included, on which this weekday falls in Week 1 or Week 2
-// (a day of this week that has passed is shown two weeks later, so every date here is less than 14 days away and open for booking)
 const nextIn=(d,week)=>{let t=CYCLE+(d-1+(week-1)*7)*DAY;while(t<todayMs)t+=14*DAY;return t};
-// The two weeks on the buttons: this one and the next. On Sunday "this one" is the week that starts tomorrow
+// The six weeks on the buttons start here: this week, or on Sunday the week that starts tomorrow. Clients can book six weeks ahead (the limit is in the Wix booking policy)
 const MON=CYCLE+Math.max(0,Math.floor((todayMs+DAY-CYCLE)/(7*DAY)))*7*DAY;
 const weekOf=t=>Math.floor((t-CYCLE)/(7*DAY))%2+1,monOf=week=>weekOf(MON)===week?MON:MON+7*DAY;
 const when=t=>t===todayMs?'Today':new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
@@ -1132,9 +1132,10 @@ const D3=d=>DAYS[d].slice(0,3),WDAYS=[1,2,3,4,5,6];
 const planOf=week=>WDAYS.flatMap(d=>d===6?[{d,t:['10:00','11:30'],k:'B'}]:[...TIMES.map((t,i)=>({d,t,k:week===2?swap(WEEK1[d][i]):WEEK1[d][i]})),...(EXTRA[d]||[]).map(x=>({d,t:[x[0],x[1]],k:x[week+1]})),...DAILY.filter(x=>!(EXTRA[d]||[]).some(y=>y[0]===x[0])).map(x=>({d,t:[x[0],x[1]],k:x[2]}))]);
 let live=null; // classes from Wix: [{date, t: [start, end], k, studio}], or null
 const over=(a,b)=>a.t[0]<b.t[1]&&b.t[0]<a.t[1];
-// Week 1 and Week 2 each show, for every weekday, the next date in that week
-const slotsOf=week=>live?WDAYS.flatMap(d=>{const t=nextIn(d,week),l=live.filter(x=>!x.studio&&x.date===t).map(x=>({d,t:x.t,k:x.k}));
+// The Platform classes of a week, given the date to show for each weekday. slotsOf: the next date of each weekday in Week 1 or Week 2
+const slotsAt=(week,date)=>live?WDAYS.flatMap(d=>{const t=date(d),l=live.filter(x=>!x.studio&&x.date===t).map(x=>({d,t:x.t,k:x.k}));
  return [...l,...(d===6?[]:DAILY).map(x=>({d,t:[x[0],x[1]],k:x[2]})).filter(x=>KIND[x.k][3]&&!l.some(y=>over(x,y)))]}):planOf(week);
+const slotsOf=week=>slotsAt(week,d=>nextIn(d,week));
 const mins=t=>t.map(x=>x.slice(0,2)*60+ +x.slice(3)).reduce((a,b)=>b-a);
 const LINK=(k,date,time)=>KIND[k][3]?WA+'?text='+encodeURIComponent('Hello WAI, I would like to book '+KIND[k][3]+'. I have read and accept the WAI health and injury waiver: https://wai-fitness.com/waiver'):BK(k,date,time);
 const once=()=>live?live.filter(x=>x.studio):ONCE.filter(x=>x.date>=todayMs);
@@ -1154,24 +1155,25 @@ let mark='',mon=MON; // mark = class picked in the descriptions, mon = Monday of
 const press=(id,key,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===String(v)));
 // "4 to 9 Jan", or "29 Mar to 3 Apr"
 const range=t=>{const a=shortDate(t),b=shortDate(t+5*DAY);return (a.slice(-3)===b.slice(-3)?a.split(' ')[0]:a)+' to '+b};
-// The weeks on the buttons: this one and the next. Anamore Studio also gets the week of a planned class that falls outside them (Pilates on 2 January came before Week 1)
+// The weeks on the buttons: this one and the five after it. Anamore Studio also gets the week of a planned class that falls outside them (Pilates on 2 January came before Week 1)
 const mondayOf=t=>t-(new Date(t).getUTCDay()+6)%7*DAY;
-const weeks=()=>[...new Set([MON,MON+7*DAY,...(space==='studio'?studioSlots().filter(x=>x.date).map(x=>mondayOf(x.date)):[])])].sort((a,b)=>a-b);
+const SIX=[0,1,2,3,4,5].map(i=>MON+i*7*DAY);
+const weeks=()=>[...new Set([...SIX,...(space==='studio'?studioSlots().filter(x=>x.date).map(x=>mondayOf(x.date)):[])])].sort((a,b)=>a-b);
 // The date whose classes are shown for a weekday. A day that has passed gives its next date: two weeks later on the Platform (same classes), one week later in the Studio
-const dateAt=d=>{if(space!=='studio')return nextIn(d,weekOf(mon));const t=mon+(d-1)*DAY;return t<todayMs?t+7*DAY:t};
+const dateAt=d=>{const t=mon+(d-1)*DAY;return t<todayMs?t+(space==='studio'?7:14)*DAY:t};
 const studioOn=()=>WDAYS.flatMap(d=>{const one=once().filter(x=>x.date===dateAt(d)).map(x=>({d,...x,again:studioSlots().some(y=>y.k===x.k&&y.d===d&&y.t[0]===x.t[0]&&y.again)}));
  return [...one,...STIMES.map((t,i)=>({d,t,k:STUDIO[d][i]})).filter(x=>x.k!=='-'&&!one.some(o=>over(o,x)))]});
-const drawDays=()=>{$('#wksel').innerHTML=weeks().map(t=>`<button type="button" data-w="${t}">${t===MON||t===MON+7*DAY?'Week '+weekOf(t):t<MON?'This week':'Later'}<small>${range(t)}</small></button>`).join('');
+const drawDays=()=>{$('#wksel').innerHTML=weeks().map(t=>`<button type="button" data-w="${t}">${SIX.includes(t)?'Week '+weekOf(t):t<MON?'This week':'Later'}<small>${range(t)}</small></button>`).join('');
  days.innerHTML=WDAYS.map(d=>{const t=mon+(d-1)*DAY;
  return `<button type="button" data-d="${d}" aria-label="${dayDate(t)}${t<todayMs?', passed':''}"${t<todayMs?' class="gone"':''}>${D3(d)}<small>${shortDate(t).replace(' ',' <span>')}</span></small></button>`}).join('')};
 let shaky=false; // true = Wix could not be reached, so a change made there may be missing
-const drawTT=()=>{if(!weeks().includes(mon)){mon=MON;sel=todayMs<MON?1:today}const week=weekOf(mon),all=space==='studio'?studioOn():slotsOf(week),rows=[];
+const drawTT=()=>{if(!weeks().includes(mon)){mon=MON;sel=todayMs<MON?1:today}const week=weekOf(mon),all=space==='studio'?studioOn():slotsAt(week,dateAt),rows=[];
  all.filter(x=>x.d===sel).sort((a,b)=>a.t[0]<b.t[0]?-1:1).forEach(x=>{const l=rows[rows.length-1];if(l&&x.k==='G'&&l.k==='G'){l.at.push(x.t[0]);l.t=[l.t[0],x.t[1]]}else rows.push({...x,at:[x.t[0]]})}); // back-to-back group slots share one row
  drawDays();const at=dateAt(sel),was=mon+(sel-1)*DAY,on=dayDate(at);
  $('#ttdate').innerHTML=(was<at?`<small>${dayDate(was)} has passed. Next time:</small>`:'')+on+(at===todayMs?' (today)':'');
  press('#spaces','s',space);press('#wksel','w',mon);press('#days','d',sel);
  $('#sess').setAttribute('aria-label',on+' classes');
- $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}" data-at="${x.at[1]?'1-hour slots, ':''}${x.t[0]} to ${x.t[1]}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Book on WhatsApp:':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Book on WhatsApp':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
+ $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}" data-at="${x.at[1]?'1-hour slots, ':''}${x.t[0]} to ${x.t[1]}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Book on WhatsApp:':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Book on WhatsApp':'Book'}</a></li>`}).join('')||(space==='studio'?`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`:'<li class="none">No classes on this day.</li>');
  const date=CYCLE?(todayMs<CYCLE?'WAI Platform classes start '+FROM+'. ':''):'Start date to be confirmed. ';
  const o=nextOnce(),w2=slotsOf(2),xc=slotsOf(1).filter(x=>'XC'.includes(x.k)),swaps=xc.length&&xc.every(x=>w2.some(y=>y.d===x.d&&y.t[0]===x.t[0]&&y.k===swap(x.k)));
  $('#ttnote').textContent=(space==='studio'?(o?'Pilates: '+longDate(o.date)+' at '+o.t[0]+'. ':'')+'More studio classes are coming soon.':date+(swaps?'X WAI Z and WAI Cyclone swap times every week, so you can try both. ':''))+(shaky?' We can’t check for new changes right now. The date and time you see when you book are always right.':'');
@@ -1224,7 +1226,7 @@ drawSub();
 // the classes as they are in Wix now (netlify/functions/timetable.mjs). Drawn again only when something is different
 let asked=0;
 const BYSLUG=Object.fromEntries(Object.entries(KIND).map(([k,x])=>[x[1],k]));
-const getLive=async()=>{asked=Date.now();const as=()=>JSON.stringify([shaky,slotsOf(1),slotsOf(2),studioSlots(),live?.filter(x=>x.date<todayMs+14*DAY).map(x=>[x.date,x.t,x.k])]),was=as();
+const getLive=async()=>{asked=Date.now();const as=()=>JSON.stringify([shaky,slotsOf(1),slotsOf(2),studioSlots(),live?.map(x=>[x.date,x.t,x.k])]),was=as();
  try{const res=await fetch('/api/timetable');if(!res.ok)throw 0;const {classes}=await res.json();if(!classes.length)throw 0;
   live=classes.map(c=>{const k=BYSLUG[c.slug]||c.slug||c.name;KIND[k]||=[c.name,c.slug,''];return{date:Date.parse(c.start.slice(0,10)),t:[c.start.slice(11),c.end.slice(11)],k,studio:/studio/i.test(c.space)}});shaky=false;
  }catch{shaky=true}
