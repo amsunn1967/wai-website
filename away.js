@@ -16,6 +16,7 @@
   const store = v => { try { v ? sessionStorage.setItem(KEY, JSON.stringify(v)) : sessionStorage.removeItem(KEY); } catch {} };
   const stored = () => { try { const v = JSON.parse(sessionStorage.getItem(KEY)); return v && Date.now() - v.at < 3 * HOUR ? v : null; } catch { return null; } };
   const told = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
+  const say = window.waiFr || (t => t); // French page: messages in French too (lang.js)
   const SITE = '\u{1F449} *BACK TO WEBSITE:* https://wai-fitness.com/back'; // the stars make it bold in WhatsApp
   const MAP = /^https:\/\/maps\.app\.goo\.gl\//;
   const ours = a => a && !('map' in a.dataset) && (MAP.test(a.href) || /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(a.href)); // data-map: opens WAI's own map first
@@ -71,7 +72,7 @@
     if (!ours(a) || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const url = new URL(a.href), map = MAP.test(a.href), app = map ? 'Google Maps' : 'WhatsApp', toWai = url.pathname === '/23059347110';
     const text = url.searchParams.get('text') || '';
-    if (toWai && !text.startsWith(SITE)) a.href = `https://wa.me/23059347110?text=${encodeURIComponent(SITE + '\n\n' + (text || 'Hello WAI, '))}`;
+    if (toWai && !text.startsWith(SITE) && !text.startsWith(say(SITE))) a.href = `https://wa.me/23059347110?text=${encodeURIComponent(say(SITE + '\n\n' + (text || 'Hello WAI, ')))}`;
     const href = a.href;
     url.search = new URL(href).search;
     if (toWai && (android || apple || inside) && !('go' in a.dataset) && !told()) {

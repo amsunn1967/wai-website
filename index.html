@@ -1166,7 +1166,7 @@ const drawTT=()=>{if(!weeks().includes(mon)){mon=MON;sel=todayMs<MON?1:today}con
  $('#ttdate').innerHTML=(was<at?`<small>${dayDate(was)} has passed. Next time:</small>`:'')+on+(at===todayMs?' (today)':'');
  press('#spaces','s',space);press('#wksel','w',mon);press('#days','d',sel);
  $('#sess').setAttribute('aria-label',on+' classes');
- $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Book on WhatsApp:':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Book on WhatsApp':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
+ $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}" data-at="${x.at[1]?'1-hour slots, ':''}${x.t[0]} to ${x.t[1]}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Book on WhatsApp:':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Book on WhatsApp':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
  const date=CYCLE?(todayMs<CYCLE?'WAI Platform classes start '+FROM+'. ':''):'Start date to be confirmed. ';
  const o=nextOnce(),w2=slotsOf(2),xc=slotsOf(1).filter(x=>'XC'.includes(x.k)),swaps=xc.length&&xc.every(x=>w2.some(y=>y.d===x.d&&y.t[0]===x.t[0]&&y.k===swap(x.k)));
  $('#ttnote').textContent=(space==='studio'?(o?'Pilates: '+longDate(o.date)+' at '+o.t[0]+'. ':'')+'More studio classes are coming soon.':date+(swaps?'X WAI Z and WAI Cyclone swap times every week, so you can try both. ':''))+(shaky?' We can’t check for new changes right now. The date and time you see when you book are always right.':'');
@@ -1190,7 +1190,7 @@ drawTT();drawOnce();
   const card=document.querySelector(a.getAttribute('href')),li=a.closest('li');if(!card)return;e.preventDefault();
   const c=card.cloneNode(true);{const m=c.querySelector('.mi');m?.querySelector('summary').remove();m?.replaceWith(...m.childNodes)}c.querySelectorAll('.wn,.btns').forEach(x=>x.remove());
   const h=document.createElement('h2');h.id='h-det';h.textContent=c.querySelector('h3').textContent;c.querySelector('h3').remove();
-  const at=document.createElement('p');at.className='at';at.textContent=dayDate(dateAt(sel))+', '+(li.querySelector('a.k small').textContent.startsWith('1-hour')?'1-hour slots, ':'')+li.querySelector('time').textContent.replace('to',' to ');
+  const at=document.createElement('p');at.className='at';at.textContent=dayDate(dateAt(sel))+', '+li.dataset.at;
   const b=document.createElement('div');b.className='btns';const go=li.querySelector('a.btn').cloneNode(true);go.classList.replace('g','o');
   b.append(go);b.insertAdjacentHTML('beforeend','<button type="button" class="btn g" data-x>Close</button>');
   box.className='how det '+[...card.classList].filter(x=>x!=='cl').join(' ');
@@ -1341,13 +1341,13 @@ const RES=[
 ];
 const CATS=['All','Strength','VO2 max','Sleep','Mind','Happiness','Menopause',"Women's health",'Nutrition'];
 let cat='All';
-$('#flt').innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c==='All'}">${esc(c)}</button>`).join('');
+$('#flt').innerHTML=CATS.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c==='All'}">${esc(c)}</button>`).join('');
 const drawRes=()=>{
  const list=RES.filter(r=>cat==='All'||r[3]===cat);
  const card=r=>`<li><h3>${esc(r[0])}</h3><div class="by">${esc(r[1])}</div><p>${esc(r[2])}</p><div class="f"><span>${esc(r[3])}</span><a href="${esc(r[4])}" target="_blank" rel="noopener">${r[5]?'Listen':'Read'}<span class="skip">: ${esc(r[0])} (opens in a new tab)</span></a></div></li>`;
  [['L',list.filter(r=>r[5])],['R',list.filter(r=>!r[5])]].forEach(([k,l])=>{const g=$('#res'+k),u=g.querySelector('ul');u.innerHTML=l.map(card).join('');u.scrollLeft=0;g.hidden=!l.length});
 };
-$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$('#flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRes()});
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;$('#flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRes()});
 drawRes();
 
 // trackers

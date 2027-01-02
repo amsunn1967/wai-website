@@ -71,18 +71,18 @@ const KIND = { '{d}': `(${DATE})`, '{n}': '(\\d[\\d,]*)', '{t}': '(\\d\\d:\\d\\d
 const even = s => s.replace(/\s+/g, ' ').trim();
 const learn = list => { for (const [en, f] of Object.entries(list)) {
   const k = even(en);
-  if (/\{[dnt]?\}/.test(k)) patterns.push([new RegExp('^' + k.split(/(\{[dnt]?\})/).map(p => KIND[p] || p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + '$'), f]);
+  if (/\{[dnt]?\}/.test(k)) patterns.push([new RegExp('^' + k.split(/(\{[dnt]?\})/).map(p => KIND[p] || p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + '$'), f, k.match(/\{[dnt]?\}/g)]);
   else exact.set(k, f);
 } };
 const money = s => s.replace(/Rs (\d{1,3}),(\d{3})/g, 'Rs $1\u00a0$2').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 const whole = s => {
   const at = exact.get(s) ?? date(s);
   if (at != null) return at;
-  for (const [re, f] of patterns) {
+  for (const [re, f, kinds] of patterns) {
     const m = re.exec(s);
     if (!m) continue;
     let i = 0;
-    return (typeof f === 'function' ? f(...m.slice(1)) : f).replace(/\{([dnt]|\d+)?\}/g, (_, n) => { const v = m[n > 0 ? +n : ++i]; return whole(v) ?? v; });
+    return f.replace(/\{([dnt]|\d+)?\}/g, (_, n) => { const j = n > 0 ? +n : ++i, v = m[j]; return (kinds[j - 1] === '{d}' ? date(v) : isDay.test(v) || isMonth.test(v) ? null : text(v)) ?? v; }); // a person called May or April keeps the name
   }
   return null;
 };
@@ -105,7 +105,7 @@ const text = s => {
       if (hit) out = done;
     }
   }
-  if (out != null) out = money(out); else missing.add(k);
+  if (out != null) out = money(/^(<\d+>)*[A-Z]/.test(k) ? out.replace(/^(?:<\d+>)*[a-zà-ÿ]/, x => x.slice(0, -1) + x.slice(-1).toUpperCase()) : out); else missing.add(k);
   known.set(k, out);
   return out;
 };
@@ -142,16 +142,21 @@ const fill = (el, s, kids, at = { i: 0 }) => {
   if (out.length === 1 && el.childNodes.length === 1 && el.firstChild.nodeType === 3 && out[0].nodeType === 3) el.firstChild.data = out[0].data;
   else el.replaceChildren(...out);
 };
-const attrs = el => { for (const a of ATTRS) { const v = el.getAttribute(a); if (!v) continue; const t = text(v); if (t != null && t !== v) el.setAttribute(a, t); } };
+const attrs = el => { for (const a of ATTRS) {
+  const v = el.getAttribute(a), mine = ours.get(el)?.[a];
+  if (!v || v === mine) continue;
+  const t = text(v);
+  if (t != null) { if (t !== v) el.setAttribute(a, t); ours.set(el, { ...ours.get(el), [a]: t }); }
+} };
 const visit = el => {
   if (SKIP.has(el.tagName) || el.matches('.lang, [translate=no]')) return;
   attrs(el);
   if (!hasText(el)) { for (const c of [...el.children]) visit(c); return; }
   const kids = [], s = words1(el, kids), k = even(s);
-  if (ours.get(el) === k) { kids.forEach(attrs); return; }
+  if (ours.get(el)?.words === k) { kids.forEach(attrs); return; }
   if (el.tagName === 'OPTION' && !el.hasAttribute('value')) el.value = el.textContent; // the answer that is saved stays the English one
   const t = text(s);
-  if (t != null) { fill(el, t, kids); ours.set(el, even(words1(el, []))); }
+  if (t != null) { fill(el, s.match(/^\s*/)[0] + t + s.match(/\s*$/)[0], kids); ours.set(el, { ...ours.get(el), words: even(words1(el, [])) }); }
   for (const c of kids) { attrs(c); if (!INLINE.has(c.tagName) || t == null) visit(c); }
 };
 // the outermost element whose own words changed: a bold word inside a sentence belongs to the sentence
@@ -161,8 +166,16 @@ Promise.all([parsed, words]).then(() => {
   learn(window.WAI_FR);
   const main = new MutationObserver(list => {
     const todo = new Set();
-    for (const r of list) { const el = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (el?.isConnected) todo.add(r.type === 'attributes' ? el : unit(el)); }
-    for (const el of todo) if (el.isConnected) visit(el);
+    const attributes = new Set();
+    for (const r of list) {
+      const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      if (!el?.isConnected) continue;
+      if (r.type === 'attributes') attributes.add(el);
+      else if (r.type === 'childList' && !hasText(el)) { for (const n of r.addedNodes) if (n.nodeType === 1) todo.add(n); } // a new part in a large block: only that part
+      else todo.add(unit(el));
+    }
+    for (const el of attributes) if (el.isConnected && !el.closest('.lang, [translate=no]')) attrs(el);
+    for (const el of todo) if (el.isConnected && !el.closest('.lang, [translate=no]')) visit(el);
     main.takeRecords();
   });
   document.title = text(document.title) ?? document.title;
