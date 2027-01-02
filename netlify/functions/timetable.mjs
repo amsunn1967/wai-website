@@ -6,7 +6,7 @@ import { classes, keyCall, plusDays, today } from '../lib/timetable.mjs';
 export default async () => {
   if (!process.env.WIX_API_KEY) return json({ error: 'not_configured' }, 503);
   try {
-    const from = today(), list = await classes(keyCall, from, plusDays(from, 42));
+    const from = today(), list = await classes(keyCall, from, plusDays(from, 43));
     // shared for a minute, so a busy page doesn't call Wix for every visitor
     return json({ classes: list.map(({ start, end, name, slug, space }) => ({ start, end, name, slug, space })) }, 200, { 'Netlify-CDN-Cache-Control': 'public, s-maxage=60' });
   } catch (err) {

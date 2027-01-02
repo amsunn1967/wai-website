@@ -5,7 +5,7 @@
 //   WIX_API_KEY  a Wix API key with access to Wix Bookings on the WAI site (secret)
 //   WIX_SITE_ID  the id of the Wix site that holds the bookings
 export const TIME_ZONE = 'Indian/Mauritius';
-export const DAYS_AHEAD = 42; // the window lists two weeks, and all of these for a single class
+export const DAYS_AHEAD = 42; // six weeks, as in the Wix booking policy (limitEarlyBookingPolicy, 60480 minutes)
 const STAFF = '1cd44cf8-756f-41c3-bd90-3e2ffcaf1155'; // Wix's resource type for staff members
 
 export const configured = () => Boolean(process.env.WIX_API_KEY && process.env.WIX_SITE_ID);
