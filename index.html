@@ -67,15 +67,23 @@ header{position:sticky;top:0;z-index:50;background:light-dark(rgba(248,249,250,.
 .top{display:flex;align-items:center;gap:10px}
 .top .btn{min-height:44px;padding:0 18px;font-size:17px;white-space:nowrap}
 .tabs{position:relative;border-top:1px solid var(--line)}
-.tabs ul{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;list-style:none;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:4px}
+.tabs .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;list-style:none;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:4px}
 .tabs a{display:flex;align-items:center;height:40px;padding:0 12px;border-bottom:3px solid transparent;font-size:17px;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .tabs a:hover{color:light-dark(#036a73,#4fc3cd)}
 .tabs a:focus-visible{outline-offset:-3px}
 .tabs a[aria-current]{color:light-dark(#036a73,#4fc3cd);border-bottom-color:var(--mint)}
 .tabs a.me{height:32px;margin:4px;padding:0 14px;border:0;border-radius:99px;background:#03606a;color:#fff}.tabs a.me:hover{color:#fff;background:#024b53}.tabs a.me[aria-current]{color:#fff;box-shadow:0 0 0 2px var(--mint)}
 /* every tab is always in view, on two or more lines. On a phone the tabs fold away while you read down and come back when you scroll up */
-@media(max-width:860px){.tabs ul{gap:0 2px;padding-left:10px;padding-right:10px}.tabs a{padding:0 8px;font-size:16px}}
-@media(max-width:600px){.tabs ul{justify-content:space-between;gap:0;padding-left:8px;padding-right:8px}.tabs a{height:37px;padding:0 5px;letter-spacing:-.03em}.tabs a.me{height:31px;margin:3px 2px;padding:0 9px}}
+@media(max-width:860px){.tabs .wrap{gap:0 2px;padding-left:10px;padding-right:10px}.tabs a,.tabs button{padding:0 6px;font-size:16px;letter-spacing:-.02em}.tabs a.me{margin:4px 2px;padding:0 11px}}
+@media(max-width:600px){.tabs .wrap{justify-content:space-between;gap:0;padding-left:8px;padding-right:8px}.tabs a,.tabs button{height:40px;padding:0 6px;letter-spacing:-.02em}.tabs a.me{height:31px;margin:3px 2px;padding:0 9px}}
+.grpd,.grpd ul{display:contents;list-style:none}.tabs button{display:none}
+@media(max-width:860px){.grpd{display:block}
+.tabs button{display:flex;align-items:center;gap:7px;height:40px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink);font-family:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+.tabs button::after{content:"";width:8px;height:8px;margin-top:-5px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.tabs button[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
+.tabs button:focus-visible{outline-offset:-3px}.tabs button[aria-current],.tabs button[aria-expanded=true]{color:light-dark(#036a73,#4fc3cd);border-bottom-color:var(--mint)}
+.grpd ul{display:none;position:absolute;left:0;right:0;top:100%;margin:0;padding:8px 16px 14px;grid-template-columns:1fr 1fr;gap:0 16px;background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(0,0,0,.18)}
+button[aria-expanded=true]+ul{display:grid}.grpd ul a{height:auto;min-height:50px;padding:6px 0;font-size:17px;line-height:1.25;white-space:normal;letter-spacing:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.top .btn.g{display:none}}
 header{transition:clip-path .2s}header.up{clip-path:inset(0 0 var(--tabs) 0)}
 @media(max-width:480px){:root{--head:110px}.hd{height:62px;gap:10px}.logo img{height:36px}.top{gap:6px}.top .btn{padding:0 12px;font-size:16px}}
 
@@ -126,8 +134,10 @@ header{transition:clip-path .2s}header.up{clip-path:inset(0 0 var(--tabs) 0)}
 .fold>summary:after{content:"+";flex:none;font:400 32px/1 var(--hf);color:light-dark(#b85f00,var(--orange))}
 .fold[open]>summary:after{content:"\2212"}
 .fold[open]{padding-bottom:24px}
-.fold .slide>*{background:var(--bg)}
+.fold:not(.ph) .slide>*{background:var(--bg)}
 .card .fold{padding:0 18px}.card .fold[open]{padding-bottom:16px}.card .fold>summary{min-height:56px;font-size:19px}
+@media(max-width:600px){.fold.ph .h3b,footer .fold.ph h2{display:none}footer .cols{grid-template-columns:1fr!important;gap:14px!important}footer .fold.ph{margin-top:0}footer .fold.ph>summary{color:#fff;min-height:56px;font-size:20px}footer .fold.ph li a{display:block;padding:8px 0}}
+@media(min-width:601px){.fold.ph.ph{border:0;border-radius:0;background:none;padding:0;margin-top:0}.fold.ph.grp{margin-top:clamp(30px,4vw,52px)}.fold.ph>summary{display:none}}
 .fold.dk{background:none;border-color:rgba(255,255,255,.2);margin-top:28px}.fold.dk>summary small{color:#c9c9c9}.fold.dk .plan{margin-top:8px}.fold.dk>summary:after{color:var(--orange)}
 
 /* sideways rows: every list of cards is a .slide. The code adds the line above it (which cards you see, arrows) and the orange arrow on its edge */
@@ -235,7 +245,7 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .rail .tg{color:var(--teal);font-weight:600;font-size:17px;margin:0}
 .rail .og{margin:0;color:var(--ink);font-size:18px}
 .rail .cp{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--soft);font-size:17px}
-.rail .cp b{color:var(--ink)}
+.rail .cp b{color:var(--ink)}.rail .cp p{margin:0}.rail .cp summary{cursor:pointer;min-height:44px;padding:8px 0;font-weight:600;color:var(--ink)}@media(max-width:600px){.rail .cp b{display:none}}@media(min-width:601px){.rail .cp summary{display:none}}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.bell.swing .sw{animation:none}}
@@ -251,7 +261,7 @@ section.pk{background:none;padding-top:0;color:var(--ink)}.pk .nxt a{color:inher
 .set{scroll-margin-top:92px}.set+.set{margin-top:clamp(40px,5vw,64px)}.seth .h3b{margin:0 0 4px}
 .soon{display:inline-block;padding:10px 16px;border-radius:10px;background:var(--pale);font-weight:600;font-size:17px}
 .gr a{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.set .seth p{text-transform:none;letter-spacing:0;font-size:18px;font-weight:500}
-.slot .btn.g{padding:0 14px;text-align:center;line-height:1.2}@media(max-width:600px){.slot .btn.g{width:82px;padding:4px 6px;white-space:normal}.slot a.k{overflow-wrap:break-word}}@media(max-width:359px){.slot li{grid-template-columns:4.1em minmax(0,1fr)}.slot .btn,.slot .btn.g{grid-column:2;justify-self:start;width:auto;padding:0 18px;min-height:44px}}
+.slot .btn.g{padding:0 14px;text-align:center;line-height:1.2}@media(max-width:600px){.slot .btn.g{grid-column:2/-1;justify-self:start;padding:0 14px;white-space:nowrap;min-height:44px}.slot a.k{overflow-wrap:break-word}.slot a.k:has(+.btn.g){grid-column:2/-1}}@media(max-width:359px){.slot li{grid-template-columns:4.1em minmax(0,1fr)}.slot .btn{grid-column:2;justify-self:start;width:auto;padding:0 18px;min-height:44px}.slot .btn.g{grid-column:1/-1;justify-self:end}}
 .rent{margin:22px 0 0;padding:16px 20px;border-radius:12px;background:var(--pale);font-size:18px}
 .gr a small{display:block;font-weight:500;font-size:15px;opacity:.85}
 
@@ -350,7 +360,7 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:17px}
 .when button{font:inherit;font-size:16px;min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .when button:hover{border-color:var(--c)}.when button b{color:var(--c)}
 .cl .btns{margin-top:auto}.cl .wn+.wn{margin-top:0}.wn dl{margin:0 0 8px}
-@media(max-width:480px){.cl dl div{grid-template-columns:1fr;gap:2px}}
+@media(max-width:480px){.cl dl div{grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:8px 0}.cl .wn dl div{grid-template-columns:1fr;gap:2px}}
 
 /* community */
 .com{margin-top:clamp(56px,7vw,88px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
@@ -406,6 +416,7 @@ figcaption{margin-top:10px;font-weight:600;color:var(--teal);font-size:17px}
 #who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:6px}#who[hidden],#whobar[hidden]{display:none}#who p{grid-column:1/-1;margin:0;font-size:18px}
 #who button{display:grid;gap:2px;text-align:left;font:inherit;min-height:72px;padding:12px 44px 12px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;position:relative}#who button b{font-size:19px}#who button span{color:var(--soft);font-size:16px;line-height:1.35}#who button::after{content:"\203A";position:absolute;right:16px;top:50%;transform:translateY(-55%);font-size:30px;line-height:1;color:light-dark(#036a73,#4fc3cd)}#who button:hover{border-color:var(--teal)}
 #who.sw{grid-template-columns:repeat(2,1fr);margin-bottom:20px}#who.sw button{min-height:56px;padding:8px 14px;align-content:center}#who.sw button span,#who.sw button::after{display:none}#who.sw [aria-pressed=true]{background:#036a73;border-color:#036a73;color:#fff}#my [hidden]{display:none}@media(min-width:760px){#who.sw{grid-template-columns:repeat(4,1fr)}}
+.new{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.new[hidden]{display:none}.new p{margin:0 0 10px;font-size:18px}.acct .new .btn{width:100%;min-height:54px;font-size:19px}@media(min-width:760px){#newhere .btn{width:auto;min-width:320px}}
 #whobar{margin:0 0 12px}#whobar h3{margin:4px 0 0;outline:0}
 .sub{display:grid;gap:12px;max-width:420px;margin-top:18px}.sub h3{margin:0}.sub label{display:grid;gap:4px;font-weight:600;font-size:17px}
 .acct{padding:0 0 clamp(24px,4vw,48px)}.acct [data-who]>p:first-child{font-size:19px;max-width:62ch}.acct .note{margin:14px 0 0}.acct .dl{margin:6px 0 0}
@@ -457,11 +468,13 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <a class="btn o" href="#timetable">Book now</a>
   </div>
  </div>
+ <!-- Computers show every tab. Phones show six: those inside .grpd open from "About us" -->
  <nav class="tabs" aria-label="Main"><ul class="wrap">
   <li><a href="#timetable">Book a class</a></li>
   <li><a class="me" href="#account">My account</a></li>
   <li><a href="#classes">Our classes</a></li>
   <li><a href="#schedule">Prices</a></li>
+  <li class="grpd"><button type="button" id="aboutus" aria-expanded="false" aria-controls="aboutlist">About us</button><ul id="aboutlist">
   <li><a href="#space">The space</a></li>
   <li><a href="#programmes">Coach-led training</a></li>
   <li><a href="#story">Our story</a></li>
@@ -469,6 +482,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <li data-draft><a href="#partners">Partners</a></li>
   <li><a href="#resources">Train your brain</a></li>
   <li><a href="#cafe">Cafe Y</a></li>
+  </ul></li>
   <li><a href="#contact">Contact</a></li>
  </ul></nav>
 </header>
@@ -543,6 +557,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <button type="button" data-p="head"><b>Head coach</b><span>Timetable, coaches and reports</span></button>
    <button type="button" data-p="manager"><b>Executive Team</b><span>Reports and running WAI</span></button>
   </div>
+  <div class="new" id="newhere"><p><b>New to WAI?</b> Coaches and team: tap yours above first.</p><button type="button" class="btn m" id="newacct">Create your account</button></div>
   <div id="whobar" hidden><h3 id="whoname" tabindex="-1"></h3><button type="button" class="lk" id="whoback">&#8249; Back to the four choices</button></div>
   <div id="signbox" hidden>
   <form class="sign" id="signin">
@@ -553,7 +568,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
    <button class="btn o">Sign in</button>
    <div class="dl"><button type="button" class="lk" id="forgot">Forgot your password?</button></div>
    <p role="status" id="forgotmsg"></p>
-   <div class="dl"><button type="button" class="lk" id="tosignup">First time? Create your account</button></div>
+   <div class="new"><p>First time here?</p><button type="button" class="btn m" id="tosignup">Create your account</button></div>
   </form>
   <form class="sign" id="signup" hidden>
    <p style="margin:0" id="uptext"></p>
@@ -671,10 +686,10 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <div class="btns"><a class="btn o" href="https://amsunn.wixsite.com/my-site-1/booking-calendar/coach-s-choice?from=wai-fitness">Book this class</a></div><details class="wn"><summary>Days and times</summary><div class="when" data-when="H"></div></details></article>
    <article class="cl od" id="class-curated-groups"><h3>Curated on-demand group or personal training</h3><p class="kd">One hour, made for you or your group</p><p>Train on your own, or with friends, family or colleagues. Tell us your level and goals, choose a free slot, and the coach builds the session around you.</p>
     <dl><div><dt>Length</dt><dd>1 hour</dd></div><div><dt>Where</dt><dd>WAI Platform</dd></div><div><dt>Price</dt><dd>Price to be confirmed</dd></div></dl>
-    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20a%20one-hour%20slot%20for%20a%20curated%20on-demand%20group%20or%20personal%20training.%20I%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A%2F%2Fwai-fitness.com%2Fwaiver">Call to book</a></div><p class="hw">First, please read our <a href="/waiver">health and injury waiver</a>.</p><details class="wn mi"><summary>Coaches and calisthenics</summary><p><strong>Open to other coaches.</strong> These slots are led by different coaches, and coaches can also rent the space for their own sessions.</p><p><strong>Interested in calisthenics?</strong> So are some of our coaches and clients. It is strength training with your own bodyweight. <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20am%20interested%20in%20calisthenics.%20My%20name%20is%3A%20">Tell us on WhatsApp</a>.</p></details><details class="wn"><summary>Days and times</summary><div class="when" data-when="G"></div></details></article>
+    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20a%20one-hour%20slot%20for%20a%20curated%20on-demand%20group%20or%20personal%20training.%20I%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A%2F%2Fwai-fitness.com%2Fwaiver">Book on WhatsApp</a></div><p class="hw">First, please read our <a href="/waiver">health and injury waiver</a>.</p><details class="wn mi"><summary>Coaches and calisthenics</summary><p><strong>Open to other coaches.</strong> These slots are led by different coaches, and coaches can also rent the space for their own sessions.</p><p><strong>Interested in calisthenics?</strong> So are some of our coaches and clients. It is strength training with your own bodyweight. <a href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20am%20interested%20in%20calisthenics.%20My%20name%20is%3A%20">Tell us on WhatsApp</a>.</p></details><details class="wn"><summary>Days and times</summary><div class="when" data-when="G"></div></details></article>
    <article class="cl pt" id="class-personal-training"><h3>Personal training</h3><p class="kd">One-to-one with the coach</p><p>Your goals, your pace, your programme. Useful if you are new, coming back from a break or preparing for an event.</p>
     <dl><div><dt>Length</dt><dd>30 minutes at 06:00 with Sergii, or 1 hour in the on-demand slots with different coaches</dd></div><div><dt>Where</dt><dd>WAI Platform</dd></div><div><dt>Price</dt><dd>Ask the coach</dd></div></dl>
-    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20personal%20training.%20I%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A%2F%2Fwai-fitness.com%2Fwaiver">Call to book</a></div><p class="hw">First, please read our <a href="/waiver">health and injury waiver</a>.</p><details class="wn"><summary>Days and times</summary><div class="when" data-when="T"></div></details></article>
+    <div class="btns"><a class="btn g" href="https://wa.me/23059347110?text=Hello%20WAI%2C%20I%20would%20like%20to%20book%20personal%20training.%20I%20have%20read%20and%20accept%20the%20WAI%20health%20and%20injury%20waiver%3A%20https%3A%2F%2Fwai-fitness.com%2Fwaiver">Book on WhatsApp</a></div><p class="hw">First, please read our <a href="/waiver">health and injury waiver</a>.</p><details class="wn"><summary>Days and times</summary><div class="when" data-when="T"></div></details></article>
    </div>
   </div>
   <div class="set" id="ana-classes">
@@ -798,6 +813,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <p>Coach-led, with kettlebells at the heart of it.</p></div>
  </div>
  <div class="wrap">
+  <details class="fold ph" id="types" open><summary><span>Seven kinds of training<small>Pick a bell, find yours</small></span></summary>
   <div class="prog">
    <figure class="rack">
     <svg id="rack" viewBox="0 0 640 300" role="group" aria-label="Kettlebell rack with seven bells, lightest to heaviest. Click a bell to see the training that suits its weight."></svg>
@@ -812,8 +828,9 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </div>
   <div class="grp rowh"></div>
   <div class="slide rail" id="rail" aria-label="Types of training"></div>
+  </details>
 
-  <div class="grp" id="kettlebells">
+  <details class="fold ph grp" id="kettlebells" open><summary><span>Why kettlebells?<small>And how we train with them</small></span></summary>
    <div class="rowh"><h3 class="h3b">Why kettlebells?</h3></div>
    <div class="slide story" aria-label="Why kettlebells, and how we train with them">
     <article class="box"><img class="top" src="images/kettlebells.jpg" alt="WAI kettlebells lined up on the cushioned platform" loading="lazy"><h3>A weight that hangs</h3><p>The weight of a kettlebell hangs below the handle, away from your hand. That off-centre load makes your grip, trunk and hips work together, and it lets you swing, clean and press the same bell without putting it down.</p></article>
@@ -823,7 +840,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <article class="box"><h3>Short efforts, real recovery</h3><p>Coaches call it alactic or anti-glycolytic training. Work hard for a few seconds, recover, go again. You practise power instead of racing through repetitions just to get tired. <a href="https://www.strongfirst.com/understanding-why-less-is-more-with-anti-glycolytic-training/" target="_blank" rel="noopener">Read more at StrongFirst</a>.</p></article>
     <article class="box"><h3>The right bell for you</h3><p>Load, movement, range and rest are adjusted to your level, so beginners and experienced lifters train side by side. Technique first, then weight.</p></article>
    </div>
-  </div>
+  </details>
 
   <details class="fold"><summary><span>Six moves to master<small>Swing, deadlift, squat, clean, press and get-up</small></span></summary>
    <p class="lead">What each move trains and how it should feel. Your coach takes you through each one, starting light.</p>
@@ -869,7 +886,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     <figcaption>Our mission</figcaption></figure>
   </div>
 
-  <div class="grp" id="community">
+  <details class="fold ph grp" id="community" open><summary><span>Our community<small>For healthspan and happiness</small></span></summary>
    <div class="rowh"><div><h3 class="h3b">Building a community for healthspan and happiness</h3>
     <p>Healthspan is the part of your life you spend in good health. We want yours to be long, and we don’t think you should build it alone.</p></div></div>
    <div class="slide story" aria-label="Our community">
@@ -880,7 +897,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
      <p>Neighbour or visitor, first class or hundredth, 30 or 80: there is a place for you here. Bring your goals, your questions and your friends. This is part 1. Come and write the next one with us.</p>
      <div class="btns" style="margin-top:auto"><a class="btn o" href="#timetable">Join a class</a></div></article>
    </div>
-  </div>
+  </details>
  </div>
  <p class="wrap nxt"><a href="#team">Now meet the people behind it <span aria-hidden="true">&#8595;</span></a></p>
 </section>
@@ -961,10 +978,12 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <p>Podcasts to listen to and articles to read between sessions, on strength, VO2 max, sleep, menopause, nutrition and happiness.</p></div>
  </div>
  <div class="wrap">
+  <details class="fold ph" open><summary><span>Podcasts and articles<small>Listen and read, by topic</small></span></summary>
   <div class="flt" role="group" aria-label="Filter resources" id="flt"></div>
   <div class="grp" id="resL"><div class="rowh"><h3 class="rh">Podcasts</h3></div><ul class="slide res" aria-label="Podcasts"></ul></div>
   <div class="grp" id="resR"><div class="rowh"><h3 class="rh">Articles and guides</h3></div><ul class="slide res" aria-label="Articles and guides"></ul></div>
   <p class="fine">These are independent sources; WAI is not affiliated with them. They offer general information and do not replace advice from your doctor or your coach.</p>
+  </details>
   <div class="trk"><details class="fold" id="trackers"><summary><span>Which fitness tracker suits you?<small>Five devices compared</small></span></summary>
   <p class="lead">Heart rate, sleep, recovery: what gets measured gets improved. There’s no single best device, only the one that fits your goal.</p>
   <p style="font-weight:600;margin:24px 0 8px">What matters most to you?</p>
@@ -1034,10 +1053,10 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <div class="wrap">
   <div class="cols">
    <p class="brand">Wellness Athletics Integrated</p>
-   <div><h2>On this site</h2><ul>
+   <details class="fold ph dk" open><summary>On this site</summary><h2>On this site</h2><ul>
     <li><a href="#timetable">Book a class</a></li><li><a href="#guide">How to book</a></li><li><a href="#account">My account</a></li><li><a href="#classes">Our classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Coach-led training</a></li><li><a href="#story">Our story</a></li><li><a href="#team">Our team</a></li><li data-draft><a href="#partners">Our neighbourhood partners</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#cafe">Cafe Y</a></li><li><a href="#contact">Contact</a></li><li><a href="/waiver">Health and injury waiver</a></li><li><a href="/privacy">Privacy policy</a></li><li class="getapp-link"><a href="#app">Add WAI to your <span data-dev>phone</span></a></li>
-   </ul></div>
-   <div><h2>Our classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coach-s-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
+   </ul></details>
+   <details class="fold ph dk" open><summary>Our classes</summary><h2>Our classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coach-s-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></details>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li>On the Black River Gorges road</li><li><a href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a></li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
   </div>
   <div class="base"><span>© 2026 Wellness Athletics Integrated (WAI)</span><span>Photographs: WAI</span></div>
@@ -1147,10 +1166,10 @@ const drawTT=()=>{if(!weeks().includes(mon)){mon=MON;sel=todayMs<MON?1:today}con
  $('#ttdate').innerHTML=(was<at?`<small>${dayDate(was)} has passed. Next time:</small>`:'')+on+(at===todayMs?' (today)':'');
  press('#spaces','s',space);press('#wksel','w',mon);press('#days','d',sel);
  $('#sess').setAttribute('aria-label',on+' classes');
- $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
+ $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Book on WhatsApp:':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Book on WhatsApp':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
  const date=CYCLE?(todayMs<CYCLE?'WAI Platform classes start '+FROM+'. ':''):'Start date to be confirmed. ';
  const o=nextOnce(),w2=slotsOf(2),xc=slotsOf(1).filter(x=>'XC'.includes(x.k)),swaps=xc.length&&xc.every(x=>w2.some(y=>y.d===x.d&&y.t[0]===x.t[0]&&y.k===swap(x.k)));
- $('#ttnote').textContent=(space==='studio'?(o?'Pilates: '+longDate(o.date)+' at '+o.t[0]+'. ':'')+'More studio classes are coming soon.':date+(swaps?'X WAI Z and WAI Cyclone swap times every week, so you can try both. ':'')+'“Call to book” opens WhatsApp.')+(shaky?' We can’t check for new changes right now. The date and time you see when you book are always right.':'');
+ $('#ttnote').textContent=(space==='studio'?(o?'Pilates: '+longDate(o.date)+' at '+o.t[0]+'. ':'')+'More studio classes are coming soon.':date+(swaps?'X WAI Z and WAI Cyclone swap times every week, so you can try both. ':''))+(shaky?' We can’t check for new changes right now. The date and time you see when you book are always right.':'');
  const times=[...new Set(all.map(x=>x.t[0]))].sort(),el=$('#gp');
  el.setAttribute('aria-label',space==='studio'?'Anamore Studio':'WAI Platform, week '+week);
  el.innerHTML='<thead><tr><th scope="col">Time</th>'+WDAYS.map(d=>`<th scope="col">${DAYS[d]} <br>${dateAt(d)>mon+6*DAY?'(next: '+shortDate(dateAt(d))+')':shortDate(dateAt(d))}</th>`).join('')+'</tr></thead><tbody>'+times.map(t=>`<tr><th scope="row">${t}</th>`+WDAYS.map(d=>{const x=all.find(y=>y.d===d&&y.t[0]===t);return '<td>'+(x?x.k==='S'?'<span class="cs">Coming soon</span>':`<a class="${KIND[x.k][2]}"${$('#class-'+KIND[x.k][1])?` href="#class-${KIND[x.k][1]}"`:''}>${esc(KIND[x.k][0])}<small>${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min${x.k==='G'?'. Different coaches. Also for rental':''}</small></a>`:'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>'};
@@ -1270,16 +1289,21 @@ const MV=[
 $('#mvl').innerHTML=MV.map(m=>`<li class="box mvc"><h3>${m[0]}</h3><p class="kd">${m[1]}</p><p>${m[2]}</p><dl><div><dt>It trains</dt><dd>${m[3]}</dd></div><div><dt>It should feel</dt><dd>${m[4]}</dd></div><div><dt>Watch out for</dt><dd>${m[5]}</dd></div></dl></li>`).join('');
 
 // tabs: mark the section on screen. Where the tabs take three lines or more (phones), fold them away on the way down and show them on the way up
-{const bar=$('header'),nav=$('.tabs'),nl=[...nav.querySelectorAll('a')].filter(a=>a.offsetParent),se=nl.map(a=>$(a.hash)),root=document.documentElement;let cur=-1,tick=0,last=scrollY,tall=false,held=0;
+{const bar=$('header'),nav=$('.tabs'),nl=[...nav.querySelectorAll('a')].filter(a=>$(a.hash).offsetParent),grp=$('#aboutus'),se=nl.map(a=>$(a.hash)),root=document.documentElement;let cur=-1,tick=0,last=scrollY,tall=false,held=0;
  const fold=up=>{up=up&&tall;bar.classList.toggle('up',up);root.style.setProperty('--head',bar.offsetHeight-(up?nav.offsetHeight:0)+'px')};
- const size=()=>{tall=new Set(nl.map(a=>a.parentNode.offsetTop)).size>2;bar.style.setProperty('--tabs',nav.offsetHeight-1+'px');fold(bar.classList.contains('up'))};
+ const size=()=>{tall=new Set([...nav.querySelectorAll('a,button')].filter(a=>a.offsetParent===nav).map(a=>{const b=a.getBoundingClientRect();return Math.round((b.top+b.bottom)/40)})).size>2;bar.style.setProperty('--tabs',nav.offsetHeight-1+'px');fold(bar.classList.contains('up'))};
  const mark=()=>{tick=0;const y=innerHeight*.4;let k=-1;se.forEach((t,i)=>{if(t.getBoundingClientRect().top<=y)k=i});
   if(innerHeight+scrollY>=root.scrollHeight-4)k=se.length-1;
   if(Date.now()<held)last=scrollY;else if(scrollY<bar.offsetHeight){fold(false);last=scrollY}else if(Math.abs(scrollY-last)>10){fold(scrollY>last);last=scrollY}
-  if(k===cur)return;cur=k;nl.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+  if(k===cur)return;cur=k;nl.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  grp.nextElementSibling.contains(nl[k])?grp.setAttribute('aria-current','true'):grp.removeAttribute('aria-current')};
  const q=()=>{if(!tick)tick=requestAnimationFrame(mark)};addEventListener('scroll',q,{passive:true});addEventListener('resize',()=>{size();q()});addEventListener('load',size);
  // a link within the page: fold or show first, so that the section stops right under the bar
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),t=a&&a.hash.length>1&&$(a.hash);if(t){held=Date.now()+1200;fold(a.hash!=='#top'&&t.getBoundingClientRect().top>bar.offsetHeight)}});
+ // phones: "About us" opens its list. It closes after a choice, a tap elsewhere or Escape
+ const list=on=>grp.setAttribute('aria-expanded',on);grp.addEventListener('click',()=>list(grp.getAttribute('aria-expanded')!=='true'));
+ document.addEventListener('click',e=>{if(!grp.contains(e.target))list(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&grp.getAttribute('aria-expanded')==='true'){list(false);grp.focus()}});
  nav.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))fold(false)});
  if(document.fonts)document.fonts.ready.then(size);size();mark()}
 
@@ -1376,8 +1400,10 @@ const TR=[
  {kg:32,t:'Heavy lifting',tg:'Heavy lifts, precise technique',img:'images/kettlebells-32kg.jpg',o:'Ready for hard-core lifting? Heavy weight, precise technique, careful programming. Maximum strength and power, joints protected.',c:'Small groups, careful warm-ups and loads planned in cycles, so technique stays sharp as the weight goes up.'}
 ];
 const rail=$('#rail');
-rail.innerHTML=TR.map((x,i)=>`<article id="tr-${i}" aria-label="${i+1} of ${TR.length}: ${esc(x.t)}"><div class="ph"><img src="${x.img}" alt="Two ${x.kg} kg kettlebells" loading="lazy"><span class="kg">${x.kg} kg</span></div><div class="bx"><h3>${esc(x.t)}</h3><p class="tg">${esc(x.tg)}</p><p class="og">${esc(x.o)}</p><p class="cp"><b>In practice: </b>${esc(x.c)}</p></div></article>`).join('');
+rail.innerHTML=TR.map((x,i)=>`<article id="tr-${i}" aria-label="${i+1} of ${TR.length}: ${esc(x.t)}"><div class="ph"><img src="${x.img}" alt="Two ${x.kg} kg kettlebells" loading="lazy"><span class="kg">${x.kg} kg</span></div><div class="bx"><h3>${esc(x.t)}</h3><p class="tg">${esc(x.tg)}</p><p class="og">${esc(x.o)}</p><details class="cp ph" open><summary>In practice</summary><p><b>In practice: </b>${esc(x.c)}</p></details></div></article>`).join('');
 const cards=[...rail.children];
+// details.ph: folded on phones only. On wider screens everything is open
+{const phone=matchMedia('(max-width:600px)'),ph=()=>document.querySelectorAll('details.ph').forEach(d=>{d.open=!phone.matches});ph();phone.addEventListener('change',ph)}
 // rack drawing
 const svg=$('#rack');
 const xs=[52,128,206,286,370,458,556];
