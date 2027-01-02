@@ -19,7 +19,7 @@ const longDate = d => { const x = new Date(d + 'T00:00Z'); return `${DAY_LONG[x.
 // Two classes can run at the same time in different spaces, so name the space once there is more than one.
 const space = s => (new Set(slots.map(x => x.space)).size > 1 ? s.space : '');
 const place = s => [space(s), s.coach && `with ${s.coach}`].filter(Boolean).join(' ');
-const wixPage = s => `${WIX}/${s.slug ? `booking-calendar/${encodeURIComponent(s.slug)}?from=wai-fitness` : 'book-online'}`;
+const wixPage = s => `${WIX}/${s.slug ? `booking-calendar/${encodeURIComponent(s.slug)}?from=wai-fitness&date=${dateOf(s)}&time=${timeOf(s)}` : 'book-online'}`; // Wix opens on that day, with that time chosen
 // Cancelling less than 24 hours before class is charged. WAI does this by hand, so never write that it is taken automatically. The limit itself is set in the Wix booking policy.
 const TELL = `<a href="${WHATSAPP}">+230 5934 7110</a>`;
 const RULE = `at least 24 hours before class. If you cancel later than that, the class is still charged, or taken from your pack. The same goes if you don’t come. Please let us know on WhatsApp: ${TELL}.`;
@@ -35,6 +35,7 @@ let slug = '';         // show one class only, when opened from that class
 let day = '';
 let chosen = null;
 let opener = null;
+let opened = null;     // changes each time the window opens, so a slow answer never lands in a later one
 let member = null;     // { token, memberId, name, email } of a signed-in client, from signin.js
 let noPack = false;    // this client has no class left on a pack
 const details = { name: '', email: '', phone: '' }; // kept while the page is open
@@ -269,13 +270,34 @@ function showBooked(wixSlug, start) {
     <div class="btns"><button type="button" class="btn m" data-close>Done</button>${calendar}${slots ? '<button type="button" class="btn g" data-all>Book another class</button>' : ''}</div>`);
 }
 
-async function open(classSlug = '') {
+// Someone tapped Book next to one class in the timetable: go straight to that class, never to another date of it.
+// If it can't be booked, say so, because the list below then shows other times.
+function showWanted(at) {
+  const s = slots.find(x => x.slug === slug && x.start.slice(0, 16) === at);
+  day = at.slice(0, 10);
+  if (s?.state === 'open') { chosen = s; return showForm(); }
+  const name = (s || slots.find(x => x.slug === slug))?.name || 'This class';
+  const why = { full: 'is full', closed: 'is closed for online booking', early: 'isn’t open for booking yet' }[s?.state] || 'can’t be booked online';
+  showClasses(`${name} on ${longDate(day)} at ${at.slice(11)} ${why}. ${s?.state === 'full' ? 'Tap “Book on WhatsApp” next to it, or choose another class.' : 'The times below are other choices: check the day before you book.'}`);
+}
+
+async function open(classSlug = '', at = '') { // at: Mauritius time, 2027-01-08T17:45
   opener = document.activeElement;
   slug = classSlug;
   day = '';
+  chosen = null;
   box.showModal();
   document.documentElement.classList.add('bk-open');
-  whoIsIn();
+  const login = whoIsIn();
+  if (at) {
+    // The form comes first here, so wait for fresh places and for the login it is filled in from (3 seconds at most).
+    const mine = opened = {};
+    screen('Book a class', '<p>Loading your class…</p>');
+    await Promise.all([load().catch(() => {}), Promise.race([login, new Promise(r => setTimeout(r, 3000))])]);
+    if (box.open && opened === mine) showWanted(at);
+    return;
+  }
+  opened = {};
   if (slots) showClasses();
   else screen('Book a class', '<p>Loading classes…</p>');
   try {
@@ -310,7 +332,8 @@ document.addEventListener('click', e => {
   if (!wanted || !slots.some(s => s.slug === wanted)) return; // account links and the like stay normal links
   e.preventDefault();
   e.stopPropagation(); // the page would otherwise show "Opening…" on the button, as if it left for Wix
-  open(wanted);
+  const q = new URL(link.href).searchParams, at = `${q.get('date')}T${q.get('time')}`;
+  open(wanted, /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at) ? at : '');
 }, true);
 addEventListener('wai-login', whoIsIn); // someone signed in or out
 addEventListener('hashchange', () => ready.then(fromHash));
