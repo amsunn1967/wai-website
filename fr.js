@@ -50,14 +50,14 @@ window.WAI_FR = {
 '{d} (today)': '{} (aujourd’hui)',
 'to {t}': 'à {}',
 'Personal training': 'Coaching individuel',
-'Coach’s choice (functional fitness)': 'Choix du coach (fitness fonctionnel)',
-'Coach\'s choice (functional fitness)': 'Choix du coach (fitness fonctionnel)',
+'Coach’s choice (functional fitness)': 'Choix du coach (fitness)',
+'Coach\'s choice (functional fitness)': 'Choix du coach (fitness)',
 'Coach’s choice': 'Choix du coach',
 'Coach\'s choice': 'Choix du coach',
 'Coach’s Choice': 'Choix du coach',
 'Coach\'s Choice': 'Choix du coach',
 // as they are written in Wix
-'Coach\'s Choice (Functional Fitness)': 'Choix du coach (fitness fonctionnel)',
+'Coach\'s Choice (Functional Fitness)': 'Choix du coach (fitness)',
 'Curated On-Demand Group or Personal Training': 'Séance à la demande, en groupe ou individuelle',
 'Personal Training': 'Coaching individuel',
 'Curated on-demand group or personal training': 'Séance à la demande, en groupe ou individuelle',
@@ -100,7 +100,7 @@ window.WAI_FR = {
 '{d} <0/>(next: {d})': '{} <0/>(prochain : {})',
 'X WAI Z<0/>': 'X WAI Z<0/>',
 'Personal training<0/>': 'Coaching individuel<0/>',
-'Coach’s choice (functional fitness)<0/>': 'Choix du coach (fitness fonctionnel)<0/>',
+'Coach’s choice (functional fitness)<0/>': 'Choix du coach (fitness)<0/>',
 'Curated on-demand group or personal training<0/>': 'Séance à la demande, en groupe ou individuelle<0/>',
 '{n} min. Different coaches. Also for rental': '{} min. Différents coachs. Aussi à louer',
 'Coming soon': 'Bientôt',
@@ -124,7 +124,7 @@ window.WAI_FR = {
 'The same goes if you don’t come.': 'C’est pareil si vous ne venez pas.',
 
 // ---------- my account ----------
-'Choose yours to sign in.': 'Choisissez le vôtre pour vous connecter.',
+'Choose yours to sign in.': 'Choisissez votre profil pour vous connecter.',
 'Choose a view.': 'Choisissez une vue.',
 'Client': 'Client',
 'My classes and packs': 'Mes cours et mes carnets',
@@ -308,7 +308,7 @@ window.WAI_FR = {
 // ---------- add WAI to the phone ----------
 'Add WAI to your <0>phone</0>': 'Ajoutez WAI à votre <0>téléphone</0>',
 'Add WAI to your <0>computer</0>': 'Ajoutez WAI à votre <0>ordinateur</0>',
-'Open it like an app, always with the latest classes and prices. Free, no app store.': 'Ouvrez-la comme une application, toujours avec les derniers cours et tarifs. Gratuit, sans passer par une boutique d’applications.',
+'Open it like an app, always with the latest classes and prices. Free, no app store.': 'Ouvrez WAI comme une application, toujours avec les derniers cours et tarifs. Gratuit, sans passer par une boutique d’applications.',
 'Add WAI': 'Ajouter WAI',
 'Choose your device': 'Choisissez votre appareil',
 'Computer': 'Ordinateur',
@@ -1073,8 +1073,8 @@ window.WAI_FR = {
 'We keep payment records, and proof that you accepted the waiver, only for as long as the law or a possible claim requires. See our <0>privacy policy</0>.': 'Nous gardons les traces de paiement et la preuve que vous avez accepté la décharge, uniquement aussi longtemps que la loi ou une réclamation possible l’exige. Voir notre <0>politique de confidentialité</0>.',
 
 // ---------- added with the shorter menu and page (pull request 96) ----------
-'About us': 'Qui sommes-nous',
-'<0>New to WAI?</0> Coaches and team: tap yours above first.': '<0>Première fois chez WAI ?</0> Coachs et équipe : touchez d’abord votre rôle ci-dessus.',
+'About us': 'À propos',
+'<0>New to WAI?</0> Coaches and team: tap yours above first.': '<0>Première fois chez WAI ?</0> Coachs et équipe : touchez d’abord votre profil ci-dessus.',
 'Password': 'Mot de passe',
 'Password (8 characters or more)': 'Mot de passe (8 caractères ou plus)',
 'Seven kinds of training<0/>': 'Sept types d’entraînement<0/>',

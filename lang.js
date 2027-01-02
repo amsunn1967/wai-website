@@ -13,6 +13,7 @@ css.textContent = `.lang{display:inline-flex;flex:none;border:1.5px solid curren
 .lang button{min-width:40px;min-height:44px;margin:0;padding:0 7px;border:0;background:none;color:inherit;font:700 16px/1 Montserrat,sans-serif;cursor:pointer}
 .lang button[aria-pressed=true]{background:#03606a;color:#fff}
 .lang button:focus-visible{outline:3px solid #F19A5C;outline-offset:-3px}
+html[lang=fr] #sess .btn{padding-left:10px;padding-right:10px;max-width:100%}
 @media print{.lang{display:none!important}}
 .fr-wait body{visibility:hidden}`;
 document.head.append(css);
