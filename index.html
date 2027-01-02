@@ -288,6 +288,10 @@ input[type=range]{width:100%;accent-color:var(--mint);height:32px}
 .story>*{display:flex;flex-direction:column;overflow:hidden}.story p:last-child{margin-bottom:0}
 .story .top{display:block;flex:none;width:calc(100% + 52px);max-width:none;margin:-26px -26px 20px;aspect-ratio:16/11;object-fit:cover}
 .slide>.say{margin:0;justify-content:center;background:var(--pale)}.say blockquote{margin:0;padding:0;background:none!important;font:400 clamp(23px,2vw,27px)/1.3 var(--hf)}
+/* data-draft: unfinished parts, seen by testers and on previews only. data-final: what the public sees in their place */
+html:not(.drafts) [data-draft],.drafts [data-final]{display:none!important}
+.sh.one{grid-template-columns:1fr}.grp .h3b{margin-bottom:0}
+.board .face{display:flex;align-items:center;justify-content:center;width:120px;height:120px;margin:0 0 18px;border-radius:50%;object-fit:cover}.board span.face{border:2px dashed light-dark(#8fa3a6,#5d7174);color:var(--soft);font-weight:600}
 .partners .logo{display:flex;align-items:center;justify-content:center;width:100%;height:130px;margin:0 0 18px;border-radius:12px;object-fit:contain}.partners span.logo{border:2px dashed light-dark(#8fa3a6,#5d7174);color:var(--soft);font-weight:600}
 .coach figure{margin:0 0 18px;border-radius:50%;overflow:hidden;width:150px}.coach img{width:100%;height:auto}
 .split.cafe figure{aspect-ratio:1130/720;position:relative}.cafe figcaption{position:absolute;right:12px;bottom:12px;margin:0;background:rgba(26,26,26,.78);color:#fff;font-size:14px;line-height:1.3;border-radius:99px;padding:4px 10px}
@@ -437,6 +441,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 /* .column: wai-fitness.com/phone on a computer (see fit.js) */
 .column body{max-width:480px;margin:0 auto}.column .bk{max-width:480px}
 </style>
+<script>if(/(^|; )wai-drafts=1/.test(document.cookie)||/^deploy-preview-|^localhost$/.test(location.hostname))document.documentElement.classList.add('drafts')</script>
 <script src="/fit.js"></script>
 </head>
 <body id="top">
@@ -459,7 +464,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <li><a href="#programmes">Kettlebells</a></li>
   <li><a href="#story">Our story</a></li>
   <li><a href="#team">Our team</a></li>
-  <li><a href="#partners">Our neighbourhood partners</a></li>
+  <li data-draft><a href="#partners">Partners</a></li>
   <li><a href="#resources">Train your brain</a></li>
   <li><a href="#cafe">Cafe Y</a></li>
   <li><a href="#contact">Contact</a></li>
@@ -875,7 +880,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  <p class="wrap nxt"><a href="#team">Now meet the people behind it <span aria-hidden="true">&#8595;</span></a></p>
 </section>
 
-<!-- OUR TEAM -->
+<!-- OUR TEAM. The Advisory Board shows to testers only: once the names are in, take data-draft off #board. -->
 <section id="team" class="sec" aria-labelledby="h-team">
  <div class="wrap sh">
   <span class="bn" aria-hidden="true">6</span>
@@ -884,7 +889,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
  </div>
  <div class="wrap" id="founders">
   <div class="rowh"></div>
-   <div class="slide story who" aria-label="Eddy, Amanda and Sergii">
+   <div class="slide story who" aria-label="Our team">
    <article class="box"><div><h3>Eddy</h3><p class="pun">On your marks. Get set. Eddy.</p><p>A track and field national champion, now on the starting line of a new story: WAI.</p></div></article>
    <article class="box"><div><h3>Amanda</h3><p class="pun">Grandfather. Father. Now daughter.</p><p>Three generations, one family, and sport on every shelf. In the early 1950s, their sports shops, K.&nbsp;Sunassee and Sons, were the first to sell adidas in Mauritius. Le Coq Sportif and other brands lined up beside it. Now it’s Amanda’s turn, and the next chapter is WAI.</p></div></article>
    <article class="box coach" id="coach"><figure><img src="images/sergii.jpg" alt="Sergii Kostianyi, Operations Manager and Head Coach at WAI" width="900" height="900" loading="lazy"></figure>
@@ -904,15 +909,28 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
      <li><span>Study</span><b>Sports science, Humboldt University</b></li>
     </ul>
     <div class="btns" style="margin-top:auto"><a class="btn o" href="https://wa.me/23059347110">Speak with the coach</a></div></article>
+   <article class="box"><h3>Mathilde</h3><p class="role" style="align-self:flex-start">Pilates</p><p>Mathilde teaches Pilates in the Anamore Studio: core, posture and control.</p>
+    <div class="btns" style="margin-top:auto"><a class="btn o" href="#class-pilates">Pilates class</a></div></article>
    </div>
  </div>
- <p class="wrap nxt"><a href="#partners">Meet our neighbours <span aria-hidden="true">&#8595;</span></a></p>
+ <div class="wrap grp" id="board" data-draft>
+  <div class="rowh"><div><h3 class="h3b">Advisory Board</h3>
+   <p>A small group who share their experience with us. We meet every quarter to talk about strategy, sound finances and how to do things better.</p></div></div>
+  <div class="slide board" aria-label="Advisory Board">
+   <article class="box"><span class="face">Photo</span><h3>Name</h3><p>Their background, in one line.</p></article>
+   <article class="box"><span class="face">Photo</span><h3>Name</h3><p>Their background, in one line.</p></article>
+   <article class="box"><span class="face">Photo</span><h3>Name</h3><p>Their background, in one line.</p></article>
+   <article class="box"><span class="face">Photo</span><h3>Name</h3><p>Their background, in one line.</p></article>
+  </div>
+ </div>
+ <p class="wrap nxt" data-draft><a href="#partners">Meet our neighbours <span aria-hidden="true">&#8595;</span></a></p>
+ <p class="wrap nxt" data-final><a href="#resources">Body trained. Now train your brain <span aria-hidden="true">&#8595;</span></a></p>
 </section>
 
-<!-- PARTNERS: placeholders. For each partner replace the span.logo with <img class="logo" src="images/partners/NAME.png" alt="NAME">, then the name and the line under it. -->
-<section id="partners" class="sec soft" aria-labelledby="h-par">
- <div class="wrap sh">
-  <span class="bn" aria-hidden="true">7</span>
+<!-- PARTNERS: placeholders, shown to testers only. Once the logos are in, take data-draft off the section, its tab, its footer link and the link above it, and delete the data-final line above. -->
+<!-- For each partner replace the span.logo with <img class="logo" src="images/partners/NAME.png" alt="NAME">, then the name and the line under it. -->
+<section id="partners" class="sec soft" data-draft aria-labelledby="h-par">
+ <div class="wrap sh one">
   <div><h2 id="h-par">Our neighbourhood partners</h2>
   <p>Good neighbours make a strong community. Meet the people and places around us.</p></div>
  </div>
@@ -931,7 +949,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <!-- RESOURCES -->
 <section id="resources" class="sec" aria-labelledby="h-res">
  <div class="wrap sh">
-  <span class="bn" aria-hidden="true">8</span>
+  <span class="bn" aria-hidden="true">7</span>
   <div><h2 id="h-res">Train your brain</h2>
   <p>Podcasts to listen to and articles to read between sessions, on strength, VO2 max, sleep, menopause, nutrition and happiness.</p></div>
  </div>
@@ -1010,7 +1028,7 @@ footer .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <div class="cols">
    <p class="brand">Wellness Athletics Integrated</p>
    <div><h2>On this site</h2><ul>
-    <li><a href="#timetable">Book a class</a></li><li><a href="#guide">How to book</a></li><li><a href="#account">My account</a></li><li><a href="#classes">Our classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Kettlebells</a></li><li><a href="#story">Our story</a></li><li><a href="#team">Our team</a></li><li><a href="#partners">Our neighbourhood partners</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#cafe">Cafe Y</a></li><li><a href="#contact">Contact</a></li><li><a href="/waiver">Health and injury waiver</a></li><li><a href="/privacy">Privacy policy</a></li><li class="getapp-link"><a href="#app">Add WAI to your <span data-dev>phone</span></a></li>
+    <li><a href="#timetable">Book a class</a></li><li><a href="#guide">How to book</a></li><li><a href="#account">My account</a></li><li><a href="#classes">Our classes</a></li><li><a href="#schedule">Prices</a></li><li><a href="#space">The space</a></li><li><a href="#programmes">Kettlebells</a></li><li><a href="#story">Our story</a></li><li><a href="#team">Our team</a></li><li data-draft><a href="#partners">Our neighbourhood partners</a></li><li><a href="#resources">Train your brain</a></li><li><a href="#cafe">Cafe Y</a></li><li><a href="#contact">Contact</a></li><li><a href="/waiver">Health and injury waiver</a></li><li><a href="/privacy">Privacy policy</a></li><li class="getapp-link"><a href="#app">Add WAI to your <span data-dev>phone</span></a></li>
    </ul></div>
    <div><h2>Our classes</h2><ul><li><a href="#class-x-wai-z">X WAI Z</a></li><li><a href="#class-wai-cyclone">WAI Cyclone</a></li><li><a href="#class-wained-down">WAIned Down</a></li><li><a href="#class-wai-weekend-bootcamp">WAI Weekend Bootcamp</a></li><li><a href="#class-coach-s-choice">Coach’s choice</a></li><li><a href="#class-curated-groups">On-demand group or personal</a></li><li><a href="#class-pilates">Pilates</a></li><li><a href="#class-personal-training">Personal training</a></li></ul></div>
    <div><h2>Visit</h2><ul><li>Route des Gorges</li><li>Petite Rivière Noire, Mauritius</li><li>On the Black River Gorges road</li><li><a href="https://maps.app.goo.gl/5jtboYZja4FawzKD6" target="_blank" rel="noopener">Get directions</a></li><li><a href="https://wa.me/23059347110">+230 5934 7110</a></li><li><a href="https://wa.me/23059347110">WhatsApp</a></li></ul></div>
@@ -1245,7 +1263,7 @@ const MV=[
 $('#mvl').innerHTML=MV.map(m=>`<li class="box mvc"><h3>${m[0]}</h3><p class="kd">${m[1]}</p><p>${m[2]}</p><dl><div><dt>It trains</dt><dd>${m[3]}</dd></div><div><dt>It should feel</dt><dd>${m[4]}</dd></div><div><dt>Watch out for</dt><dd>${m[5]}</dd></div></dl></li>`).join('');
 
 // tabs: mark the section on screen. Where the tabs take three lines or more (phones), fold them away on the way down and show them on the way up
-{const bar=$('header'),nav=$('.tabs'),nl=[...nav.querySelectorAll('a')],se=nl.map(a=>$(a.hash)),root=document.documentElement;let cur=-1,tick=0,last=scrollY,tall=false,held=0;
+{const bar=$('header'),nav=$('.tabs'),nl=[...nav.querySelectorAll('a')].filter(a=>a.offsetParent),se=nl.map(a=>$(a.hash)),root=document.documentElement;let cur=-1,tick=0,last=scrollY,tall=false,held=0;
  const fold=up=>{up=up&&tall;bar.classList.toggle('up',up);root.style.setProperty('--head',bar.offsetHeight-(up?nav.offsetHeight:0)+'px')};
  const size=()=>{tall=new Set(nl.map(a=>a.parentNode.offsetTop)).size>2;bar.style.setProperty('--tabs',nav.offsetHeight-1+'px');fold(bar.classList.contains('up'))};
  const mark=()=>{tick=0;const y=innerHeight*.4;let k=-1;se.forEach((t,i)=>{if(t.getBoundingClientRect().top<=y)k=i});
