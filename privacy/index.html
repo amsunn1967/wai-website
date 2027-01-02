@@ -18,6 +18,8 @@ header,main{max-width:720px;margin:0 auto;padding:0 20px}
 header{display:flex;align-items:center;justify-content:space-between;height:72px}
 header img{height:44px;width:auto;display:block}
 header a{color:var(--ink);font-weight:600;font-size:18px;display:flex;align-items:center;min-height:44px}
+.end{display:flex;align-items:center;gap:14px}
+@media(max-width:420px){header{gap:10px}header img{height:34px}.end{gap:10px}.end .back{font-size:16px;line-height:1.25}}
 main{padding-top:20px;padding-bottom:64px}
 h1,h2{font-family:"Hammersmith One",Montserrat,sans-serif;font-weight:400;line-height:1.15;margin:0}
 h1{font-size:clamp(32px,7vw,44px);margin-bottom:12px}
@@ -30,10 +32,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #F19A5C;outline-offset:3p
 @media(min-width:600px) and (max-width:1100px) and (pointer:coarse){html{zoom:1.12}}
 </style>
 <script src="/fit.js"></script>
+<script src="/lang.js"></script>
 <script src="/away.js"></script>
 </head>
 <body>
-<header><a href="/" aria-label="WAI home page"><img src="/images/logo.png" alt="Wellness Athletics Integrated"></a><a class="back" href="/#account">My account</a></header>
+<header><a href="/" aria-label="WAI home page"><img src="/images/logo.png" alt="Wellness Athletics Integrated"></a><div class="end"><div class="lang" role="group" aria-label="Language / Langue" translate="no"><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button></div><a class="back" href="/#account">My account</a></div></header>
 <main>
 <h1>Privacy policy</h1>
 <p>This policy covers the website wai-fitness.com, our booking pages, your WAI account and the WAI app. They are run by Wellness and Athletic Integrated Ltd (Company No. 162718), known as Wellness Athletics Integrated or WAI. Our studio, where all classes take place, is at Route des Gorges, Petite Rivière Noire, Mauritius. Our office address, for letters only, is Level 3, Alexander House, 35 Cybercity, Ebène, Mauritius. “We” means WAI.</p>

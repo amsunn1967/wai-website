@@ -57,6 +57,7 @@ const screen = () => {
   document.querySelectorAll('#who button').forEach(b => { all ? b.setAttribute('aria-pressed', b.dataset.p === panel) : b.removeAttribute('aria-pressed'); });
   my.querySelectorAll('[data-for]').forEach(x => { x.hidden = all ? !x.dataset.for.includes(panel) : x.matches('.note, #tomine'); });
   const h = $('#nexth'); if (h) h.textContent = crew ? 'Classes I have booked' : 'Next classes';
+  $('#newhere').hidden = !!who || signed;
   $('#whobar').hidden = $('#signbox').hidden = !who || signed;
   if (who) [$('#whoname').textContent, $('#whotext').textContent] = WHO[who];
   // The team creates an account here too. It has only client rights until it is approved, whatever was chosen
@@ -225,6 +226,8 @@ const weak = f => { const p = f.password.value.toLowerCase(), bare = p.replace(/
   return /^(.)\1*$/.test(p) || '01234567890123456789'.includes(p) || '98765432109876543210'.includes(p) || p === f.email.value.trim().toLowerCase() || mine.includes(bare)
     || /^(password|passw|motdepasse|qwerty|qwertyuiop|azerty|azertyuiop|abc|abcd|abcdefgh|iloveyou|welcome|letmein|admin|football|mauritius|maurice|fitness)$/.test(bare) || /^(p[a@]ssw[o0]rd|1q2w3e4r)/.test(p); };
 $('#tosignup').onclick = () => { show('up'); forms.up.email.value = form.email.value; loadRobot(); forms.up.first.focus(); };
+// the button under the four choices: a new client
+$('#newacct').onclick = () => { pick('client'); $('#account').scrollIntoView(); $('#tosignup').click(); };
 $('#tosignin').onclick = $('#tosignin2').onclick = () => { show('in'); form.email.focus(); };
 forms.up.addEventListener('submit', e => { e.preventDefault(); const f = forms.up;
   busy(f, 'Creating your account…', async () => {

@@ -76,7 +76,7 @@ async function checkPack() {
 }
 
 function screen(heading, html, canGoBack = false) {
-  title.textContent = heading;
+  title.textContent = title.dataset.en = heading; // data-en: the French page changes the words (lang.js)
   back.hidden = !canGoBack;
   main.innerHTML = html;
   main.scrollTop = 0;
@@ -302,7 +302,7 @@ async function open(classSlug = '', at = '') { // at: Mauritius time, 2027-01-08
   else screen('Book a class', '<p>Loading classes…</p>');
   try {
     await load();
-    if (box.open && !chosen && title.textContent === 'Book a class') showClasses();
+    if (box.open && !chosen && title.dataset.en === 'Book a class') showClasses();
   } catch {
     if (!slots) screen('Book a class', `<p>We can’t load the classes right now. You can still book here:</p><div class="btns"><a class="btn m" href="${WIX}/book-online" data-direct>Open the booking page</a><a class="btn g" href="${WHATSAPP}">WhatsApp us</a></div>`);
   }
