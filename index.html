@@ -1007,7 +1007,7 @@ const WIX_LIVE=true;
 const BKB='https://amsunn.wixsite.com/my-site-1';
 if(WIX_LIVE){document.querySelectorAll('a[data-wix]').forEach(a=>a.href=a.dataset.wix);document.querySelectorAll('[data-online]').forEach(x=>x.textContent=x.dataset.online)}
 const WA='https://wa.me/23059347110';
-const BK=n=>WIX_LIVE?BKB+'/booking-calendar/'+KIND[n][1]+'?from=wai-fitness':WA; // ?from= skips Wix's saved copies from before booking opened; straight to the dates. A class with online booking off in Wix gives an error here: use /service-page/ for it
+const BK=(n,date,time)=>WIX_LIVE?BKB+'/booking-calendar/'+KIND[n][1]+'?from=wai-fitness'+(date?`&date=${new Date(date).toISOString().slice(0,10)}&time=${time.slice(0,5)}`:''):WA; // ?from= skips Wix's saved copies from before booking opened; straight to the dates. date and time choose the class, in the booking window (booking.js) and on the Wix page. A class with online booking off in Wix gives an error here: use /service-page/ for it
 // Wix takes a few seconds to open, so the button answers the tap at once
 document.addEventListener('click',e=>{const a=e.target.closest('a.btn[href*="wixsite.com"]');if(!a||a.dataset.t)return;a.dataset.t=a.textContent;a.textContent='Opening…';setTimeout(()=>back(a),8000)});
 const back=a=>{if(a.dataset.t){a.textContent=a.dataset.t;delete a.dataset.t}};
@@ -1058,7 +1058,7 @@ const over=(a,b)=>a.t[0]<b.t[1]&&b.t[0]<a.t[1];
 const slotsOf=week=>live?WDAYS.flatMap(d=>{const t=nextIn(d,week),l=live.filter(x=>!x.studio&&x.date===t).map(x=>({d,t:x.t,k:x.k}));
  return [...l,...(d===6?[]:DAILY).map(x=>({d,t:[x[0],x[1]],k:x[2]})).filter(x=>KIND[x.k][3]&&!l.some(y=>over(x,y)))]}):planOf(week);
 const mins=t=>t.map(x=>x.slice(0,2)*60+ +x.slice(3)).reduce((a,b)=>b-a);
-const LINK=k=>KIND[k][3]?WA+'?text='+encodeURIComponent('Hello WAI, I would like to book '+KIND[k][3]+'. I have read and accept the WAI health and injury waiver: https://wai-fitness.com/waiver'):BK(k);
+const LINK=(k,date,time)=>KIND[k][3]?WA+'?text='+encodeURIComponent('Hello WAI, I would like to book '+KIND[k][3]+'. I have read and accept the WAI health and injury waiver: https://wai-fitness.com/waiver'):BK(k,date,time);
 const once=()=>live?live.filter(x=>x.studio):ONCE.filter(x=>x.date>=todayMs);
 // studio classes: the next date of each. again = there is another one two weeks later or sooner, so it isn't "only" on that date
 const studioSlots=()=>WDAYS.flatMap(d=>{const all=once().filter(x=>new Date(x.date).getUTCDay()===d),like=(a,b)=>a.k===b.k&&a.t[0]===b.t[0];
@@ -1093,7 +1093,7 @@ const drawTT=()=>{if(!weeks().includes(mon)){mon=MON;sel=todayMs<MON?1:today}con
  $('#ttdate').innerHTML=(was<at?`<small>${dayDate(was)} has passed. Next time:</small>`:'')+on+(at===todayMs?' (today)':'');
  press('#spaces','s',space);press('#wksel','w',mon);press('#days','d',sel);
  $('#sess').setAttribute('aria-label',on+' classes');
- $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${LINK(x.k)}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
+ $('#sess').innerHTML=rows.map(x=>{if(x.k==='S')return `<li><time>${x.t[0]}<small>to ${x.t[1]}</small></time><span class="cs">Coming soon</span></li>`;const [n,g,c]=KIND[x.k];return `<li class="${c}${x.k===mark||mark==='T'&&x.k==='G'?' hit':''}"><time>${x.t[0]}<small>to ${x.t[1]}</small></time><a class="k"${$('#class-'+g)?` href="#class-${g}"`:''}><u>${esc(n)}</u><small>${x.at[1]?`1-hour slots at ${x.at.join(', ')}. ${SUBT[x.k]}`:`${x.date&&!x.again?dayMonth(x.date)+' only. ':''}${mins(x.t)} min. ${SUBT[x.k]||''}`}</small></a><a class="btn ${KIND[x.k][3]?'g':'o'}" href="${esc(LINK(x.k,at,x.t[0]))}" aria-label="${KIND[x.k][3]?'Call to book':'Book'} ${esc(n)}, ${on} ${x.t[0]}">${KIND[x.k][3]?'Call to book':'Book'}</a></li>`}).join('')||`<li class="none">Studio classes on ${DAYS[sel]}s are coming soon.</li>`;
  const date=CYCLE?(todayMs<CYCLE?'WAI Platform classes start '+FROM+'. ':''):'Start date to be confirmed. ';
  const o=nextOnce(),w2=slotsOf(2),xc=slotsOf(1).filter(x=>'XC'.includes(x.k)),swaps=xc.length&&xc.every(x=>w2.some(y=>y.d===x.d&&y.t[0]===x.t[0]&&y.k===swap(x.k)));
  $('#ttnote').textContent=(space==='studio'?(o?'Pilates: '+longDate(o.date)+' at '+o.t[0]+'. ':'')+'More studio classes are coming soon.':date+(swaps?'X WAI Z and WAI Cyclone swap times every week, so you can try both. ':'')+'“Call to book” opens WhatsApp.')+(shaky?' We can’t check for new changes right now. The date and time you see when you book are always right.':'');
