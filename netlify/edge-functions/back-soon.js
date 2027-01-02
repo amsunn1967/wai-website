@@ -34,7 +34,15 @@ const COOKIE = '__Host-wai-check';
 // The "Back to website" card in WhatsApp: WhatsApp has to read this page and picture. The page only leads on to the front page, which stays offline.
 const CARD = /^\/back\/?$|^\/images\/back-to-website\.jpg$/;
 
-export default req => {
+// Testers also see the unfinished parts of the front page (data-draft in index.html). This note to the page lasts a day,
+// so once this file is gone everyone sees the same website.
+const withDrafts = async context => {
+  const page = await context.next(), res = new Response(page.body, page);
+  res.headers.append('Set-Cookie', 'wai-drafts=1; Path=/; Max-Age=86400; Secure; SameSite=Lax');
+  return res;
+};
+
+export default (req, context) => {
   if (CARD.test(new URL(req.url).pathname)) return;
   const code = Netlify.env.get('CHECK_CODE');
   if (code) {
@@ -42,7 +50,7 @@ export default req => {
       status: 302,
       headers: { Location: '/', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Set-Cookie': `${COOKIE}=${code}; Path=/; Max-Age=1209600; Secure; HttpOnly; SameSite=Lax` },
     });
-    if ((req.headers.get('cookie') || '').split(/;\s*/).includes(`${COOKIE}=${code}`)) return; // on to the real website
+    if ((req.headers.get('cookie') || '').split(/;\s*/).includes(`${COOKIE}=${code}`)) return new URL(req.url).pathname === '/' ? withDrafts(context) : undefined; // on to the real website
   }
   // 503 tells Google that the break is temporary, so the website keeps its place in search
   return new Response(PAGE, {
